@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveCaveEntranceThresholds, sortCaveMountainBoundsLeftToRight } from '../coastline-cave-thresholds.js';
+import { deriveCaveEntranceThresholds, getCaveMountainIdFromNode, sortCaveMountainBoundsLeftToRight } from '../coastline-cave-thresholds.js';
 
 const mountains = [
   { id: 'left', label: 'Left Cave', bounds: { minX: 4, maxX: 12, minZ: 100, maxZ: 130 } },
