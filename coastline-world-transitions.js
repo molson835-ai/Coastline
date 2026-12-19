@@ -701,7 +701,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       const vectors=routePoints.map(([x,z])=>new THREE.Vector3(x,floorY+4.8,z));
       const curve=new THREE.CatmullRomCurve3(vectors);
       const routeLength=routePoints.slice(1).reduce((total,point,index)=>total+Math.hypot(point[0]-routePoints[index][0],point[1]-routePoints[index][1]),0);
-      caveLabyrinths[id]={routeLength,branchCount:2,points:points.length};
+      caveLabyrinths[id]={routeLength,branchCount:2,points:routePoints.length,start:{x:routePoints[0][0],z:routePoints[0][1]},end:{x:routePoints[routePoints.length-1][0],z:routePoints[routePoints.length-1][1]}};
       const shell=new THREE.Mesh(new THREE.TubeGeometry(curve,120,5.1,10,false),caveShellMat);
       shell.name='electric-dungeon-'+id+'-natural-tunnel-shell';shell.castShadow=true;shell.receiveShadow=true;root.add(shell);
       for(let i=0;i<routePoints.length-1;i++){
