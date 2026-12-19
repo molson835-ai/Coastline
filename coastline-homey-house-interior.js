@@ -336,8 +336,8 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   if(!actorRoot||!THREE)return;
   const old=actorRoot.getObjectByName('coastline-wardrobe-hair-overlay');
   if(old)disposeWardrobeOverlay(old);
-  if(appearance.accessories.hat)return;
-  const head=actorRoot.getObjectByName('head');if(!head?.add)return;
+  if(appearance.accessories.hat)return;if(baseHair)baseHair.visible=false;
+  const baseHair=actorRoot.getObjectByName('coastline-avatar-base-hair');if(baseHair)baseHair.visible=true;const head=actorRoot.getObjectByName('head');if(!head?.add)return;
   // This character export can be bald when its original hair group is absent. If the
   // player removes headwear while leaving the default 'original' style selected,
   // give them a short procedural hairstyle instead of an empty scalp.
@@ -345,7 +345,7 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   const group=new THREE.Group();group.name='coastline-wardrobe-hair-overlay';
   const material=new THREE.MeshStandardMaterial({color:appearance.hairColor,roughness:.87,metalness:0});
   const sphere=(name,x,y,z,sx,sy,sz)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
-  const cap=()=>sphere('cap',0,.235,0,.18,.13,.18);
+  const cap=()=>sphere('cap',0,.235,0,.225,.115,.225);
   if(hairStyle==='short'){
     cap();sphere('side-left',-.145,.125,0,.055,.145,.14);sphere('side-right',.145,.125,0,.055,.145,.14);
   }else if(hairStyle==='spiky'){

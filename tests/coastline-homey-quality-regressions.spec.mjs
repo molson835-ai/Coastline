@@ -20,7 +20,9 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
   assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.235,0,\.18,\.13,\.18\)/, 'scalp overlay covers the top of the head');
+  assert.match(interior, /sphere\('cap',0,\.235,0,\.225,\.115,\.225\)/, 'scalp overlay fits the top of the head');
+  assert.match(game, /avatarHead\.name='head'/, 'the player exposes the head pivot expected by the wardrobe');
+  assert.match(game, /avatarHead\.add\(avatarHair\)/, 'default hair is attached to the head pivot');
   assert.match(interior, /long-back',0,\.075,-\.11,\.16,\.28,\.11/, 'long hair starts at the crown instead of only the neck');
   assert.match(interior, /window\.__coastlineHomeyHouseContract = root\.userData\.coastlineHouseContract/);
   assert.match(game, /window\.__coastlineAvatar=avatar/);
