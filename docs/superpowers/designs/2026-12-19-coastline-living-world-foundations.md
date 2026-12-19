@@ -22,7 +22,7 @@ Make enterable businesses feel like distinct places that fit their exterior foot
 
 ### Landscape placement
 - Introduce a deterministic, pure placement sampler with district profiles.
-- Use locally plausible species/prop palettes for downtown, residential, waterfront, port/industrial, and rural settings.
+- Use locally plausible species/prop palettes for downtown, residential, waterfront, port/industrial, and rural settings; palms are reserved for the resort/waterfront profile.
 - Use clustered, jittered placement rather than a uniform grid.
 - Validate bounds, terrain slope, ground height, road/building/path/shoreline blockers, and minimum spacing through injected callbacks.
 - Preserve deterministic seeds so placement is reproducible and testable.

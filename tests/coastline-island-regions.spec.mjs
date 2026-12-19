@@ -141,7 +141,7 @@ test('visible shoreline barriers follow island collision shapes in short segment
 });
 
 
-test('City Island tree generation uses a readable palm silhouette without generic deciduous variants', async () => {
+test('City landscape generation uses district profiles and varied tree silhouettes', async () => {
   const fs = await import('node:fs/promises');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   const treeStart = game.indexOf('const treeTrunkGeo=');
@@ -150,6 +150,9 @@ test('City Island tree generation uses a readable palm silhouette without generi
   const trees = game.slice(treeStart, treeEnd);
   assert.match(trees, /treePalmCanopyGeo/);
   assert.match(trees, /treePalmCrownGeo/);
-  assert.match(trees, /variant:'palm'/);
-  assert.doesNotMatch(trees, /treeRoundGeo|treeCrownGeo|if\(variant===0\)/);
+  assert.match(trees, /palm=kind==='palm'/);
+  assert.match(trees, /deciduousGeo/);
+  assert.match(trees, /coniferGeo/);
+  assert.match(trees, /variant:kind/);
+  assert.match(trees, /landscapeZones/);
 });
