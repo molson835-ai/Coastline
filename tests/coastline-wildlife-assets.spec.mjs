@@ -60,7 +60,7 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.match(transitions, /deriveCaveEntranceThresholds/);
   assert.match(transitions, /clearWidth:COASTLINE_CAVE_PORTAL_CLEAR_WIDTH/);
   assert.match(transitions, /new THREE\.Box3\(\)\.setFromObject\(node\)/);
-  assert.match(transitions, /\.sort\(\(a,b\)=>a\.bounds\.getCenter\(new THREE\.Vector3\(\)\)\.x-b\.bounds\.getCenter\(new THREE\.Vector3\(\)\)\.x\)/, 'doorway identity follows transformed spatial order, not numeric GLB suffixes');
+  assert.match(transitions, /sortCaveMountainBoundsLeftToRight\(transformedMountainBounds\)/, 'doorway identity follows transformed spatial order, not numeric GLB suffixes');
   assert.match(transitions, /surfaceCollision\.blocks\(entrance\.x,entrance\.z-4\.5,0\.45\)/);
   assert.match(transitions, /registerCaveTransitions\(caveEntrances,floorY\)/);
   assert.match(transitions, /coastlineCaveEntrances=caveEntrances/);
