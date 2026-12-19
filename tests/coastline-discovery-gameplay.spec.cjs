@@ -57,6 +57,14 @@ test('discovery memory restores found objects after reload and is inactive outsi
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
   const target = await page.evaluate(() => window.__coastlineTest.discoveryState().sites[0]);
+  const whileDriving = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setVehiclePosition(x, z, 0);
+    api.interact();
+    return api.discoveryState().found;
+  }, target);
+  expect(whileDriving).not.toContain(target.id);
+
   const outsideCity = await page.evaluate(({ x, z }) => {
     const api = window.__coastlineTest;
     const originalWorld = window.__coastlineActiveWorldId;
