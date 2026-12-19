@@ -433,6 +433,7 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     await page.evaluate(({ x, z }) => {
       window.__coastlineTest.setWalkPosition(x, z, 0);
       window.__coastlineTransitionTest.updatePrompt();
+      window.__coastlineTest.refreshActionPrompt();
     }, entrance);
     await expect(page.locator('#actionButton')).toBeVisible();
     await page.locator('#actionButton').click();
@@ -450,6 +451,7 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     await page.evaluate(({ x, z }) => {
       window.__coastlineTest.setWalkPosition(x, z + 8, Math.PI);
       window.__coastlineTransitionTest.updatePrompt();
+      window.__coastlineTest.refreshActionPrompt();
     }, entrance);
     await expect(page.locator('#actionButton')).toBeVisible();
     await page.locator('#actionButton').click();
