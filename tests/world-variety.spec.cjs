@@ -37,6 +37,7 @@ test('the city has distinct architecture, storefronts, trees, residents and terr
   expect(world.trees.some(t => t.variant === 'drainage-rock' && t.visualType === 'rock-cluster')).toBe(true);
   expect(world.trees.some(t => t.variant === 'flower-bed' && t.visualType === 'flower-bed')).toBe(true);
   expect(world.trees.some(t => t.variant === 'planter' && t.visualType === 'planter-box')).toBe(true);
+  expect(world.trees.some(t => t.variant === 'hedgerow' && t.visualType === 'trimmed-hedge')).toBe(true);
 
   // Foundation mode keeps a bounded 16-person City roster while preserving resident variety.
   expect(world.people.length).toBe(16);
