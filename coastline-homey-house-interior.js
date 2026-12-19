@@ -336,8 +336,10 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   if(!actorRoot||!THREE)return;
   const old=actorRoot.getObjectByName('coastline-wardrobe-hair-overlay');
   if(old)disposeWardrobeOverlay(old);
-  if(appearance.accessories.hat)return;if(baseHair)baseHair.visible=false;
-  const baseHair=actorRoot.getObjectByName('coastline-avatar-base-hair');if(baseHair)baseHair.visible=true;const head=actorRoot.getObjectByName('head');if(!head?.add)return;
+  const baseHair=actorRoot.getObjectByName('coastline-avatar-base-hair');if(baseHair)baseHair.visible=true;
+  if(appearance.accessories.hat)return;
+  const head=actorRoot.getObjectByName('head');if(!head?.add)return;
+  if(baseHair)baseHair.visible=false;
   // This character export can be bald when its original hair group is absent. If the
   // player removes headwear while leaving the default 'original' style selected,
   // give them a short procedural hairstyle instead of an empty scalp.
