@@ -56,6 +56,10 @@ test('landscape profiles give districts distinct, locally appropriate vegetation
   assert.notDeepEqual(downtown.species, rural.species);
   assert.ok(residential.species.some(species => /shade|ornamental|hedge/i.test(species)));
   assert.ok(waterfront.species.some(species => /dune|beach|salt/i.test(species)));
+  assert.ok(waterfront.species.includes('driftwood') && waterfront.species.includes('beachgrass'));
+  assert.ok(downtown.species.includes('planter') && downtown.species.includes('tree-pit'));
+  assert.ok(residential.species.includes('flower-bed') && residential.species.includes('hedge'));
+  assert.ok(port.species.includes('drainage-rock') && port.species.includes('hardy-grass'));
   assert.ok(port.species.some(species => /salt|wind|scrub/i.test(species)));
   assert.ok(rural.species.some(species => /oak|maple|field|pine/i.test(species)));
 });
