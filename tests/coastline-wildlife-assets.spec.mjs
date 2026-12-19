@@ -30,7 +30,7 @@ test('wildlife placement includes six City mounts and one locally-owned mount pe
   assert.deepEqual(getCoastlineWildlifePlacementPlan('homey-garage'), []);
 });
 
-test('animal and cave scales normalize to plausible world-unit heights', () => {
+test('animal scales normalize to plausible world-unit heights', () => {
   assert.ok(Math.abs(getCoastlineTargetScale('horse', 2.12) * 2.12 - 2.05) < 1e-9);
   assert.ok(Math.abs(getCoastlineTargetScale('ostrich', 2.4) * 2.4 - 2.25) < 1e-9);
   assert.equal(getCoastlineTargetScale('horse', 0), 1);

@@ -1,7 +1,7 @@
 import { COASTLINE_CAVE_THRESHOLD, isCoastlineCavePointBlocked } from './coastline-island-regions.js';
 
 /**
- * Lazy animal/cave visual assets for Coastline.
+ * Lazy animal visual assets for Coastline.
  *
  * The movement/collision system remains authoritative. Animal roots are registered
  * as rideable vehicles so the existing proximity Use action, steering, safe-exit,
@@ -449,7 +449,6 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
         }
       }
       diagnostics.initialized = true;
-      for (const [root] of attached) if (root.userData?.coastlineRegionId === 'waterfront') void loadCaveIntoRoot(root);
       return getState();
     }).catch(error => {
       diagnostics.errors.push(String(error?.message || error));
