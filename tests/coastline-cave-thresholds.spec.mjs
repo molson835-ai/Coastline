@@ -27,3 +27,17 @@ test('fails closed when one authored mountain is missing or has invalid transfor
   assert.throws(() => deriveCaveEntranceThresholds({ mountains: mountains.slice(1), blocks: () => false }), /Missing valid transformed bounds for left cave mountain/);
   assert.throws(() => deriveCaveEntranceThresholds({ mountains: mountains.map(item => item.id === 'center' ? { ...item, bounds: { minX: 1, maxX: 1, minZ: 2, maxZ: 3 } } : item), blocks: () => false }), /Missing valid transformed bounds for center cave mountain/);
 });
+
+test('finds a doorway offset from the mountain bounding-box center without using a guessed world coordinate', () => {
+  const result = deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => {
+      const doorwayX = x < 14 ? 9.5 : x < 24 ? 19.5 : 29.5;
+      const front = x < 14 ? 100 : x < 24 ? 101 : 102;
+      return !(Math.abs(x - doorwayX) < 0.4 && z >= front && z <= front + 3);
+    },
+  });
+  assert.ok(result[0].x > 9 && result[0].x < 10);
+  assert.ok(result[1].x > 19 && result[1].x < 20);
+  assert.ok(result[2].x > 29 && result[2].x < 30);
+});
