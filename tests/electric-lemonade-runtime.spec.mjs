@@ -52,7 +52,7 @@ test('dungeon remains dark without a purchased glow and blocks an on-foot route 
     window.__coastlineTest.setWalkPosition(centerEntrance.x, centerEntrance.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const visual = window.__coastlineTest.electricLemonadeVisualState();
-    const blocked = window.__coastlineTest.buildingBlocked(centerEntrance.x - 3.8, centerEntrance.z + 10, .45);
+    const blocked = window.__coastlineTest.buildingBlocked(centerEntrance.x - 3.2, centerEntrance.z + 10, .45);
     return { world: visual.world, glow: visual.auraVisible, light: visual.playerLightIntensity, sky: visual.skyVisible, blocked };
   });
   expect(result).toEqual({ world: 'electric-lemonade-dungeon', glow: false, light: 0, sky: false, blocked: true });
