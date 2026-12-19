@@ -64,7 +64,6 @@ export const COASTLINE_CAVE_ENTRANCES = Object.freeze([
   Object.freeze({ id: 'center', label: 'Center Cave', radius: 2.25 }),
   Object.freeze({ id: 'right', label: 'Right Cave', radius: 2.25 }),
 ]);
-export const COASTLINE_CAVE_THRESHOLD = COASTLINE_CAVE_ENTRANCES[1];
 export const COASTLINE_CAVE_PORTAL_CLEAR_WIDTH = 3.0;
 
 /** @deprecated Cave collision is built from the approved GLB triangles at runtime. */
