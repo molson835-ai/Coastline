@@ -76,7 +76,7 @@ export function sortCaveMountainBoundsLeftToRight(mountains) {
  */
 export function getCaveMountainIdFromNode(node) {
   for (let current = node; current; current = current.parent) {
-    const match = String(current.name || '').match(/^Cave[_\\s]+Rock[_\\s]+Mountain([123])$/i);
+    const match = String(current.name || '').match(/^Cave[_\s]+Rock[_\s]+Mountain([123])$/i);
     if (match) return Number(match[1]);
   }
   return null;
