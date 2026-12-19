@@ -52,7 +52,11 @@ test('cave threshold triggers only on foot inside Waterfront portal radius', () 
 test('cave collision is owned by the approved visible GLB surface, not retired procedural AABBs', async () => {
   assert.deepEqual(getCoastlineCaveColliders(), [], 'legacy procedural cave colliders stay retired');
   assert.equal(COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, 3);
-  const transitions = await read('coastline-world-transitions.js');
+  const [transitions, regions] = await Promise.all([
+    read('coastline-world-transitions.js'),
+    read('coastline-island-regions.js'),
+  ]);
+  assert.doesNotMatch(regions, /isCoastlineCavePointBlocked/, 'do not retain an always-clear placeholder for real cave collision');
   assert.match(transitions, /buildMeshSurfaceCollisionIndex/);
   assert.match(transitions, /coastlineCaveSurfaceCollision/);
   assert.match(transitions, /deriveCaveEntranceThresholds/);
