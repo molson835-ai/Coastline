@@ -34,7 +34,7 @@ test('finds a doorway offset from the mountain bounding-box center without using
     blocks: (x, z) => {
       const doorwayX = x < 14 ? 9.5 : x < 24 ? 19.5 : 29.5;
       const front = x < 14 ? 100 : x < 24 ? 101 : 102;
-      return !(Math.abs(x - doorwayX) < 0.4 && z >= front && z <= front + 3);
+      return !(Math.abs(x - doorwayX) < 1.6 && z >= front && z <= front + 3);
     },
   });
   assert.ok(result[0].x > 9 && result[0].x < 10);
@@ -45,4 +45,11 @@ test('finds a doorway offset from the mountain bounding-box center without using
 test('rejects authored mountain meshes that no longer appear left-to-right', () => {
   const reversed = mountains.map((item, index) => ({ ...item, bounds: mountains[2 - index].bounds }));
   assert.throws(() => deriveCaveEntranceThresholds({ mountains: reversed, blocks: () => false }), /not arranged left-to-right/);
+});
+
+test('rejects a doorway that cannot provide the required three-unit clear width', () => {
+  assert.throws(() => deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => Math.abs(x - ({ left: 8, center: 18, right: 28 }[x < 14 ? 'left' : x < 24 ? 'center' : 'right'])) > 0.4 || z < 100 || z > 132,
+  }), /No clear front-side doorway corridor found for left cave/);
 });
