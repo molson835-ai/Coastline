@@ -802,7 +802,7 @@ window.__coastlineElectricLemonade={
       const transitionId=entrance.id==='center'?'waterfront-to-electric-dungeon':`waterfront-to-${entrance.id}-cave`;
       try{await coastlineTransitions.transition(transitionId);if(window.__coastlineActiveWorldId==='electric-lemonade-dungeon'){if(entrance.id==='center'){electricLemonadeState.enterDungeon();setElectricDungeonLighting(true);refreshElectricLemonadeEffects();toast(electricLemonadeState.snapshot().glowActive?'The glow reveals the cave. Look for the hidden rocket boots.':'The cave is almost completely dark. A glow from Electric Lemonade will help you see.');diagEvent('entered Electric Lemonade dungeon')}else{toast(`You enter the ${entrance.label.toLowerCase()} labyrinth.`);diagEvent('entered '+entrance.id+' cave')}}}catch(error){toast('The cave entrance is unavailable right now.');diagEvent('cave transition failed: '+String(error?.message||error))}updateTouchControls();return true;
     }
-    if(world==='electric-lemonade-dungeon'&&electricLemonadeNear(electricLemonadePoints.boots)&&electricLemonadeState.snapshot().pickupAvailable){
+    if(world==='electric-lemonade-dungeon'&&electricLemonadeNearBoots()&&electricLemonadeState.snapshot().pickupAvailable){
       const pickup=electricLemonadeState.collectRocketBoots();
       if(pickup.ok){refreshElectricLemonadeEffects();toast('Rocket boots equipped — fast on-foot movement for 5 minutes.');diagEvent('rocket boots activated until '+new Date(pickup.expiresAt).toISOString())}
       updateTouchControls();return true;
