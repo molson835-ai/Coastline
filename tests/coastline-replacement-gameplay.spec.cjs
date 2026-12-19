@@ -106,6 +106,17 @@ test('replacement: all three front-facing cave doorways have independent matchin
   expect(exterior.collisionReady).toBe(true);
   expect(exterior.caveCollisionSegments).toBeGreaterThan(20);
   expect(Math.abs(Math.abs(exterior.yaw) - Math.PI)).toBeLessThan(0.001);
+  // Every authored doorway must be a real opening, with adjacent stone remaining solid.
+  for (const entrance of [{ id: 'left', x: 508.1 }, { id: 'center', x: 518.4 }, { id: 'right', x: 530.7 }]) {
+    const portal = await page.evaluate(({ x }) => ({
+      clear: !window.__coastlineTest.buildingBlocked(x, 542.5, .45),
+      leftStone: window.__coastlineTest.buildingBlocked(x - 3.5, 542.5, .45),
+      rightStone: window.__coastlineTest.buildingBlocked(x + 3.5, 542.5, .45),
+    }), entrance);
+    expect(portal.clear, `${entrance.id} doorway should be walkable`).toBe(true);
+    expect(portal.leftStone, `${entrance.id} left jamb should block`).toBe(true);
+    expect(portal.rightStone, `${entrance.id} right jamb should block`).toBe(true);
+  }
   for (const entrance of [{ id: 'left', x: 508.1 }, { id: 'right', x: 530.7 }]) {
     await page.evaluate(async ({ x }) => {
       window.__coastlineTest.setWalkPosition(x, 542.5, Math.PI);
