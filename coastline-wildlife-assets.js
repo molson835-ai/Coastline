@@ -1,4 +1,3 @@
-import { COASTLINE_CAVE_THRESHOLD } from './coastline-island-regions.js';
 
 
 /**
@@ -54,8 +53,10 @@ export function getCoastlineTargetScale(kind, modelHeight) {
   return targetHeight / modelHeight;
 }
 
-export function isCoastlineCaveThreshold({ worldId, mode, x, z, threshold = COASTLINE_CAVE_THRESHOLD }) {
-  if (worldId !== 'waterfront' || mode !== 'walk' || !Number.isFinite(x) || !Number.isFinite(z)) return false;
+export function isCoastlineCaveThreshold({ worldId, mode, x, z, threshold }) {
+  if (worldId !== 'waterfront' || mode !== 'walk' || !Number.isFinite(x) || !Number.isFinite(z) ||
+      !Number.isFinite(threshold?.x) || !Number.isFinite(threshold?.z) ||
+      !Number.isFinite(threshold?.radius) || threshold.radius <= 0) return false;
   return Math.hypot(x - threshold.x, z - threshold.z) <= threshold.radius;
 }
 
