@@ -60,7 +60,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     rear: window.__coastlineTest.buildingBlocked(520, 558, .45),
     caveYaw: window.__coastlineRegionRoot.userData.coastlineCaveGLB?.rotation?.y ?? null,
   }));
-  expect(result.prepared).toBe(true);
+  expect(result.prepared, `cave formation preparation failed: ${result.formationError || 'no error was recorded'}`).toBe(true);
   expect(result.formationError).toBeNull();
   expect(result.entrance).toBe(false);
   expect(result.left).toBe(true);
@@ -99,7 +99,7 @@ test('replacement: all three front-facing cave doorways have independent matchin
     caveCollisionSegments: window.__coastlineRegionRoot?.userData?.coastlineCaveSurfaceCollision?.segmentCount || 0,
     yaw: window.__coastlineRegionRoot?.userData?.coastlineCaveGLB?.rotation?.y ?? null,
   }));
-  expect(exterior.prepared).toBe(true);
+  expect(exterior.prepared, `three-cave formation preparation failed: ${JSON.stringify(exterior)}`).toBe(true);
   expect(exterior.entranceCount).toBe(3);
   expect(exterior.mountainMeshCount).toBe(3);
   expect(exterior.formation).toBe(true);
