@@ -503,13 +503,16 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     // ladder mesh. Match the actual exported Sketchfab mesh names and count
     // each authored mountain exactly once; do not count the ladder as a mountain.
     const mountainMeshIds=new Set();
+    const formationNodeDiagnostics=[];
     formation.traverse(node=>{
-      const match=node.isMesh&&String(node.name||'').match(/^Cave Rock Mountain\s*([123])(?:\b|_|$)/i);
+      const name=String(node.name||'');
+      formationNodeDiagnostics.push(`${node.type||'Object'}:${name||'<unnamed>'}${node.isMesh?` [geometry:${String(node.geometry?.name||'<unnamed>')}]`:''}`);
+      const match=node.isMesh&&name.match(/^Cave Rock Mountain\s*([123])(?:\b|_|$)/i);
       if(match)mountainMeshIds.add(Number(match[1]));
     });
     const mountainMeshCount=mountainMeshIds.size;
     if(mountainMeshCount!==3||![1,2,3].every(id=>mountainMeshIds.has(id))){
-      throw new Error('Approved cave formation must contain authored Cave Rock Mountain 1, 2, and 3 meshes; found '+[...mountainMeshIds].sort().join(','));
+      throw new Error('Approved cave formation must contain authored Cave Rock Mountain 1, 2, and 3 meshes; found '+[...mountainMeshIds].sort().join(',')+'; glTF hierarchy: '+formationNodeDiagnostics.slice(0,100).join(' | '));
     }
     formation.rotation.y=Math.PI; // All three authored doorways face the front approach.
     formation.updateMatrixWorld(true);
