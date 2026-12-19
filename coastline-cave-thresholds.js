@@ -57,3 +57,12 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
   }
   return resolved;
 }
+
+export function sortCaveMountainBoundsLeftToRight(mountains) {
+  if (!Array.isArray(mountains) || mountains.some(item => !item?.bounds || !Number.isFinite(item.bounds.minX) || !Number.isFinite(item.bounds.maxX))) {
+    throw new TypeError('mountains with valid horizontal bounds are required');
+  }
+  return [...mountains].sort((a, b) =>
+    ((a.bounds.minX + a.bounds.maxX) / 2) - ((b.bounds.minX + b.bounds.maxX) / 2)
+  );
+}
