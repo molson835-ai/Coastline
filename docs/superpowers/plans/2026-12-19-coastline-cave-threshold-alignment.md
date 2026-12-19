@@ -56,6 +56,6 @@
 - [x] Add browser coverage verifying each threshold, its three-unit clear width, inward spawn corridor, and outside return point against the actual GLB collision index.
 - [x] Add browser coverage exercising contextual E/USE entry and return for left, center, and right; verify matching return position and outward heading.
 - [x] Add static/unit coverage verifying no threshold is accepted without measured coordinates before cave preparation completes.
-- [x] Run focused pure-helper tests locally: 6/6 passed.
+- [x] Run focused pure-helper tests locally: 8/8 passed.
 - [ ] Run browser/regression tests, package build, and full CI on the exact final PR commit.
 
