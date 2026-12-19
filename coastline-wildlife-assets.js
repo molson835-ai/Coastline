@@ -1,7 +1,7 @@
-import { COASTLINE_CAVE_THRESHOLD, isCoastlineCavePointBlocked } from './coastline-island-regions.js';
+
 
 /**
- * Lazy animal visual assets for Coastline.
+ * Lazy animal/cave visual assets for Coastline.
  *
  * The movement/collision system remains authoritative. Animal roots are registered
  * as rideable vehicles so the existing proximity Use action, steering, safe-exit,
@@ -49,14 +49,15 @@ export function getCoastlineWildlifePlacementPlan(worldId) {
 
 export function getCoastlineTargetScale(kind, modelHeight) {
   if (!Number.isFinite(modelHeight) || modelHeight <= 0) return 1;
-  const targetHeight = kind === 'horse' ? 2.05 : 2.25;
+  const targetHeight = kind === 'cave' ? 5.35 : kind === 'horse' ? 2.05 : 2.25;
   return targetHeight / modelHeight;
 }
 
-export function isCoastlineCaveThreshold({ worldId, mode, x, z, threshold = COASTLINE_CAVE_THRESHOLD }) {
-  if (worldId !== 'waterfront' || mode !== 'walk' || !Number.isFinite(x) || !Number.isFinite(z)) return false;
-  return Math.hypot(x - threshold.x, z - threshold.z) <= threshold.radius
-    && !isCoastlineCavePointBlocked(x, z, 0.45);
+export function isCoastlineCaveThreshold({ worldId, mode, x, z, threshold }) {
+  if (worldId !== 'waterfront' || mode !== 'walk' || !Number.isFinite(x) || !Number.isFinite(z) ||
+      !Number.isFinite(threshold?.x) || !Number.isFinite(threshold?.z) ||
+      !Number.isFinite(threshold?.radius) || threshold.radius <= 0) return false;
+  return Math.hypot(x - threshold.x, z - threshold.z) <= threshold.radius;
 }
 
 const LOADER_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
@@ -384,6 +385,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     v.templateSource = template.source;
     return true;
   };
+
 
   const attachWorld = (root, worldId) => {
     if (!root || !['city', 'island', 'waterfront', 'port'].includes(worldId)) return [];
