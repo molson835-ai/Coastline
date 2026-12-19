@@ -369,7 +369,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   let pendingIslandRoot=null,pendingGarageRoot=null,pendingHouseRoot=null,pendingDungeonRoot=null,garageVehicle=null,garageBoardButton=null,garageEntryButton=null,previousVehiclePosition=null,previousFootPosition=null,failNextIslandLoad=false,updatePromptCallback=()=>{},autoTransitionPromise=null,lastAutoTrigger={eligible:false,reason:'not-checked',world:null,x:null,z:null,heading:null,error:null};
   const setIslandCollisionScope=active=>{window.__coastlineWorld2Active=Boolean(active);};
   const manager=createTransitionManager({onEvent:event=>window.dispatchEvent(new CustomEvent(`coastline:${event.type}`,{detail:event}))});
-  let caveTransitionsRegistered=false;
+  let caveTransitionsRegistered=false,measuredCaveEntrances=null;
   const registerCaveTransitions=(entrances,floorY)=>{
     if(caveTransitionsRegistered)return;
     for(const entrance of entrances){
@@ -579,6 +579,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
         throw new Error('Derived cave doorway thresholds overlap');
       }
     }
+    measuredCaveEntrances=caveEntrances;
     registerCaveTransitions(caveEntrances,floorY);
     const activeColliders=root.userData.coastlineColliders||(root.userData.coastlineColliders=[]);
     for(let index=activeColliders.length-1;index>=0;index--){
@@ -673,7 +674,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     const floorY=finiteOr(islandGroundY());
     pendingDungeonRoot=new THREE.Group();pendingDungeonRoot.name='coastline-electric-lemonade-dungeon-root';
     const root=pendingDungeonRoot,walkableAreas=[];
-    const measuredEntrances=pendingRegionRoots.get('waterfront')?.userData?.coastlineCaveEntrances||[];
+    const measuredEntrances=measuredCaveEntrances||pendingRegionRoots.get('waterfront')?.userData?.coastlineCaveEntrances||[];
     const entranceById=new Map(measuredEntrances.map(entrance=>[entrance.id,entrance]));
     if(measuredEntrances.length!==3||!['left','center','right'].every(id=>entranceById.has(id))){
       throw new Error('The approved Waterfront cave thresholds must be ready before the dungeon can load');
