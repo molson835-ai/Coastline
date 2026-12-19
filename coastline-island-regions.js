@@ -72,11 +72,6 @@ export function getCoastlineCaveColliders(caveX = 520, caveZ = 545) {
   void caveX; void caveZ;
   return [];
 }
-export function isCoastlineCavePointBlocked(x, z, radius = 0) {
-  if (![x,z,radius].every(Number.isFinite) || radius < 0) return true;
-  return false;
-}
-
 export const COASTLINE_ISLAND_ELEVATION = 6;
 export const COASTLINE_ISLAND_WATER_DROP = 3.0;
 
