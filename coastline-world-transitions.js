@@ -673,20 +673,31 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     const floorY=finiteOr(islandGroundY());
     pendingDungeonRoot=new THREE.Group();pendingDungeonRoot.name='coastline-electric-lemonade-dungeon-root';
     const root=pendingDungeonRoot,walkableAreas=[];
+    const measuredEntrances=pendingRegionRoots.get('waterfront')?.userData?.coastlineCaveEntrances||[];
+    const entranceById=new Map(measuredEntrances.map(entrance=>[entrance.id,entrance]));
+    if(measuredEntrances.length!==3||!['left','center','right'].every(id=>entranceById.has(id))){
+      throw new Error('The approved Waterfront cave thresholds must be ready before the dungeon can load');
+    }
+    const caveOffsets={
+      left:{x:entranceById.get('left').x-508.1,z:entranceById.get('left').z+3-545},
+      center:{x:entranceById.get('center').x-518.4,z:entranceById.get('center').z+3-545},
+      right:{x:entranceById.get('right').x-530.7,z:entranceById.get('right').z+3-545},
+    };
     // The interior is built as three organic cave branches rather than a box room.
     const caveShellMat=new THREE.MeshStandardMaterial({color:0x303332,roughness:1,side:THREE.BackSide});
     const caveFloorMat=new THREE.MeshStandardMaterial({color:0x35332e,roughness:1});
     const caveRockMat=new THREE.MeshStandardMaterial({color:0x55534b,roughness:1});
     const caveLabyrinths={};
-    const addCaveRoute=(id,points)=>{
-      const vectors=points.map(([x,z])=>new THREE.Vector3(x,floorY+4.8,z));
+    const addCaveRoute=(id,points,offset={x:0,z:0})=>{
+      const routePoints=points.map(([x,z])=>[x+offset.x,z+offset.z]);
+      const vectors=routePoints.map(([x,z])=>new THREE.Vector3(x,floorY+4.8,z));
       const curve=new THREE.CatmullRomCurve3(vectors);
-      const routeLength=points.slice(1).reduce((total,point,index)=>total+Math.hypot(point[0]-points[index][0],point[1]-points[index][1]),0);
+      const routeLength=routePoints.slice(1).reduce((total,point,index)=>total+Math.hypot(point[0]-routePoints[index][0],point[1]-routePoints[index][1]),0);
       caveLabyrinths[id]={routeLength,branchCount:2,points:points.length};
       const shell=new THREE.Mesh(new THREE.TubeGeometry(curve,120,5.1,10,false),caveShellMat);
       shell.name='electric-dungeon-'+id+'-natural-tunnel-shell';shell.castShadow=true;shell.receiveShadow=true;root.add(shell);
-      for(let i=0;i<points.length-1;i++){
-        const [x1,z1]=points[i],[x2,z2]=points[i+1],dx=x2-x1,dz=z2-z1;
+      for(let i=0;i<routePoints.length-1;i++){
+        const [x1,z1]=routePoints[i],[x2,z2]=routePoints[i+1],dx=x2-x1,dz=z2-z1;
         const length=Math.hypot(dx,dz),midX=(x1+x2)/2,midZ=(z1+z2)/2;
         const floor=new THREE.Mesh(new THREE.BoxGeometry(8.4,.32,length+1.2),caveFloorMat);
         floor.name='electric-dungeon-'+id+'-walkable-stone-floor-'+i;
@@ -694,7 +705,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
         floor.position.set(midX,floorY-.02,midZ);floor.rotation.y=routeYaw;floor.receiveShadow=true;root.add(floor);
         walkableAreas.push({x:midX,z:midZ,width:8.4,depth:length+1.2,yaw:routeYaw});
       }
-      for(const [index,[x,z]] of points.entries()){
+      for(const [index,[x,z]] of routePoints.entries()){
         if(index===0||index===points.length-1)continue;
         const chamber=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),caveShellMat);
         chamber.name='electric-dungeon-'+id+'-chamber-'+index;
@@ -704,15 +715,16 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
         crystal.position.set(x+(index%2?2.2:-2.2),floorY+1.3,z+2.5);crystal.scale.set(.9,1.6,.8);crystal.castShadow=true;root.add(crystal);
       }
     };
-    addCaveRoute('center-electric-cavern',[[518.4,545],[520,560],[522,578],[518,595],[520,615]]);
-    addCaveRoute('left-labyrinth',[[508.1,545],[508.1,570],[502,590],[496,615],[500,640],[507,665]]);
-    addCaveRoute('right-labyrinth',[[530.7,545],[530.7,570],[537,590],[544,615],[540,640],[531,665]]);
+    addCaveRoute('center-electric-cavern',[[518.4,545],[520,560],[522,578],[518,595],[520,615]],caveOffsets.center);
+    addCaveRoute('left-labyrinth',[[508.1,545],[508.1,570],[502,590],[496,615],[500,640],[507,665]],caveOffsets.left);
+    addCaveRoute('right-labyrinth',[[530.7,545],[530.7,570],[537,590],[544,615],[540,640],[531,665]],caveOffsets.right);
     // Side branches form exploratory alcoves and deliberate dead ends.
-    for(const [id,x,z,dx,dz] of [
-      ['center-west-alcove',520,560,-16,9],['center-east-dead-end',522,578,15,10],
-      ['left-west-alcove',502,590,-17,8],['left-east-dead-end',496,615,13,10],
-      ['right-east-alcove',537,590,17,8],['right-west-dead-end',544,615,-13,10]
+    for(const [caveId,id,baseX,baseZ,dx,dz] of [
+      ['center','center-west-alcove',520,560,-16,9],['center','center-east-dead-end',522,578,15,10],
+      ['left','left-west-alcove',502,590,-17,8],['left','left-east-dead-end',496,615,13,10],
+      ['right','right-east-alcove',537,590,17,8],['right','right-west-dead-end',544,615,-13,10]
     ]){
+      const offset=caveOffsets[caveId],x=baseX+offset.x,z=baseZ+offset.z;
       const branchCurve=new THREE.CatmullRomCurve3([
         new THREE.Vector3(x,floorY+4.8,z),
         new THREE.Vector3(x+dx*.55,floorY+4.8,z+dz*.55),
@@ -727,7 +739,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     }
     // A small neon boot pair marks the Electric Lemonade reward alcove.
     const bootMat=new THREE.MeshStandardMaterial({color:0x62f5ff,emissive:0x18bcd1,emissiveIntensity:1.8,roughness:.38,metalness:.22});
-    const boots=new THREE.Group();boots.name='electric-dungeon-rocket-boots-pickup';boots.position.set(524,floorY+.45,568);
+    const boots=new THREE.Group();boots.name='electric-dungeon-rocket-boots-pickup';boots.position.set(524+caveOffsets.center.x,floorY+.45,568+caveOffsets.center.z);
     for(const dx of [-.34,.34]){const boot=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.78),bootMat);boot.position.set(dx,0,0);boot.rotation.y=dx<0?-.12:.12;boots.add(boot);const sole=new THREE.Mesh(new THREE.BoxGeometry(.4,.09,.8),new THREE.MeshStandardMaterial({color:0xe8fbff,emissive:0x4bd5e6,emissiveIntensity:1.1}));sole.position.set(dx,-.2,0);boots.add(sole);}
     root.add(boots);
     root.userData.coastlineColliders=[];
