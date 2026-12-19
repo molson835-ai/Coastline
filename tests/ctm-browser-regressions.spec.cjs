@@ -430,8 +430,8 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
   expect(entrances.every(entrance => !entrance.thresholdBlocked && !entrance.entryBlocked && !entrance.returnBlocked)).toBe(true);
 
   const labyrinths = await page.evaluate(() => window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {});
-  expect(labyrinths.left-labyrinth).toBeDefined();
-  expect(labyrinths.right-labyrinth).toBeDefined();
+  expect(labyrinths['left-labyrinth']).toBeDefined();
+  expect(labyrinths['right-labyrinth']).toBeDefined();
   expect(labyrinths['left-labyrinth'].routeLength).toBeGreaterThanOrEqual(120);
   expect(labyrinths['right-labyrinth'].routeLength).toBeGreaterThanOrEqual(120);
 
