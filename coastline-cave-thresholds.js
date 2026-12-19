@@ -5,10 +5,14 @@ const ENTRANCE_ORDER = Object.freeze(['left', 'center', 'right']);
  * same surface-collision index used by gameplay. The first usable point on the
  * front side must have a clear player-radius corridor into the opening.
  */
-export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25, playerRadius = 0.45, inwardDepth = 2.0, sampleStep = 0.25 } = {}) {
+export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25, playerRadius = 0.45, clearWidth = 3.0, inwardDepth = 2.0, sampleStep = 0.25 } = {}) {
   if (!Array.isArray(mountains) || typeof blocks !== 'function') {
     throw new TypeError('mountains and blocks are required');
   }
+  if (![radius, playerRadius, clearWidth, inwardDepth, sampleStep].every(Number.isFinite) || radius <= 0 || playerRadius <= 0 || clearWidth <= playerRadius * 2 || inwardDepth < 0 || sampleStep <= 0) {
+    throw new RangeError('Cave doorway clearance settings are invalid');
+  }
+  const lateralClearance = clearWidth / 2 - playerRadius - 0.15;
   const byId = new Map(mountains.map(mountain => [mountain.id, mountain]));
   const resolved = ENTRANCE_ORDER.map(id => {
     const mountain = byId.get(id);
@@ -30,7 +34,10 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
       for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
         let clear = true;
         for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
-          if (blocks(x, candidate + offset, playerRadius)) { clear = false; break; }
+          for (const lateral of [-lateralClearance, 0, lateralClearance]) {
+            if (blocks(x + lateral, candidate + offset, playerRadius)) { clear = false; break; }
+          }
+          if (!clear) break;
         }
         if (clear) {
           candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), score: Math.abs(x - centerX) + (candidate - frontZ) * 0.1 });
