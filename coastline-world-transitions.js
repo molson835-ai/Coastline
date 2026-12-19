@@ -1,6 +1,6 @@
 import { createTransitionManager } from './transition-manager.js';
 import { COASTLINE_CAVE_ENTRANCES, COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
-import { deriveCaveEntranceThresholds, sortCaveMountainBoundsLeftToRight } from './coastline-cave-thresholds.js';
+import { deriveCaveEntranceThresholds, getCaveMountainIdFromNode, sortCaveMountainBoundsLeftToRight } from './coastline-cave-thresholds.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
 
