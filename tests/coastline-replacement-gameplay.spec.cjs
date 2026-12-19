@@ -92,7 +92,7 @@ test('replacement: cave asset failure never leaves invisible cave collision bloc
   expect(state.entranceUse).toBe(false);
 });
 
-test('replacement: all three front-facing cave doorways have itest('replacement: all three measured cave doorways have independent matching CTM return routes', async ({ page }) => {
+test('replacement: all three measured cave doorways have independent matching CTM return routes', async ({ page }) => {
   await openGame(page, 'replacement-three-caves');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
   await page.waitForFunction(() => {
