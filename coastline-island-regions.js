@@ -66,12 +66,6 @@ export const COASTLINE_CAVE_ENTRANCES = Object.freeze([
 ]);
 export const COASTLINE_CAVE_PORTAL_CLEAR_WIDTH = 3.0;
 
-/** @deprecated Cave collision is built from the approved GLB triangles at runtime. */
-export function getCoastlineCaveColliders(caveX = 520, caveZ = 545) {
-  // Retired coastline-waterfront-cave-mountain AABBs are intentionally not emitted.
-  void caveX; void caveZ;
-  return [];
-}
 export const COASTLINE_ISLAND_ELEVATION = 6;
 export const COASTLINE_ISLAND_WATER_DROP = 3.0;
 
