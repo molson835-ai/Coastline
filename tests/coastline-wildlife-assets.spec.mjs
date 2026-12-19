@@ -35,7 +35,7 @@ test('animal and cave scales normalize to plausible world-unit heights', () => {
 });
 
 test('cave threshold triggers only on foot inside Waterfront portal radius', () => {
-  const threshold = { x: 508.1, z: 542.5, radius: 2.25 };
+  const threshold = { x: 12, z: 24, radius: 2.25 };
   const onThreshold = { worldId: 'waterfront', mode: 'walk', x: threshold.x, z: threshold.z, threshold };
   assert.equal(isCoastlineCaveThreshold(onThreshold), true);
   assert.deepEqual(COASTLINE_CAVE_ENTRANCES.map(entrance => entrance.id), ['left', 'center', 'right']);
