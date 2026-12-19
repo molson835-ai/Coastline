@@ -44,3 +44,9 @@ test('on-foot character has a basic rig, face detail, and gait animation', () =>
 test('map-only smoothing and redraw work are absent in the foundation build', () => {
   assert.doesNotMatch(html, /mapVisualX|mapVisualZ|mapPoint|drawCoastMap|lastMapDraw/);
 });
+
+test('rural mound placement is sampler-driven rather than a fixed rectangular grid', () => {
+  assert.match(html, /const hillPlacements=planLandscapePlacements/);
+  assert.match(html, /coastline-rural-natural-mound-/);
+  assert.doesNotMatch(html, /for\(let i=0;i<34;i\+\+\)\{const hx=-650/);
+});
