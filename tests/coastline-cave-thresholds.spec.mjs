@@ -32,7 +32,7 @@ test('finds a doorway offset from the mountain bounding-box center without using
   const result = deriveCaveEntranceThresholds({
     mountains,
     blocks: (x, z) => {
-      const doorwayX = x < 14 ? 9.5 : x < 24 ? 19.5 : 29.5;
+      const doorwayX = x < 14 ? 10.2 : x < 24 ? 20.2 : 30.2;
       const front = x < 14 ? 100 : x < 24 ? 101 : 102;
       return !(Math.abs(x - doorwayX) < 1.6 && z >= front && z <= front + 3);
     },
