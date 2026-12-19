@@ -454,7 +454,7 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     expect(arrival.player.heading).toBeCloseTo(0, 2);
 
     await page.evaluate(({ x, z }) => {
-      window.__coastlineTest.setWalkPosition(x, z + 8, Math.PI);
+      window.__coastlineTest.setWalkPosition(x, z, Math.PI);
       window.__coastlineTransitionTest.updatePrompt();
       window.__coastlineTest.refreshActionPrompt();
     }, entrance);
