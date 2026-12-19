@@ -404,6 +404,64 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
 });
 
 
+test('all three GLB-derived cave thresholds are clear and each contextual CTM returns through its matching doorway', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    await window.__coastlineTransitionTest.transition('island-to-waterfront');
+  });
+  await page.waitForFunction(() => {
+    const data = window.__coastlineRegionRoot?.userData;
+    return data?.coastlineCaveFormationPrepared === true &&
+      Array.isArray(data.coastlineCaveEntrances) && data.coastlineCaveEntrances.length === 3;
+  }, null, { timeout: 30000 });
+
+  const entrances = await page.evaluate(() => {
+    const root = window.__coastlineRegionRoot;
+    const collision = root.userData.coastlineCaveSurfaceCollision;
+    return root.userData.coastlineCaveEntrances.map(entrance => ({
+      ...entrance,
+      thresholdBlocked: collision.blocks(entrance.x, entrance.z, 0.45),
+      entryBlocked: collision.blocks(entrance.x, entrance.z + 3, 0.45),
+      returnBlocked: collision.blocks(entrance.x, entrance.z - 4.5, 0.45),
+    }));
+  });
+  expect(entrances.map(entrance => entrance.id)).toEqual(['left', 'center', 'right']);
+  expect(entrances.every(entrance => !entrance.thresholdBlocked && !entrance.entryBlocked && !entrance.returnBlocked)).toBe(true);
+
+  for (const entrance of entrances) {
+    await page.evaluate(({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z, 0);
+      window.__coastlineTransitionTest.updatePrompt();
+    }, entrance);
+    await expect(page.locator('#actionButton')).toBeVisible();
+    await page.locator('#actionButton').click();
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
+
+    const arrival = await page.evaluate(() => ({
+      player: window.__coastlineTransitionTest.playerState(),
+      cave: window.__coastlineElectricLemonade.state(),
+    }));
+    expect(arrival.cave.activeCaveId).toBe(entrance.id);
+    expect(arrival.player.position.x).toBeCloseTo(entrance.x, 2);
+    expect(arrival.player.position.z).toBeCloseTo(entrance.z + 3, 2);
+    expect(arrival.player.heading).toBeCloseTo(0, 2);
+
+    await page.evaluate(({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z + 8, Math.PI);
+      window.__coastlineTransitionTest.updatePrompt();
+    }, entrance);
+    await expect(page.locator('#actionButton')).toBeVisible();
+    await page.locator('#actionButton').click();
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
+
+    const returned = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+    expect(returned.position.x).toBeCloseTo(entrance.x, 2);
+    expect(returned.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+    expect(returned.heading).toBeCloseTo(Math.PI, 2);
+  }
+});
+
 test('walking across the physical bridge automatically hands off through CTM without a prompt', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
