@@ -680,9 +680,9 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       throw new Error('The approved Waterfront cave thresholds must be ready before the dungeon can load');
     }
     const caveOffsets={
-      left:{x:entranceById.get('left').x-508.1,z:entranceById.get('left').z+3-545},
-      center:{x:entranceById.get('center').x-518.4,z:entranceById.get('center').z+3-545},
-      right:{x:entranceById.get('right').x-530.7,z:entranceById.get('right').z+3-545},
+      left:{x:entranceById.get('left').x-508.1,z:entranceById.get('left').z-545},
+      center:{x:entranceById.get('center').x-518.4,z:entranceById.get('center').z-545},
+      right:{x:entranceById.get('right').x-530.7,z:entranceById.get('right').z-545},
     };
     // The interior is built as three organic cave branches rather than a box room.
     const caveShellMat=new THREE.MeshStandardMaterial({color:0x303332,roughness:1,side:THREE.BackSide});
