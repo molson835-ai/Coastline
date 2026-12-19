@@ -40,10 +40,9 @@ function installReplacementRuntimeCorrections() {
       const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
       if (!mouth) return;
       const mountain = root.getObjectByName('coastline-waterfront-cave-mountain');
-      // The supplied three-mountain formation replaces the old procedural mountain
-      // and boulder mouth. Keep the anchor group for the existing CTM contract.
-      if (mountain) mountain.visible = false;
-      for (const child of [...mouth.children]) child.visible = false;
+      // Keep the authored procedural cave visible as a safe fallback while the
+      // 24 MB replacement formation is fetched and parsed. Swap only after success.
+      const fallbackChildren = [...mouth.children];
 
       if (!caveReplacementPromise) {
         caveReplacementPromise = (async () => {
@@ -90,10 +89,14 @@ function installReplacementRuntimeCorrections() {
         node.userData.coastlineReplacementCave = true;
       });
       mouth.add(cave);
+      for (const child of fallbackChildren) child.visible = false;
+      if (mountain) mountain.visible = false;
+      root.userData.coastlineCaveVisualOwner = 'replacement-glb';
       root.userData.coastlineReplacementCaveLoaded = true;
       root.userData.coastlineReplacementCave = cave;
     } catch (error) {
       root.userData.coastlineReplacementCaveError = String(error?.message || error);
+      root.userData.coastlineCaveVisualOwner = 'procedural-fallback';
       console.warn('[Coastline] Replacement cave GLB unavailable; leaving existing cave visuals in place.', error);
       // Do not leave the old cave hidden if the requested replacement asset is absent.
       const mountain = root.getObjectByName('coastline-waterfront-cave-mountain');
