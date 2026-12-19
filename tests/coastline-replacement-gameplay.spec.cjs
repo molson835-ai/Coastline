@@ -184,3 +184,25 @@ test('replacement: Electric Lemonade pedestrian is an animated active-world acto
   expect(state.mixer).toBe(true);
   expect(state.meshes).toBeGreaterThan(0);
 });
+
+test('replacement: all three cave entrances and returns trigger automatically without Use input', async ({ page }) => {
+  await openGame(page, 'replacement-auto-three-caves');
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    await window.__coastlineTransitionTest.transition('island-to-waterfront');
+  });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true, null, { timeout: 30000 });
+  for (const entrance of [{ id: 'left', x: 508.1 }, { id: 'center', x: 518.4 }, { id: 'right', x: 530.7 }]) {
+    await page.evaluate(({ x }) => window.__coastlineTest.setWalkPosition(x, 542.5, Math.PI), entrance);
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
+    const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+    expect(inside.mode).toBe('walk');
+    expect(Math.abs(inside.position.z - 548.5)).toBeLessThan(0.1);
+    await page.evaluate(({ x }) => window.__coastlineTest.setWalkPosition(x, 542.5, 0), entrance);
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
+    const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+    expect(outside.mode).toBe('walk');
+    expect(Math.abs(outside.position.x - entrance.x)).toBeLessThan(0.1);
+    expect(Math.abs(outside.position.z - 537.5)).toBeLessThan(0.1);
+  }
+});
