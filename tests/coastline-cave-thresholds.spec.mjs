@@ -41,3 +41,8 @@ test('finds a doorway offset from the mountain bounding-box center without using
   assert.ok(result[1].x > 19 && result[1].x < 20);
   assert.ok(result[2].x > 29 && result[2].x < 30);
 });
+
+test('rejects authored mountain meshes that no longer appear left-to-right', () => {
+  const reversed = mountains.map((item, index) => ({ ...item, bounds: mountains[2 - index].bounds }));
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains: reversed, blocks: () => false }), /not arranged left-to-right/);
+});
