@@ -153,10 +153,14 @@ test('replacement: all three measured cave doorways have independent matching CT
       await window.__coastlineElectricLemonade.interact();
     }, entrance);
     await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
-    const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-    expect(outside.position.x).toBeCloseTo(entrance.x, 2);
-    expect(outside.position.z).toBeCloseTo(entrance.z - 4.5, 2);
-    expect(outside.heading).toBeCloseTo(Math.PI, 2);
+    const outside = await page.evaluate(() => {
+      const player = window.__coastlineTransitionTest.playerState();
+      return { player, blocked: window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, .45) };
+    });
+    expect(outside.blocked, 'the Waterfront return CTM must land on a walkable approach').toBe(false);
+    expect(outside.player.position.x).toBeCloseTo(entrance.x, 2);
+    expect(outside.player.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+    expect(outside.player.heading).toBeCloseTo(Math.PI, 2);
   }
 });
 
