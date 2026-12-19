@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveCaveEntranceThresholds } from '../coastline-cave-thresholds.js';
+import { deriveCaveEntranceThresholds, sortCaveMountainBoundsLeftToRight } from '../coastline-cave-thresholds.js';
 
 const mountains = [
   { id: 'left', label: 'Left Cave', bounds: { minX: 4, maxX: 12, minZ: 100, maxZ: 130 } },
@@ -52,4 +52,13 @@ test('rejects a doorway that cannot provide the required three-unit clear width'
     mountains,
     blocks: (x, z) => Math.abs(x - ({ left: 8, center: 18, right: 28 }[x < 14 ? 'left' : x < 24 ? 'center' : 'right'])) > 0.4 || z < 100 || z > 132,
   }), /No clear front-side doorway corridor found for left cave/);
+});
+
+test('orders transformed GLB bounds spatially instead of trusting numeric mesh suffixes', () => {
+  const unordered = [
+    { meshId: 2, bounds: { minX: 10, maxX: 20 } },
+    { meshId: 1, bounds: { minX: 30, maxX: 40 } },
+    { meshId: 3, bounds: { minX: -10, maxX: 0 } },
+  ];
+  assert.deepEqual(sortCaveMountainBoundsLeftToRight(unordered).map(item => item.meshId), [3, 2, 1]);
 });
