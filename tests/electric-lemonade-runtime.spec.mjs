@@ -33,6 +33,7 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
     const inDungeon = window.__coastlineTransitionTest.status().activeWorldId;
     const lit = test.electricLemonadeVisualState();
     const bootsPickup = window.__coastlineElectricDungeonPickup.position;
+    if (window.__coastlineTest.buildingBlocked(bootsPickup.x, bootsPickup.z, .45)) throw new Error('shifted rocket-boots pickup is not on a walkable cave floor');
     test.setWalkPosition(bootsPickup.x, bootsPickup.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const boots = window.__coastlineElectricLemonade.state();
