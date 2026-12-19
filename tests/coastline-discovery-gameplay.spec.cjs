@@ -3,7 +3,11 @@ const { test, expect } = require('@playwright/test');
 test('independent discoveries are optional and Field Notes hides undiscovered entries', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.addInitScript(() => localStorage.removeItem('coastline-world-memory-v1'));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('coastline-discovery-test-seeded-v1')) return;
+    localStorage.removeItem('coastline-world-memory-v1');
+    sessionStorage.setItem('coastline-discovery-test-seeded-v1', '1');
+  });
   await page.goto('/game-v3.html?beta=independent-discoveries', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
@@ -44,7 +48,11 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
 });
 
 test('discovery memory restores found objects after reload and is inactive outside City', async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem('coastline-world-memory-v1'));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('coastline-discovery-test-seeded-v1')) return;
+    localStorage.removeItem('coastline-world-memory-v1');
+    sessionStorage.setItem('coastline-discovery-test-seeded-v1', '1');
+  });
   await page.goto('/game-v3.html?beta=discovery-persistence', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
