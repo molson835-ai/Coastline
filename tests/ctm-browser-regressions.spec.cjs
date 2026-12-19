@@ -444,11 +444,13 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
       cave: window.__coastlineElectricLemonade.state(),
       labyrinths: window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {},
       spawnWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlinePlayer.x, window.__coastlinePlayer.z, 0.45),
+      exitApproachWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlineElectricLemonade.state().activeCaveExit.x, window.__coastlineElectricLemonade.state().activeCaveExit.z, 0.45),
     }));
     expect(arrival.cave.activeCaveId).toBe(entrance.id);
     expect(arrival.labyrinths['left-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
     expect(arrival.labyrinths['right-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
     expect(arrival.spawnWalkable, 'the measured CTM arrival must be inside a real walkable floor area').toBe(true);
+    expect(arrival.exitApproachWalkable, 'the labyrinth floor must reach the doorway so the player can walk back to the return CTM').toBe(true);
     expect(arrival.player.position.x).toBeCloseTo(entrance.x, 2);
     expect(arrival.player.position.z).toBeCloseTo(entrance.z + 3, 2);
     expect(arrival.player.heading).toBeCloseTo(0, 2);
