@@ -12,7 +12,7 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
   if (![radius, playerRadius, clearWidth, inwardDepth, sampleStep].every(Number.isFinite) || radius <= 0 || playerRadius <= 0 || clearWidth <= playerRadius * 2 || inwardDepth < 0 || sampleStep <= 0) {
     throw new RangeError('Cave doorway clearance settings are invalid');
   }
-  const portalHalfExtent = clearWidth / 2 - 0.15;
+  const portalHalfExtent = clearWidth / 2 - 0.1;
   const lateralClearance = portalHalfExtent - playerRadius;
   const byId = new Map(mountains.map(mountain => [mountain.id, mountain]));
   const resolved = ENTRANCE_ORDER.map(id => {
