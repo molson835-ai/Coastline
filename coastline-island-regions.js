@@ -57,14 +57,8 @@ export const COASTLINE_ISLAND_REGIONS = Object.freeze([
   }),
 ]);
 
-// Thresholds are mapped left-to-right from the three authored GLB mesh centers
-// after the formation's 12-unit height normalization and front-facing rotation.
-export const COASTLINE_CAVE_ENTRANCES = Object.freeze([
-  Object.freeze({ id: 'left', label: 'Left Cave', x: 508.1, z: 542.5, radius: 2.25 }),
-  Object.freeze({ id: 'center', label: 'Center Cave', x: 518.4, z: 542.5, radius: 2.25 }),
-  Object.freeze({ id: 'right', label: 'Right Cave', x: 530.7, z: 542.5, radius: 2.25 }),
-]);
-export const COASTLINE_CAVE_THRESHOLD = COASTLINE_CAVE_ENTRANCES[1];
+// Cave thresholds are derived from the transformed approved GLB at runtime;
+// this module intentionally exports no guessed world-space doorway positions.
 export const COASTLINE_CAVE_PORTAL_CLEAR_WIDTH = 3.0;
 
 /** @deprecated Cave collision is built from the approved GLB triangles at runtime. */

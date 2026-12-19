@@ -8,9 +8,7 @@ import {
   isCoastlineCaveThreshold,
 } from '../coastline-wildlife-assets.js';
 import {
-  COASTLINE_CAVE_ENTRANCES,
   COASTLINE_CAVE_PORTAL_CLEAR_WIDTH,
-  COASTLINE_CAVE_THRESHOLD,
   getCoastlineCaveColliders,
   isCoastlineCavePointBlocked,
 } from '../coastline-island-regions.js';
@@ -37,30 +35,30 @@ test('animal and cave scales normalize to plausible world-unit heights', () => {
   assert.equal(getCoastlineTargetScale('horse', 0), 1);
 });
 
-test('cave threshold triggers only on foot inside Waterfront portal radius', () => {
-  const onThreshold = { worldId: 'waterfront', mode: 'walk', ...COASTLINE_CAVE_THRESHOLD };
+test('cave threshold helper accepts only an explicit runtime-derived Waterfront entrance', () => {
+  const threshold = { id: 'center', x: 100, z: 200, radius: 2.25 };
+  const onThreshold = { worldId: 'waterfront', mode: 'walk', x: threshold.x, z: threshold.z, threshold };
   assert.equal(isCoastlineCaveThreshold(onThreshold), true);
-  assert.deepEqual(COASTLINE_CAVE_ENTRANCES.map(entrance => entrance.id), ['left', 'center', 'right']);
-  for (const entrance of COASTLINE_CAVE_ENTRANCES) {
-    assert.equal(isCoastlineCaveThreshold({ worldId: 'waterfront', mode: 'walk', x: entrance.x, z: entrance.z, threshold: entrance }), true, entrance.id + ' front doorway is reachable');
-  }
-  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: onThreshold.x + 2.5 }), false);
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: threshold.x + 2.5 }), false);
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, worldId: 'city' }), false);
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, mode: 'vehicle' }), false);
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, mode: 'interior' }), false);
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, threshold: null }), false);
 });
 
 test('cave collision is owned by the approved visible GLB surface, not retired procedural AABBs', async () => {
   assert.deepEqual(getCoastlineCaveColliders(), [], 'legacy procedural cave colliders stay retired');
   assert.equal(COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, 3);
-  assert.equal(isCoastlineCavePointBlocked(COASTLINE_CAVE_THRESHOLD.x, COASTLINE_CAVE_THRESHOLD.z, 0.45), false);
-  assert.equal(isCoastlineCavePointBlocked(514, COASTLINE_CAVE_THRESHOLD.z, 0.45), false);
-  assert.equal(isCoastlineCavePointBlocked(526, COASTLINE_CAVE_THRESHOLD.z, 0.45), false);
-  assert.equal(isCoastlineCavePointBlocked(520, 558, 0.45), false);
+  assert.equal(isCoastlineCavePointBlocked(500, 500, 0.45), false);
   const transitions = await read('coastline-world-transitions.js');
+  const game = await read('game-v3.html');
   assert.match(transitions, /buildMeshSurfaceCollisionIndex/);
+  assert.match(transitions, /deriveCaveEntrancesFromFormation/);
+  assert.match(transitions, /coastlineCaveEntrances=entrances/);
   assert.match(transitions, /coastlineCaveSurfaceCollision/);
   assert.match(transitions, /coastlineCaveCollisionReady=true/);
+  assert.match(game, /data\?\.coastlineCaveEntrances/);
+  assert.doesNotMatch(game, /COASTLINE_CAVE_ENTRANCES/);
 });
 
 test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-owned root lifecycle', async () => {

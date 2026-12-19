@@ -384,6 +384,8 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
       caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-three-cave-formation')),
       legacyCaveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
       cavePrepared: root?.userData?.coastlineCaveFormationPrepared === true,
+      caveError: root?.userData?.coastlineCaveFormationError || null,
+      caveEntrances: (root?.userData?.coastlineCaveEntrances || []).map(entrance => ({ id: entrance.id, clear: !window.__coastlineTest.buildingBlocked(entrance.x, entrance.z, .45), clearWidth: entrance.clearWidth })),
       approachPath: Boolean(root?.getObjectByName('coastline-waterfront-cave-approach-path')),
       lemonadeCounter: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-counter')),
       priceSign: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-price-sign')),
@@ -395,7 +397,9 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
   expect(state.glbVendor).toBe(true);
   expect(state.caveMountain).toBe(true);
   expect(state.legacyCaveMountain).toBe(false);
-  expect(state.cavePrepared).toBe(true);
+  expect(state.cavePrepared, state.caveError || 'Waterfront cave formation did not reach ready state').toBe(true);
+  expect(state.caveEntrances.map(item => item.id)).toEqual(['left', 'center', 'right']);
+  expect(state.caveEntrances.every(item => item.clear && item.clearWidth >= 1.9)).toBe(true);
   expect(state.approachPath).toBe(true);
   expect(state.lemonadeCounter).toBe(true);
   expect(state.priceSign).toBe(true);

@@ -1,5 +1,5 @@
 import { createTransitionManager } from './transition-manager.js';
-import { COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
+import { COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
 
@@ -112,6 +112,85 @@ function buildMeshSurfaceCollisionIndex(THREE, root, includeMesh, baseY) {
   };
 }
 
+
+
+function deriveCaveEntrancesFromFormation(THREE, formation, surfaceCollision) {
+  const mountainMeshes = [];
+  formation.traverse(node => {
+    if (node.isMesh && Number.isInteger(node.userData?.coastlineApprovedCaveMountainId)) mountainMeshes.push(node);
+  });
+  const step = 0.25;
+  const minimumClearWidth = Math.max(1.5, COASTLINE_CAVE_PORTAL_CLEAR_WIDTH - 2 * 0.55);
+  const entrances = [];
+  for (const mesh of mountainMeshes) {
+    const meshId = mesh.userData.coastlineApprovedCaveMountainId;
+    const bounds = new THREE.Box3().setFromObject(mesh);
+    const rows = [];
+    const zEnd = Math.min(bounds.max.z - 0.1, bounds.min.z + 6);
+    for (let z = bounds.min.z + 0.1; z <= zEnd + 1e-6; z += step) {
+      let start = null, last = null;
+      const flush = () => {
+        if (start !== null && last - start >= minimumClearWidth) {
+          rows.push({ z, start, end: last, center: (start + last) / 2, width: last - start });
+        }
+        start = null; last = null;
+      };
+      // A half-unit scan margin preserves authored doorways that meet a mesh edge.
+      for (let x = bounds.min.x - 0.5; x <= bounds.max.x + 0.5 + 1e-6; x += step) {
+        if (!surfaceCollision.blocks(x, z, 0.45)) {
+          if (start === null) start = x;
+          last = x;
+        } else flush();
+      }
+      flush();
+    }
+    const clusters = [];
+    for (const row of rows) {
+      let cluster = clusters.find(item =>
+        row.z <= item.lastZ + step + 0.02 && Math.abs(item.lastCenter - row.center) <= 1
+      );
+      if (!cluster) {
+        cluster = { rows: [], lastZ: row.z, lastCenter: row.center };
+        clusters.push(cluster);
+      }
+      cluster.rows.push(row);
+      cluster.lastZ = row.z;
+      cluster.lastCenter = row.center;
+    }
+    const eligible = clusters.map(cluster => {
+      const widthSum = cluster.rows.reduce((sum, row) => sum + row.width, 0);
+      const minZ = Math.min(...cluster.rows.map(row => row.z));
+      const maxZ = Math.max(...cluster.rows.map(row => row.z));
+      const averageWidth = widthSum / cluster.rows.length;
+      return { ...cluster, minZ, maxZ, averageWidth, score: averageWidth * (maxZ - minZ + step) };
+    }).filter(cluster => cluster.rows.length >= 3 && cluster.averageWidth >= minimumClearWidth)
+      .sort((a, b) => b.score - a.score);
+    const best = eligible[0];
+    if (!best) throw new Error('Mountain mesh ' + meshId + ' has no front-facing clear corridor wide enough for the player');
+    const targetZ = best.minZ + Math.min(0.5, (best.maxZ - best.minZ) / 2);
+    const clearRows = best.rows.filter(row => !surfaceCollision.blocks(row.center, row.z, 0.45))
+      .sort((a, b) => Math.abs(a.z - targetZ) - Math.abs(b.z - targetZ) || b.width - a.width);
+    const chosen = clearRows[0];
+    if (!chosen) throw new Error('Mountain mesh ' + meshId + ' produced no collision-clear doorway center');
+    const stoneSamples = [];
+    for (const x of [chosen.start - step, chosen.end + step]) {
+      if (surfaceCollision.blocks(x, chosen.z, 0.45)) stoneSamples.push({ x, z: chosen.z });
+    }
+    if (!stoneSamples.length) throw new Error('Mountain mesh ' + meshId + ' doorway has no adjacent solid stone sample');
+    entrances.push({
+      meshId, x: chosen.center, z: chosen.z, radius: 2.25, clearWidth: chosen.width,
+      meshBounds: { minX: bounds.min.x, maxX: bounds.max.x, minZ: bounds.min.z, maxZ: bounds.max.z },
+      stoneSamples,
+    });
+  }
+  if (entrances.length !== 3) throw new Error('Expected three derived cave entrances; found ' + entrances.length);
+  entrances.sort((a, b) => a.x - b.x);
+  return entrances.map((entrance, index) => ({
+    ...entrance,
+    id: ['left', 'center', 'right'][index],
+    label: ['Left Cave', 'Center Cave', 'Right Cave'][index],
+  }));
+}
 
 export const COASTLINE_ROPE_BRIDGE_CONFIG = Object.freeze({
   deckWidth: 5.2,
@@ -482,6 +561,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   // Prepare the complete approved formation before Waterfront becomes resident/visible.
   const prepareWaterfrontCaveFormation=async root=>{
     if(!root||root.userData.coastlineCaveFormationPrepared)return;
+    root.userData.coastlineCaveFormationStage='load-approved-glb';
     const gltf=await loadApprovedWaterfrontCaveGltf();
     const formation=gltf?.scene?.clone?.(true);
     if(!formation)throw new Error('Waterfront cave GLB has no scene');
@@ -498,6 +578,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     if(mountainMeshCount!==3||![1,2,3].every(id=>mountainMeshIds.has(id))){
       throw new Error('Approved cave formation must contain authored Cave Rock Mountain 1, 2, and 3 meshes; found '+[...mountainMeshIds].sort().join(','));
     }
+    root.userData.coastlineCaveFormationStage='normalize-approved-formation';
     formation.rotation.y=Math.PI; // All three authored doorways face the front approach.
     formation.updateMatrixWorld(true);
     const sourceBounds=new THREE.Box3().setFromObject(formation);
@@ -527,6 +608,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     root.updateMatrixWorld(true);
     // The transformed GLB stone triangles are the sole exterior cave barrier.
     // Their real openings remain open; no rectangular portal or ridge blockers.
+    root.userData.coastlineCaveFormationStage='build-visible-stone-collision';
     const surfaceCollision=buildMeshSurfaceCollisionIndex(
       THREE,formation,
       node=>Number.isInteger(node.userData?.coastlineApprovedCaveMountainId),
@@ -534,6 +616,12 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     );
     if(surfaceCollision.triangleCount<100||surfaceCollision.segmentCount<20){
       throw new Error('Approved cave formation did not produce sufficient stone-surface collision geometry');
+    }
+    root.userData.coastlineCaveFormationStage='derive-doorway-thresholds';
+    const entrances=deriveCaveEntrancesFromFormation(THREE,formation,surfaceCollision);
+    for(const entrance of entrances){
+      if(surfaceCollision.blocks(entrance.x,entrance.z,.45))throw new Error('Derived '+entrance.id+' cave threshold intersects visible stone');
+      if(entrance.clearWidth<COASTLINE_CAVE_PORTAL_CLEAR_WIDTH-1.1)throw new Error('Derived '+entrance.id+' cave threshold is narrower than the player clearance contract');
     }
     const activeColliders=root.userData.coastlineColliders||(root.userData.coastlineColliders=[]);
     for(let index=activeColliders.length-1;index>=0;index--){
@@ -543,8 +631,11 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     root.userData.coastlineCaveCollisionReady=true;
     root.userData.coastlineCaveFormation=formation;
     root.userData.coastlineCaveGLB=formation;
+    root.userData.coastlineCaveEntrances=entrances;
+    root.userData.coastlineCaveEntranceDerivation={source:'transformed-glb-mesh-cross-sections',sampleStep:.25,minimumClearWidth:COASTLINE_CAVE_PORTAL_CLEAR_WIDTH-1.1};
     root.userData.coastlineCaveFormationPrepared=true;
-    root.userData.coastlineCaveEntranceCount=3;
+    root.userData.coastlineCaveFormationStage='ready';
+    root.userData.coastlineCaveEntranceCount=entrances.length;
     root.userData.coastlineCaveMountainMeshCount=mountainMeshCount;
   };
   const pendingRegionRoots=new Map();
@@ -552,7 +643,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     id:worldId,
     name:getCoastlineIslandRegion(regionId).title,
     content:{density:'developed',actorAssets:'shared',renderReadiness:'required'},
-    load:async({context,destinationSpawn})=>{
+    load:async({context,destinationSpawn,transition})=>{
       setIslandCollisionScope(true);window.__coastlineActiveWorldId=worldId;window.__coastlineActiveWorldColliders=[];
       const root=createCoastlineIslandRoot({THREE,region:getCoastlineIslandRegion(regionId),groundY:islandGroundY,addBridge,addSideBridge});
       window.__coastlineWildlifeAssets?.attachWorld(root,worldId);
@@ -572,8 +663,19 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
           if(incompleteFormation){root.remove(incompleteFormation);disposeRoot(incompleteFormation);}
           root.userData.coastlineCaveCollisionReady=false;
           root.userData.coastlineCaveSurfaceCollision=null;
-          root.userData.coastlineCaveFormationError=String(error?.message||error);
+          root.userData.coastlineCaveEntrances=[];
+          root.userData.coastlineCaveFormationError=(root.userData.coastlineCaveFormationStage||'unknown-stage')+': '+String(error?.message||error);
           console.error('[Coastline] Waterfront cave formation unavailable; cave entry remains disabled.',error);
+        }
+        const caveReturnIds={'electric-dungeon-to-waterfront':'center','left-cave-to-waterfront':'left','right-cave-to-waterfront':'right'};
+        const caveReturnId=caveReturnIds[transition?.id];
+        if(caveReturnId){
+          const entrance=root.userData.coastlineCaveEntrances?.find(item=>item.id===caveReturnId);
+          if(entrance){
+            const returnSpawn={x:entrance.x,y:finiteOr(islandGroundY()),z:entrance.z-2.5,rotationY:Math.PI};
+            applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},root,returnSpawn);
+            root.userData.coastlineCaveReturnSpawn=returnSpawn;
+          }
         }
         const proceduralVendor=root.getObjectByName('coastline-electric-lemonade-vendor');
         try{
@@ -636,17 +738,17 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       const vectors=points.map(([x,z])=>new THREE.Vector3(x,floorY+4.8,z));
       const curve=new THREE.CatmullRomCurve3(vectors);
       const routeLength=points.slice(1).reduce((total,point,index)=>total+Math.hypot(point[0]-points[index][0],point[1]-points[index][1]),0);
-      caveLabyrinths[id]={routeLength,branchCount:2,points:points.length};
+      caveLabyrinths[id]={routeLength,branchCount:id==='center-electric-cavern'?3:2,points:points.length};
       const shell=new THREE.Mesh(new THREE.TubeGeometry(curve,120,5.1,10,false),caveShellMat);
       shell.name='electric-dungeon-'+id+'-natural-tunnel-shell';shell.castShadow=true;shell.receiveShadow=true;root.add(shell);
       for(let i=0;i<points.length-1;i++){
         const [x1,z1]=points[i],[x2,z2]=points[i+1],dx=x2-x1,dz=z2-z1;
         const length=Math.hypot(dx,dz),midX=(x1+x2)/2,midZ=(z1+z2)/2;
-        const floor=new THREE.Mesh(new THREE.BoxGeometry(8.4,.32,length+1.2),caveFloorMat);
+        const floor=new THREE.Mesh(new THREE.BoxGeometry(4.4,.32,length+1.2),caveFloorMat);
         floor.name='electric-dungeon-'+id+'-walkable-stone-floor-'+i;
         const routeYaw=Math.atan2(dx,dz);
         floor.position.set(midX,floorY-.02,midZ);floor.rotation.y=routeYaw;floor.receiveShadow=true;root.add(floor);
-        walkableAreas.push({x:midX,z:midZ,width:8.4,depth:length+1.2,yaw:routeYaw});
+        walkableAreas.push({x:midX,z:midZ,width:4.4,depth:length+1.2,yaw:routeYaw});
       }
       for(const [index,[x,z]] of points.entries()){
         if(index===0||index===points.length-1)continue;
@@ -665,23 +767,24 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     for(const [id,x,z,dx,dz] of [
       ['center-west-alcove',520,560,-16,9],['center-east-dead-end',522,578,15,10],
       ['left-west-alcove',502,590,-17,8],['left-east-dead-end',496,615,13,10],
-      ['right-east-alcove',537,590,17,8],['right-west-dead-end',544,615,-13,10]
+      ['right-east-alcove',537,590,17,8],['right-west-dead-end',544,615,-13,10],
+      ['center-rocket-boots-alcove',521,568,3,0]
     ]){
       const branchCurve=new THREE.CatmullRomCurve3([
         new THREE.Vector3(x,floorY+4.8,z),
         new THREE.Vector3(x+dx*.55,floorY+4.8,z+dz*.55),
         new THREE.Vector3(x+dx,floorY+4.8,z+dz)
       ]);
-      const branch=new THREE.Mesh(new THREE.TubeGeometry(branchCurve,32,3.4,8,false),caveShellMat);
+      const branch=new THREE.Mesh(new THREE.TubeGeometry(branchCurve,32,4.4,8,false),caveShellMat);
       branch.name='electric-dungeon-'+id+'-branch';root.add(branch);
-      const branchFloor=new THREE.Mesh(new THREE.BoxGeometry(5.8,.3,Math.hypot(dx,dz)+1),caveFloorMat);
+      const branchFloor=new THREE.Mesh(new THREE.BoxGeometry(4.2,.3,Math.hypot(dx,dz)+1),caveFloorMat);
       const branchLength=Math.max(.001,Math.hypot(dx,dz)),branchYaw=Math.atan2(dx,dz);
       branchFloor.position.set(x+dx/2,floorY-.03,z+dz/2);branchFloor.rotation.y=branchYaw;root.add(branchFloor);
-      walkableAreas.push({x:x+dx/2,z:z+dz/2,width:5.8,depth:branchLength+1,yaw:branchYaw});
+      walkableAreas.push({x:x+dx/2,z:z+dz/2,width:4.2,depth:branchLength+1,yaw:branchYaw});
     }
     // A small neon boot pair marks the Electric Lemonade reward alcove.
     const bootMat=new THREE.MeshStandardMaterial({color:0x62f5ff,emissive:0x18bcd1,emissiveIntensity:1.8,roughness:.38,metalness:.22});
-    const boots=new THREE.Group();boots.name='electric-dungeon-rocket-boots-pickup';boots.position.set(524,floorY+.45,568);
+    const boots=new THREE.Group();boots.name='electric-dungeon-rocket-boots-pickup';boots.visible=false;boots.position.set(522.5,floorY+.45,568);
     for(const dx of [-.34,.34]){const boot=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.78),bootMat);boot.position.set(dx,0,0);boot.rotation.y=dx<0?-.12:.12;boots.add(boot);const sole=new THREE.Mesh(new THREE.BoxGeometry(.4,.09,.8),new THREE.MeshStandardMaterial({color:0xe8fbff,emissive:0x4bd5e6,emissiveIntensity:1.1}));sole.position.set(dx,-.2,0);boots.add(sole);}
     root.add(boots);
     root.userData.coastlineColliders=[];
@@ -701,7 +804,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     root.userData.coastlineDungeonSurfaceCollision=dungeonSurfaceCollision;
     roots.addWorldRoot(root);root.visible=true;window.__coastlineElectricDungeonFloorY=floorY;window.__coastlineElectricDungeonPickup=boots;
     if(avatar&&avatar.parent!==root)root.add(avatar);moveActiveActor(root);
-    applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},root,destinationSpawn||{x:548,y:floorY,z:542,rotationY:0});
+    applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},root,destinationSpawn||{x:518.4,y:floorY,z:545,rotationY:0});
     window.__coastlineActiveWorldColliders=[];return{id:'electric-lemonade-dungeon',root};
   },unload:async handle=>{if(handle.root?.parent)roots.removeWorldRoot(handle.root);disposeRoot(handle.root);if(pendingDungeonRoot===handle.root)pendingDungeonRoot=null;if(window.__coastlineElectricDungeonFloorY!==undefined)delete window.__coastlineElectricDungeonFloorY;window.__coastlineElectricDungeonPickup=null;},cleanupFailedLoad:async({context})=>{
     const activeId=manager.getActiveWorldId(),sourceRoot=activeId==='city'?roots.world1Root:activeId==='island'?pendingIslandRoot:activeId==='homey-garage'?pendingGarageRoot:activeId==='home-interior'?pendingHouseRoot:activeId==='electric-lemonade-dungeon'?pendingDungeonRoot:pendingRegionRoots.get(activeId);
@@ -710,7 +813,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     if(pendingDungeonRoot?.parent)roots.removeWorldRoot(pendingDungeonRoot);if(pendingDungeonRoot)disposeRoot(pendingDungeonRoot);pendingDungeonRoot=null;delete window.__coastlineElectricDungeonFloorY;window.__coastlineElectricDungeonPickup=null;
   },captureState:async({context})=>({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex}),restoreState:async(worldState,{handle,destinationSpawn})=>{setIslandCollisionScope(true);window.__coastlineActiveWorldId='electric-lemonade-dungeon';pendingDungeonRoot=handle.root;window.__coastlineElectricDungeonFloorY=handle.root.userData.coastlineDungeonFloorY;window.__coastlineElectricDungeonPickup=handle.root.userData.coastlineRocketBootsPickup;handle.root.visible=true;moveActiveActor(handle.root);applySnapshot(worldState,handle.root,destinationSpawn);window.__coastlineActiveWorldColliders=handle.root.userData.coastlineColliders||[];}};
   const houseWorld={id:'home-interior',name:'Homey Island House Interior',content:{density:'developed',actorAssets:'shared',renderReadiness:'required'},load:async({context,destinationSpawn})=>{setIslandCollisionScope(true);window.__coastlineActiveWorldId='home-interior';pendingHouseRoot=createHouseRoot();roots.addWorldRoot(pendingHouseRoot);pendingHouseRoot.visible=true;const parkedVehicle=garageVehicle||player.vehicle;if(parkedVehicle?.g){parkedVehicle.g.visible=false;if(parkedVehicle.g.parent!==roots.world1Root)roots.world1Root.add(parkedVehicle.g);}if(avatar&&avatar.parent!==pendingHouseRoot)pendingHouseRoot.add(avatar);const spawn=destinationSpawn||{x:483,y:islandGroundY(483,500),z:508.5,rotationY:Math.PI};applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},pendingHouseRoot,spawn);window.__coastlineActiveWorldColliders=pendingHouseRoot.userData.coastlineColliders||[];return{id:'home-interior',root:pendingHouseRoot};},unload:async handle=>{if(handle.root?.parent)roots.removeWorldRoot(handle.root);disposeRoot(handle.root);if(pendingHouseRoot===handle.root)pendingHouseRoot=null;},cleanupFailedLoad:async({context})=>{const activeId=manager.getActiveWorldId(),sourceRoot=activeId==='city'?roots.world1Root:activeId==='island'?pendingIslandRoot:activeId==='homey-garage'?pendingGarageRoot:pendingRegionRoots.get(activeId);window.__coastlineActiveWorldId=activeId||'homey-garage';window.__coastlineActiveWorldColliders=sourceRoot?.userData?.coastlineColliders||[];if(sourceRoot){moveActiveActor(sourceRoot);applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},sourceRoot);}if(pendingHouseRoot?.parent)roots.removeWorldRoot(pendingHouseRoot);if(pendingHouseRoot)disposeRoot(pendingHouseRoot);pendingHouseRoot=null;},captureState:async({context})=>({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex}),restoreState:async(worldState,{handle,destinationSpawn})=>{setIslandCollisionScope(true);window.__coastlineActiveWorldId='home-interior';pendingHouseRoot=handle.root;handle.root.visible=true;const parkedVehicle=garageVehicle||player.vehicle;if(parkedVehicle?.g){parkedVehicle.g.visible=false;if(parkedVehicle.g.parent!==roots.world1Root)roots.world1Root.add(parkedVehicle.g);}if(avatar&&avatar.parent!==handle.root)handle.root.add(avatar);applySnapshot(worldState,handle.root,destinationSpawn);}};
-  manager.registerWorld(cityWorld);manager.registerWorld(islandWorld);manager.registerWorld(waterfrontWorld);manager.registerWorld(portWorld);manager.registerWorld(garageWorld);manager.registerWorld(houseWorld);manager.registerWorld(dungeonWorld);manager.registerTransition({id:'city-to-island',fromWorld:'city',toWorld:'island',trigger:'bridge',spawn:'fixed',destinationSpawn:ISLAND_BRIDGE_DESTINATION,vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-city',fromWorld:'island',toWorld:'city',trigger:'bridge',spawn:'fixed',destinationSpawn:CITY_BRIDGE_DESTINATION,vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-waterfront',fromWorld:'island',toWorld:'waterfront',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:420,y:islandGroundY(420,500),z:500,rotationY:Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'waterfront-to-island',fromWorld:'waterfront',toWorld:'island',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:580,y:islandGroundY(580,500),z:500,rotationY:-Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'waterfront-to-port',fromWorld:'waterfront',toWorld:'port',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:420,y:islandGroundY(420,500),z:500,rotationY:Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'port-to-waterfront',fromWorld:'port',toWorld:'waterfront',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:580,y:islandGroundY(580,500),z:500,rotationY:-Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-homey-garage',fromWorld:'island',toWorld:'homey-garage',trigger:'garage',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:500,rotationY:0},vehiclePolicy:'required'});manager.registerTransition({id:'homey-garage-to-island',fromWorld:'homey-garage',toWorld:'island',trigger:'garage',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,484),z:484,rotationY:Math.PI},vehiclePolicy:'required'});manager.registerTransition({id:'homey-garage-to-house',fromWorld:'homey-garage',toWorld:'home-interior',trigger:'door',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:508.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'home-to-homey-garage',fromWorld:'home-interior',toWorld:'homey-garage',trigger:'door',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:512.5,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-electric-dungeon',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:518.4,y:islandGroundY(),z:544,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'electric-dungeon-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:518.4,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-left-cave',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:508.1,y:islandGroundY(),z:544,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'left-cave-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:508.1,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-right-cave',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:530.7,y:islandGroundY(),z:544,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'right-cave-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:530.7,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});
+  manager.registerWorld(cityWorld);manager.registerWorld(islandWorld);manager.registerWorld(waterfrontWorld);manager.registerWorld(portWorld);manager.registerWorld(garageWorld);manager.registerWorld(houseWorld);manager.registerWorld(dungeonWorld);manager.registerTransition({id:'city-to-island',fromWorld:'city',toWorld:'island',trigger:'bridge',spawn:'fixed',destinationSpawn:ISLAND_BRIDGE_DESTINATION,vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-city',fromWorld:'island',toWorld:'city',trigger:'bridge',spawn:'fixed',destinationSpawn:CITY_BRIDGE_DESTINATION,vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-waterfront',fromWorld:'island',toWorld:'waterfront',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:420,y:islandGroundY(420,500),z:500,rotationY:Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'waterfront-to-island',fromWorld:'waterfront',toWorld:'island',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:580,y:islandGroundY(580,500),z:500,rotationY:-Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'waterfront-to-port',fromWorld:'waterfront',toWorld:'port',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:420,y:islandGroundY(420,500),z:500,rotationY:Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'port-to-waterfront',fromWorld:'port',toWorld:'waterfront',trigger:'bridge',spawn:'fixed',destinationSpawn:{x:580,y:islandGroundY(580,500),z:500,rotationY:-Math.PI/2},vehiclePolicy:'allowed'});manager.registerTransition({id:'island-to-homey-garage',fromWorld:'island',toWorld:'homey-garage',trigger:'garage',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:500,rotationY:0},vehiclePolicy:'required'});manager.registerTransition({id:'homey-garage-to-island',fromWorld:'homey-garage',toWorld:'island',trigger:'garage',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,484),z:484,rotationY:Math.PI},vehiclePolicy:'required'});manager.registerTransition({id:'homey-garage-to-house',fromWorld:'homey-garage',toWorld:'home-interior',trigger:'door',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:508.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'home-to-homey-garage',fromWorld:'home-interior',toWorld:'homey-garage',trigger:'door',spawn:'fixed',destinationSpawn:{x:483,y:islandGroundY(483,500),z:512.5,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-electric-dungeon',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:518.4,y:islandGroundY(),z:545,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'electric-dungeon-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:518.4,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-left-cave',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:508.1,y:islandGroundY(),z:545,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'left-cave-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:508.1,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});manager.registerTransition({id:'waterfront-to-right-cave',fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:530.7,y:islandGroundY(),z:545,rotationY:0},vehiclePolicy:'forbidden'});manager.registerTransition({id:'right-cave-to-waterfront',fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:530.7,y:islandGroundY(),z:537.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});
   const transition=async transitionId=>{if(autoTransitionPromise)return autoTransitionPromise;autoTransitionPromise=manager.transition(transitionId,makeContext()).then(()=>{const activeId=manager.getActiveWorldId(),activeRoot=activeId==='city'?roots.world1Root:activeId==='island'?pendingIslandRoot:activeId==='homey-garage'?pendingGarageRoot:activeId==='home-interior'?pendingHouseRoot:activeId==='electric-lemonade-dungeon'?pendingDungeonRoot:pendingRegionRoots.get(activeId);if(activeId!=='homey-garage'){for(const prop of window.__coastlineGarageProps||[])prop.reset?.();}if(activeId!=='island'){for(const lamp of window.__coastlineHomeyDrivewayLights||[])lamp.reset?.();}window.__coastlineBridgeBufferActive=activeId==='city';setIslandCollisionScope(activeId!=='city');window.__coastlineActiveWorldId=activeId;window.__coastlineActiveWorldRoot=activeRoot||null;window.__coastlineActiveWorldColliders=activeRoot?.userData?.coastlineColliders||[];installOutdoorFleet(activeRoot,activeId);previousVehiclePosition=null;previousFootPosition=null;return manager.getStatus();}).finally(()=>{autoTransitionPromise=null;});return autoTransitionPromise;};
   const initialize=async()=>{addCityBoundaryScenery();addCityBridgeAffordance();setIslandCollisionScope(false);window.__coastlineBridgeBufferActive=true;roots.world1Root.visible=true;await manager.activate('city',makeContext());window.__coastlineActiveWorldId='city';window.__coastlineActiveWorldRoot=roots.world1Root;window.__coastlineActiveWorldColliders=[];const garageUseButton=document.createElement('button');garageUseButton.id='coastlineGarageUseBoard';garageUseButton.type='button';garageUseButton.textContent='USE KEY BOARD';garageUseButton.setAttribute('aria-label','Use garage vehicle key board');garageUseButton.style.cssText='display:none;position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:1001;pointer-events:auto;border:1px solid #8be8ff88;border-radius:13px;padding:11px 15px;background:#0b2732f5;color:#effcff;font:900 13px system-ui,sans-serif;letter-spacing:.07em;box-shadow:0 8px 24px #0008';document.body.appendChild(garageUseButton);garageBoardButton=garageUseButton;garageEntryButton=document.createElement('button');garageEntryButton.id='coastlineGarageEnter';garageEntryButton.type='button';garageEntryButton.textContent='ENTER HOMEY GARAGE';garageEntryButton.setAttribute('aria-label','Enter Homey garage with selected vehicle');garageEntryButton.style.cssText='display:none;position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:1001;pointer-events:auto;border:1px solid #caff7788;border-radius:13px;padding:12px 17px;background:#12271df5;color:#eaffce;font:900 13px system-ui,sans-serif;letter-spacing:.07em;box-shadow:0 8px 24px #0008';garageEntryButton.addEventListener('click',()=>{if(manager.getActiveWorldId()!=='island'||player.mode!=='vehicle')return;transition('island-to-homey-garage').catch(error=>{lastAutoTrigger={...lastAutoTrigger,eligible:false,reason:'garage-entry-failed',error:String(error?.message||error)};});});document.body.appendChild(garageEntryButton);const swapGarageVehicle=choice=>{const current=garageVehicle||vehicles.find(v=>v?.kind==='car'&&Math.hypot(v.x-483,v.z-500)<5);const donor=vehicles.find(v=>v?.kind==='car'&&v!==current&&v.rgsdevModelName===choice.model&&v.g?.children?.length)||(current?.rgsdevModelName===choice.model&&current.g?.children?.length?current:null);if(!current||!donor){garageUseButton.textContent='VEHICLE NOT READY — TRY AGAIN';return;}const sourceVisual=donor.g.children.find(child=>child.visible!==false)||donor.g.children[0];if(!sourceVisual){garageUseButton.textContent='VEHICLE NOT READY — TRY AGAIN';return;}const sourceMeshes=[];sourceVisual.traverse(node=>{if(node.isMesh)sourceMeshes.push(node)});const clone=sourceVisual.clone(true),cloneMeshes=[];clone.traverse(node=>{if(node.isMesh){cloneMeshes.push(node);node.userData.coastlineSharedGeometry=true;node.userData.coastlineOwnedMaterial=true;node.material=Array.isArray(node.material)?node.material.map(material=>material?.clone?.()||material):node.material?.clone?.()||node.material;}});const roleIndices={body:(donor.materialRoles?.body||[]).map(mesh=>sourceMeshes.indexOf(mesh)).filter(i=>i>=0),glass:(donor.materialRoles?.glass||[]).map(mesh=>sourceMeshes.indexOf(mesh)).filter(i=>i>=0),wheels:(donor.materialRoles?.wheels||[]).map(mesh=>sourceMeshes.indexOf(mesh)).filter(i=>i>=0),lights:(donor.materialRoles?.lights||[]).map(mesh=>sourceMeshes.indexOf(mesh)).filter(i=>i>=0)};const bodyMaterialPattern=/(body|paint|panel|exterior|hood|bonnet|door|fender|shell|chassis)/i;const protectedMaterialPattern=/(glass|window|windshield|windscreen|wheel|tire|tyre|rim|light|lamp|chrome|trim|interior|seat|dash|mirror|grill|grille|bumper|plastic|hardware)/i;let paintedMaterialCount=0;for(const index of roleIndices.body){const mesh=cloneMeshes[index];if(!mesh)continue;const isMultiMaterial=Array.isArray(mesh.material);for(const material of (isMultiMaterial?mesh.material:[mesh.material])){if(!material?.color)continue;const materialName=String(material.name||''),meshName=String(mesh.name||'');if(protectedMaterialPattern.test(materialName))continue;if(bodyMaterialPattern.test(materialName)||(!isMultiMaterial&&bodyMaterialPattern.test(meshName))){material.color.set(choice.color.hex);paintedMaterialCount++;}}}for(const child of [...current.g.children]){current.g.remove(child);child.traverse?.(node=>{if(node.userData?.coastlineOwnedMaterial)for(const material of (Array.isArray(node.material)?node.material:[node.material]))material?.dispose?.();});}current.g.add(clone);const mapRole=key=>roleIndices[key].map(i=>cloneMeshes[i]).filter(Boolean);current.materialRoles={body:mapRole('body'),glass:mapRole('glass'),wheels:mapRole('wheels'),lights:mapRole('lights')};current.damageParts={body:null,cab:null,hood:null,trunk:null,roof:null,frontBumper:null,rearBumper:null,wheels:[],visualRoot:clone};current.basePaint=new THREE.Color(choice.color.hex);current.coastlinePaintDiagnostics={requestedColor:choice.color.hex,paintedMaterialCount,bodyMaterialNames:roleIndices.body.flatMap(i=>{const m=cloneMeshes[i]?.material;return(Array.isArray(m)?m:[m]).map(v=>v?.name||'')})};current.rgsdevModelName=choice.model;current.g.visible=true;current.g.position.set(483,islandGroundY(483,500),500);current.g.rotation.y=Math.PI;current.x=483;current.z=500;current.heading=Math.PI;current.speed=0;current.parked=true;current.occupied=false;current.drivable=true;current.worldX=483;current.worldZ=500;garageVehicle=current;garageUseButton.textContent='USE KEY BOARD';garageUseButton.title=paintedMaterialCount?'Selected '+choice.model+' in '+choice.color.name+'; recolored '+paintedMaterialCount+' body material slot(s)':'Selected '+choice.model+'; source FBX has no safely identifiable body-paint material slot, so non-body parts were left untouched';garageUseButton.setAttribute('aria-label','Vehicle ready: '+choice.model+', '+choice.color.name+'. Use key board to choose again');};garageUseButton.addEventListener('click',()=>{if(player.mode!=='walk'||manager.getActiveWorldId()!=='homey-garage')return;openGarageVehicleChooser({vehicles,currentVehicle:garageVehicle,onConfirm:swapGarageVehicle,onCancel:()=>{}});});const button=document.createElement('button');button.id='coastlineWorldTransition';button.type='button';button.setAttribute('aria-label','Cross bridge between Coastline Island and City');button.style.cssText='display:none;position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:1000;pointer-events:auto;border:1px solid #a7f4ff88;border-radius:12px;padding:6px 8px;background:#06202aee;color:#effcff;font:800 12px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 8px 24px #0008';let promptedTransitionId='city-to-island';
     button.addEventListener('click',()=>transition(promptedTransitionId).catch(error=>{button.textContent=`TRANSITION FAILED: ${error.message}`;}));
