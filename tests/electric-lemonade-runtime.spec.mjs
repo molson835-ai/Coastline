@@ -21,14 +21,16 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
     await window.__coastlineElectricLemonade.interact();
     document.querySelector('#coastlineLemonadeBuy')?.click();
     const afterPurchase = window.__coastlineElectricLemonade.state();
-    test.setWalkPosition(520, 542.5, 0);
+    const centerEntrance = window.__coastlineRegionRoot.userData.coastlineCaveEntrances.find(entrance => entrance.id === 'center');
+    test.setWalkPosition(centerEntrance.x, centerEntrance.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const inDungeon = window.__coastlineTransitionTest.status().activeWorldId;
     const lit = test.electricLemonadeVisualState();
-    test.setWalkPosition(524, 568, 0);
+    const bootsPickup = window.__coastlineElectricDungeonPickup.position;
+    test.setWalkPosition(bootsPickup.x, bootsPickup.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const boots = window.__coastlineElectricLemonade.state();
-    test.setWalkPosition(520, 542.5, Math.PI);
+    test.setWalkPosition(centerEntrance.x, centerEntrance.z, Math.PI);
     await window.__coastlineElectricLemonade.interact();
     const exited = window.__coastlineElectricLemonade.state();
     const afterExitVisual = test.electricLemonadeVisualState();
@@ -46,10 +48,11 @@ test('dungeon remains dark without a purchased glow and blocks an on-foot route 
   await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '0'));
   await enterWaterfront(page);
   const result = await page.evaluate(async () => {
-    window.__coastlineTest.setWalkPosition(520, 542.5, 0);
+    const centerEntrance = window.__coastlineRegionRoot.userData.coastlineCaveEntrances.find(entrance => entrance.id === 'center');
+    window.__coastlineTest.setWalkPosition(centerEntrance.x, centerEntrance.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const visual = window.__coastlineTest.electricLemonadeVisualState();
-    const blocked = window.__coastlineTest.buildingBlocked(503.5, 557.5, .45);
+    const blocked = window.__coastlineTest.buildingBlocked(centerEntrance.x - 3.8, centerEntrance.z + 10, .45);
     return { world: visual.world, glow: visual.auraVisible, light: visual.playerLightIntensity, sky: visual.skyVisible, blocked };
   });
   expect(result).toEqual({ world: 'electric-lemonade-dungeon', glow: false, light: 0, sky: false, blocked: true });
