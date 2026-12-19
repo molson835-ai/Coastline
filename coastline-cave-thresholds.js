@@ -66,3 +66,18 @@ export function sortCaveMountainBoundsLeftToRight(mountains) {
     ((a.bounds.minX + a.bounds.maxX) / 2) - ((b.bounds.minX + b.bounds.maxX) / 2)
   );
 }
+
+
+/**
+ * Resolve an authored cave mountain ID from the GLB node hierarchy.
+ * Sketchfab exports the mountain identity on an Object3D parent (for example
+ * "Cave_Rock_Mountain2"), while the renderable mesh below it has a material-
+ * derived name. Walk ancestors and match only the exact authored group name.
+ */
+export function getCaveMountainIdFromNode(node) {
+  for (let current = node; current; current = current.parent) {
+    const match = String(current.name || '').match(/^Cave[_\\s]+Rock[_\\s]+Mountain([123])$/i);
+    if (match) return Number(match[1]);
+  }
+  return null;
+}
