@@ -10,7 +10,7 @@ test('world has deterministic instanced ground cover for weeds, shrubs, and dirt
   assert.match(html, /new THREE\.InstancedMesh\(weedGeo,mat,2400\)/);
   assert.match(html, /groundCoverStats\.bushes=bi/);
   assert.match(html, /groundCoverStats\.dirtPatches=di/);
-  assert.match(html, /worldModel\.hash\(x,z,41\)/);
+  assert.match(html, /const groundCoverZones=\\[/);\n  assert.match(html, /planLandscapePlacements/);\n  assert.match(html, /terrainAt:/);\n  assert.match(html, /excludes\\.some/);
 });
 
 test('roadside signs and signal poles are solid world obstacles', () => {
