@@ -627,12 +627,35 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     const centerEntrance=entrances.find(entrance=>entrance.id==='center');
     const approachPath=root.getObjectByName('coastline-waterfront-cave-approach-path');
     if(!approachPath)throw new Error('Waterfront cave approach path is missing');
-    root.updateMatrixWorld(true);
-    const approachBounds=new THREE.Box3().setFromObject(approachPath);
-    const approachWorldPosition=approachPath.getWorldPosition(new THREE.Vector3());
-    if(!approachBounds.containsPoint(new THREE.Vector3(centerEntrance.x,approachWorldPosition.y,centerEntrance.z)))throw new Error('Waterfront cave approach path does not reach the derived center doorway');
+    // The original path's right edge fell short of the real center mouth.
+    // Widen it slightly, then verify the entrance point lies inside its actual
+    // triangulated surface (not merely inside its bounding box).
+    approachPath.scale.x=Math.max(approachPath.scale.x,1.2);
+    const approachPathCoversEntrance=()=>{
+      root.updateMatrixWorld(true);
+      const worldPosition=approachPath.getWorldPosition(new THREE.Vector3());
+      const localPoint=approachPath.worldToLocal(new THREE.Vector3(centerEntrance.x,worldPosition.y,centerEntrance.z));
+      const geometry=approachPath.geometry,positions=geometry?.attributes?.position,index=geometry?.index;
+      if(!positions)return false;
+      const count=index?index.count:positions.count;
+      const contains=(px,py,ax,ay,bx,by,cx,cy)=>{
+        const v0x=cx-ax,v0y=cy-ay,v1x=bx-ax,v1y=by-ay,v2x=px-ax,v2y=py-ay;
+        const d00=v0x*v0x+v0y*v0y,d01=v0x*v1x+v0y*v1y,d02=v0x*v2x+v0y*v2y,d11=v1x*v1x+v1y*v1y,d12=v1x*v2x+v1y*v2y;
+        const denominator=d00*d11-d01*d01;
+        if(Math.abs(denominator)<1e-10)return false;
+        const u=(d11*d02-d01*d12)/denominator,v=(d00*d12-d01*d02)/denominator;
+        return u>=-1e-4&&v>=-1e-4&&u+v<=1+1e-4;
+      };
+      for(let i=0;i+2<count;i+=3){
+        const ai=index?index.getX(i):i,bi=index?index.getX(i+1):i+1,ci=index?index.getX(i+2):i+2;
+        if(contains(localPoint.x,localPoint.y,positions.getX(ai),positions.getY(ai),positions.getX(bi),positions.getY(bi),positions.getX(ci),positions.getY(ci)))return true;
+      }
+      return false;
+    };
+    if(!approachPathCoversEntrance())throw new Error('Waterfront cave approach path does not cover the derived center doorway');
     approachPath.userData.coastlineCaveEntranceId='center';
     approachPath.userData.coastlineCaveEntrance={x:centerEntrance.x,z:centerEntrance.z};
+    approachPath.userData.coastlineCaveEntranceCovered=true;
     if(root.userData.coastlineElectricLemonade)root.userData.coastlineElectricLemonade.cave={...centerEntrance};
     const activeColliders=root.userData.coastlineColliders||(root.userData.coastlineColliders=[]);
     for(let index=activeColliders.length-1;index>=0;index--){

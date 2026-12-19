@@ -387,7 +387,7 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
       caveError: root?.userData?.coastlineCaveFormationError || null,
       caveEntrances: (root?.userData?.coastlineCaveEntrances || []).map(entrance => ({ id: entrance.id, clear: !window.__coastlineTest.buildingBlocked(entrance.x, entrance.z, .45), clearWidth: entrance.clearWidth })),
       approachPath: Boolean(root?.getObjectByName('coastline-waterfront-cave-approach-path')),
-      approachAligned: (() => { const path=root?.getObjectByName('coastline-waterfront-cave-approach-path'), center=(root?.userData?.coastlineCaveEntrances||[]).find(item=>item.id==='center'), linked=path?.userData?.coastlineCaveEntrance; return Boolean(path&&center&&path.userData.coastlineCaveEntranceId==='center'&&linked&&Math.abs(linked.x-center.x)<.001&&Math.abs(linked.z-center.z)<.001); })(),
+      approachAligned: (() => { const path=root?.getObjectByName('coastline-waterfront-cave-approach-path'), center=(root?.userData?.coastlineCaveEntrances||[]).find(item=>item.id==='center'), linked=path?.userData?.coastlineCaveEntrance; return Boolean(path&&center&&path.userData.coastlineCaveEntranceId==='center'&&path.userData.coastlineCaveEntranceCovered===true&&linked&&Math.abs(linked.x-center.x)<.001&&Math.abs(linked.z-center.z)<.001); })(),
       lemonadeCounter: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-counter')),
       priceSign: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-price-sign')),
       groundY: root?.userData?.coastlineGroundY,

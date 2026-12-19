@@ -59,6 +59,8 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.match(transitions, /coastlineCaveSurfaceCollision/);
   assert.match(transitions, /coastlineCaveCollisionReady=true/);
   assert.match(transitions, /approachPath\.userData\.coastlineCaveEntranceId='center'/);
+  assert.match(transitions, /approachPathCoversEntrance/);
+  assert.match(transitions, /approachPath\.scale\.x=Math\.max\(approachPath\.scale\.x,1\.2\)/);
   assert.match(regions, /cave: null/);
   assert.match(game, /data\?\.coastlineCaveEntrances/);
   assert.doesNotMatch(game, /COASTLINE_CAVE_ENTRANCES/);
