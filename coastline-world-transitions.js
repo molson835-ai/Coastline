@@ -556,8 +556,14 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       const existing=mountainBoundsById.get(mountainId);
       if(existing)existing.union(meshBounds);else mountainBoundsById.set(mountainId,meshBounds.clone());
     });
+    const sortedMountainBounds=[...mountainBoundsById.entries()]
+      .map(([meshId,bounds])=>({meshId,bounds}))
+      .sort((a,b)=>a.bounds.getCenter(new THREE.Vector3()).x-b.bounds.getCenter(new THREE.Vector3()).x);
+    if(sortedMountainBounds.length!==COASTLINE_CAVE_ENTRANCES.length){
+      throw new Error(`Expected ${COASTLINE_CAVE_ENTRANCES.length} transformed cave mountains, found ${sortedMountainBounds.length}`);
+    }
     const mountains=COASTLINE_CAVE_ENTRANCES.map((entrance,index)=>{
-      const meshBounds=mountainBoundsById.get(index+1);
+      const meshBounds=sortedMountainBounds[index].bounds;
       if(!meshBounds||meshBounds.isEmpty())throw new Error(`Approved ${entrance.id} cave mountain has no transformed bounds`);
       return {id:entrance.id,label:entrance.label,bounds:{minX:meshBounds.min.x,maxX:meshBounds.max.x,minZ:meshBounds.min.z,maxZ:meshBounds.max.z}};
     });
