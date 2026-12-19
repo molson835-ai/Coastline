@@ -60,6 +60,7 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.match(transitions, /buildMeshSurfaceCollisionIndex/);
   assert.match(transitions, /coastlineCaveSurfaceCollision/);
   assert.match(transitions, /deriveCaveEntranceThresholds/);
+  assert.match(transitions, /clearWidth:COASTLINE_CAVE_PORTAL_CLEAR_WIDTH/);
   assert.match(transitions, /new THREE\.Box3\(\)\.setFromObject\(node\)/);
   assert.match(transitions, /surfaceCollision\.blocks\(entrance\.x,entrance\.z-4\.5,0\.45\)/);
   assert.match(transitions, /registerCaveTransitions\(caveEntrances,floorY\)/);
