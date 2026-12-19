@@ -50,19 +50,68 @@ test('replacement: authored Cozy hair receives the coverage correction without a
 test('replacement: cave doorway is clear while mountain side/rear remains blocked', async ({ page }) => {
   await openGame(page, 'replacement-cave');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
-  await page.waitForFunction(() => Boolean(window.__coastlineRegionRoot), null, { timeout: 30000 });
-  const result = await page.evaluate(() => ({
-    entrance: window.__coastlineTest.buildingBlocked(520, 542.5, .45),
-    left: window.__coastlineTest.buildingBlocked(514, 542.5, .45),
-    right: window.__coastlineTest.buildingBlocked(526, 542.5, .45),
-    rear: window.__coastlineTest.buildingBlocked(520, 558, .45),
-    caveYaw: window.__coastlineRegionRoot.userData.coastlineCaveGLB?.rotation?.y ?? null,
-  }));
-  expect(result.entrance).toBe(false);
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'replacement-glb', null, { timeout: 30000 });
+  const result = await page.evaluate(() => {
+    const root = window.__coastlineRegionRoot;
+    const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
+    const cave = root.userData.coastlineReplacementCave;
+    const THREE = window.__coastlineThree;
+    const bounds = new THREE.Box3().setFromObject(cave);
+    const floorY = Number.isFinite(root.userData.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
+    let visibleMeshCount = 0;
+    cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
+    // Test the actual model aperture from the lemonade-stand (-Z) approach.
+    // This checks the visible triangles, not a fixed Euler-angle value.
+    const approachRays = [1.5, 2.5, 3.5].map(height => {
+      const ray = new THREE.Raycaster(
+        new THREE.Vector3(520, floorY + height, 537),
+        new THREE.Vector3(0, 0, 1),
+        0,
+        5
+      );
+      return ray.intersectObject(cave, true).length === 0;
+    });
+    const api = window.__coastlineTest;
+    return {
+      owner: root.userData.coastlineCaveVisualOwner,
+      loaded: root.userData.coastlineReplacementCaveLoaded,
+      visible: cave.visible,
+      parentMatches: cave.parent === mouth,
+      legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
+      visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
+      visibleMeshCount,
+      approachRays,
+      bounds: {
+        centerX: (bounds.min.x + bounds.max.x) / 2,
+        centerZ: (bounds.min.z + bounds.max.z) / 2,
+        height: bounds.max.y - bounds.min.y,
+      },
+      corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
+        .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
+      leftJamb: api.buildingBlocked(518.5, 542.5, .45),
+      rightJamb: api.buildingBlocked(521.5, 542.5, .45),
+      left: api.buildingBlocked(514, 542.5, .45),
+      right: api.buildingBlocked(526, 542.5, .45),
+      rear: api.buildingBlocked(520, 558, .45),
+    };
+  });
+  expect(result.owner).toBe('replacement-glb');
+  expect(result.loaded).toBe(true);
+  expect(result.visible).toBe(true);
+  expect(result.parentMatches).toBe(true);
+  expect(result.legacyCavePresent).toBe(false);
+  expect(result.visibleFallbackChildren).toBe(0);
+  expect(result.visibleMeshCount).toBeGreaterThan(0);
+  expect(result.approachRays.every(clear => clear)).toBe(true);
+  expect(result.bounds.centerX).toBeCloseTo(520, 1);
+  expect(result.bounds.centerZ).toBeCloseTo(545, 1);
+  expect(result.bounds.height).toBeCloseTo(12, 1);
+  expect(result.corridor.every(point => !point.blocked)).toBe(true);
+  expect(result.leftJamb).toBe(true);
+  expect(result.rightJamb).toBe(true);
   expect(result.left).toBe(true);
   expect(result.right).toBe(true);
   expect(result.rear).toBe(true);
-  expect(result.caveYaw === null || Math.abs(result.caveYaw) < 0.001 || Math.abs(Math.abs(result.caveYaw) - Math.PI * 2) < 0.001).toBe(true);
 });
 
 test('replacement: reaching the real cave threshold invokes the existing CTM and returns coherently', async ({ page }) => {

@@ -10,12 +10,17 @@ Make the player curious, then reward their interpretation and choices. Avoid tur
 - **Guided freedom:** GDC's 2026 *Clues and Camping in Ghost of Yōtei* describes a hidden event-deck approach that can deliver authored nudges without forcing a single route. https://schedule.gdconf.com/session/clues-and-camping-in-a-non-linear-open-world/915147
 - **Layered content recombination:** Ubisoft's account of the *Mario + Rabbids Sparks of Hope* layered-battle system emphasizes authored modules assembled under rules to create variety while preserving quality. https://news.ubisoft.com/en-gb/article/3NxX4lLLU7pkebcFDaoOen/gdc-2023-how-mario-rabbids-sparks-of-hope-improved-procedural-generation-with-layered-battles
 
-## Implemented foundation in this branch
+## Implemented foundation and first playable slice
 - `replayability-engine.js`: seeded randomness, memory adapter, sparse contextual encounter director, mystery-stage progression, rumors, and design rules.
-- `living-world.js`: exports `createLivingWorldReplayability()` as the single adapter surface for the game shell; keeps gameplay decisions out of the render loop.
-- `coastline-sw.js`: cache v3 includes replayability module for repeat-load efficiency.
-- `tests/replayability-engine.spec.mjs`: tests deterministic selection, memory snapshots, mystery advancement, rumors, and encounter filtering.
-- `package.json`: runs replayability unit tests in the main test pipeline.
+- `living-world.js`: exports `createLivingWorldReplayability()` as the adapter surface for the game shell; keeps gameplay decisions out of the render loop.
+- `coastline-discovery-engine.js`: six independent, original discoveries; deterministic anchor-zone placement; bounds, region, road, collision, and spacing checks; fail-closed behavior when a safe site cannot be found.
+- `game-v3.html`: builds low-cost primitive props in the City world, routes on-foot USE interactions through the existing world-memory adapter, and records found notes in Field Notes. Undiscovered entries are not shown in the notebook.
+- `coastline-sw.js`: caches the discovery module as a core same-origin asset.
+- `tests/replayability-engine.spec.mjs` and `tests/coastline-discovery-engine.spec.mjs`: cover memory, deterministic selection, placement validation, and discovered-only notes.
+- `tests/coastline-discovery-gameplay.spec.cjs`: browser coverage for the six sites, Field Notes privacy, discovery interaction, and save/reload persistence.
+- `package.json`: includes the discovery unit tests in `test:systems`.
+
+The six first-slice discoveries are Creekside Radio, The Brass Key, The Last Postcard, The Empty Birdhouse, The Railway Token, and The Hilltop Viewfinder. They are independent, have no prerequisites or cash rewards, and are not exposed as map pins or a completion checklist.
 
 ## Encounter design rules
 1. Quiet stretches are intentional. Don't trigger something every few seconds.
@@ -28,11 +33,11 @@ Make the player curious, then reward their interpretation and choices. Avoid tur
 8. Do not mark a secret as discovered merely because an encounter was offered; require a meaningful player action.
 
 ## Phased integration
-### A — System foundation (current)
-Pure deterministic modules, memory interface, event director, clue and rumor templates, automated unit tests, cache integration.
+### A — System foundation
+Complete: deterministic modules, memory interface, sparse event director, clue/rumor templates, unit tests, and cache integration.
 
 ### B — First playable secrets
-Wire the adapter to the game shell's player position/time/weather and existing HUD event surface. Add 3 discoverable micro-mysteries in the Douglassville-inspired map, one hidden road, one environmental clue chain, and one late-night encounter. Save discoveries between sessions only after testing the game's save model.
+First six independent discoveries are integrated into the City world. Their notes persist through the existing save snapshot and are visible only after the player finds them. Next expansion should add more authored anchor zones and original props without turning the notebook into a remaining-items checklist.
 
 ### C — Systemic encounters
 Add roadside assistance, suspicious-but-not-always-dangerous vehicles, wildlife crossings, abandoned cars, spontaneous races, and traffic incidents. Give each event cooldowns and fair contextual cues.
