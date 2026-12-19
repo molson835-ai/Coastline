@@ -1,6 +1,6 @@
 import { createTransitionManager } from './transition-manager.js';
 import { COASTLINE_CAVE_ENTRANCES, COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
-import { deriveCaveEntranceThresholds } from './coastline-cave-thresholds.js';
+import { deriveCaveEntranceThresholds, sortCaveMountainBoundsLeftToRight } from './coastline-cave-thresholds.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
 
@@ -556,17 +556,17 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       const existing=mountainBoundsById.get(mountainId);
       if(existing)existing.union(meshBounds);else mountainBoundsById.set(mountainId,meshBounds.clone());
     });
-    const sortedMountainBounds=[...mountainBoundsById.entries()]
-      .map(([meshId,bounds])=>({meshId,bounds}))
-      .sort((a,b)=>a.bounds.getCenter(new THREE.Vector3()).x-b.bounds.getCenter(new THREE.Vector3()).x);
+    const transformedMountainBounds=[...mountainBoundsById.entries()].map(([meshId,bounds])=>{
+      if(!bounds||bounds.isEmpty())throw new Error(`Approved cave mountain mesh ${meshId} has no transformed bounds`);
+      return {meshId,bounds:{minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z}};
+    });
+    const sortedMountainBounds=sortCaveMountainBoundsLeftToRight(transformedMountainBounds);
     if(sortedMountainBounds.length!==COASTLINE_CAVE_ENTRANCES.length){
       throw new Error(`Expected ${COASTLINE_CAVE_ENTRANCES.length} transformed cave mountains, found ${sortedMountainBounds.length}`);
     }
-    const mountains=COASTLINE_CAVE_ENTRANCES.map((entrance,index)=>{
-      const meshBounds=sortedMountainBounds[index].bounds;
-      if(!meshBounds||meshBounds.isEmpty())throw new Error(`Approved ${entrance.id} cave mountain has no transformed bounds`);
-      return {id:entrance.id,label:entrance.label,bounds:{minX:meshBounds.min.x,maxX:meshBounds.max.x,minZ:meshBounds.min.z,maxZ:meshBounds.max.z}};
-    });
+    const mountains=COASTLINE_CAVE_ENTRANCES.map((entrance,index)=>({
+      id:entrance.id,label:entrance.label,bounds:sortedMountainBounds[index].bounds,
+    }));
     const caveEntrances=deriveCaveEntranceThresholds({
       mountains,
       blocks:(x,z,radius)=>surfaceCollision.blocks(x,z,radius),
