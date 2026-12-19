@@ -60,6 +60,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     rear: window.__coastlineTest.buildingBlocked(520, 558, .45),
     caveYaw: window.__coastlineRegionRoot.userData.coastlineCaveGLB?.rotation?.y ?? null,
   }));
+  console.log('[cave formation diagnostic]', JSON.stringify({ prepared: result.prepared, error: result.formationError, entrance: result.entrance, left: result.left, right: result.right, rear: result.rear }));
   expect(result.prepared).toBe(true);
   expect(result.formationError).toBeNull();
   expect(result.entrance).toBe(false);
