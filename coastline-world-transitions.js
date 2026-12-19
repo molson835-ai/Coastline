@@ -1,5 +1,5 @@
 import { createTransitionManager } from './transition-manager.js';
-import { COASTLINE_CAVE_ENTRANCES, COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
+import { COASTLINE_CAVE_ENTRANCES, COASTLINE_CAVE_PORTAL_CLEAR_WIDTH, COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
 import { deriveCaveEntranceThresholds } from './coastline-cave-thresholds.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
@@ -566,6 +566,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       blocks:(x,z,radius)=>surfaceCollision.blocks(x,z,radius),
       radius:COASTLINE_CAVE_ENTRANCES[0].radius,
       playerRadius:0.45,
+      clearWidth:COASTLINE_CAVE_PORTAL_CLEAR_WIDTH,
       inwardDepth:3.0,
     });
     for(const entrance of caveEntrances){
