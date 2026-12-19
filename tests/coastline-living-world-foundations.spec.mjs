@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getBusinessInteriorBlueprint } from '../coastline-business-interiors.js';
-import { getLandscapeProfile, planLandscapePlacements } from '../coastline-landscape-placement.js';
+import { getLandscapeDistrictAt, getLandscapeProfile, planLandscapePlacements } from '../coastline-landscape-placement.js';
 
 test('business interiors resolve distinct archetypes and purpose-built fixture plans', () => {
   const cases = [
@@ -99,4 +99,12 @@ test('landscape sampler rejects steep terrain and remains bounded when every can
     isBlocked: () => true,
   });
   assert.deepEqual(blocked, []);
+});
+
+test('world coordinates resolve to their authored landscape districts', () => {
+  assert.equal(getLandscapeDistrictAt(0, 0), 'downtown');
+  assert.equal(getLandscapeDistrictAt(0, 400), 'residential');
+  assert.equal(getLandscapeDistrictAt(0, -400), 'waterfront');
+  assert.equal(getLandscapeDistrictAt(400, 0), 'port');
+  assert.equal(getLandscapeDistrictAt(-400, 0), 'rural');
 });
