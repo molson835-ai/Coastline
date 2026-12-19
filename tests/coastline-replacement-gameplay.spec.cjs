@@ -184,9 +184,14 @@ test('replacement: center cave threshold invokes the Electric Lemonade CTM and r
     await window.__coastlineElectricLemonade.interact();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
-  const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(inside.mode).toBe('walk');
-  expect(Number.isFinite(inside.position?.x)).toBe(true);
+  const inside = await page.evaluate(() => {
+    const player = window.__coastlineTransitionTest.playerState();
+    return { player, spawnBlocked: window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, .45) };
+  });
+  expect(inside.player.mode).toBe('walk');
+  expect(Math.abs(inside.player.position.x - 518.4)).toBeLessThan(0.1);
+  expect(Math.abs(inside.player.position.z - 545)).toBeLessThan(0.1);
+  expect(inside.spawnBlocked).toBe(false);
   const exit = await page.evaluate(() => window.__coastlineElectricLemonade.exitPoint());
   await page.evaluate(async ({ x, z }) => { window.__coastlineTest.setWalkPosition(x, z, 0); await window.__coastlineElectricLemonade.interact(); }, exit);
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');

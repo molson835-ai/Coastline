@@ -28,8 +28,11 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
     test.setWalkPosition(center.x, center.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const inDungeon = window.__coastlineTransitionTest.status().activeWorldId;
+    const dungeonSpawn = window.__coastlineTransitionTest.playerState();
+    const spawnBlocked = test.buildingBlocked(dungeonSpawn.position.x, dungeonSpawn.position.z, .45);
     const lit = test.electricLemonadeVisualState();
     test.setWalkPosition(522.5, 568, 0);
+    const bootsBlocked = test.buildingBlocked(522.5, 568, .45);
     await window.__coastlineElectricLemonade.interact();
     const boots = window.__coastlineElectricLemonade.state();
     const exit = window.__coastlineElectricLemonade.exitPoint();
@@ -37,11 +40,11 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
     await window.__coastlineElectricLemonade.interact();
     const exited = window.__coastlineElectricLemonade.state();
     const afterExitVisual = test.electricLemonadeVisualState();
-    return { canBuy, before, balance: afterPurchase.balance, glowPurchased: afterPurchase.glowPurchased, inDungeon, glowInDungeon: lit.auraVisible && lit.playerLightIntensity > 0 && !lit.skyVisible, boots: boots.rocketBootsActive, exitedWorld: afterExitVisual.world, glowAfterExit: exited.glowActive, bootsAfterExit: exited.rocketBootsActive, skyRestored: afterExitVisual.skyVisible };
+    return { canBuy, before, balance: afterPurchase.balance, glowPurchased: afterPurchase.glowPurchased, inDungeon, spawnBlocked, bootsBlocked, glowInDungeon: lit.auraVisible && lit.playerLightIntensity > 0 && !lit.skyVisible, boots: boots.rocketBootsActive, exitedWorld: afterExitVisual.world, glowAfterExit: exited.glowActive, bootsAfterExit: exited.rocketBootsActive, skyRestored: afterExitVisual.skyVisible };
   });
   expect(result).toEqual({
     canBuy: true, before: 25, balance: 15, glowPurchased: true,
-    inDungeon: 'electric-lemonade-dungeon', glowInDungeon: true,
+    inDungeon: 'electric-lemonade-dungeon', spawnBlocked: false, bootsBlocked: false, glowInDungeon: true,
     boots: true, exitedWorld: 'waterfront', glowAfterExit: false,
     bootsAfterExit: true, skyRestored: true,
   });
@@ -55,8 +58,10 @@ test('dungeon remains dark without a purchased glow and blocks an on-foot route 
     window.__coastlineTest.setWalkPosition(center.x, center.z, 0);
     await window.__coastlineElectricLemonade.interact();
     const visual = window.__coastlineTest.electricLemonadeVisualState();
+    const player = window.__coastlineTransitionTest.playerState();
+    const spawnBlocked = window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, .45);
     const blocked = window.__coastlineTest.buildingBlocked(503.5, 557.5, .45);
-    return { world: visual.world, glow: visual.auraVisible, light: visual.playerLightIntensity, sky: visual.skyVisible, blocked };
+    return { world: visual.world, glow: visual.auraVisible, light: visual.playerLightIntensity, sky: visual.skyVisible, spawnBlocked, blocked };
   });
-  expect(result).toEqual({ world: 'electric-lemonade-dungeon', glow: false, light: 0, sky: false, blocked: true });
+  expect(result).toEqual({ world: 'electric-lemonade-dungeon', glow: false, light: 0, sky: false, spawnBlocked: false, blocked: true });
 });

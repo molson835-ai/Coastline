@@ -569,6 +569,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     // The approved GLB contains three authored mountain meshes plus a separate
     // ladder mesh. Match the actual exported Sketchfab mesh names and count
     // each authored mountain exactly once; do not count the ladder as a mountain.
+    root.userData.coastlineCaveFormationStage='validate-approved-meshes';
     const mountainMeshIds=new Set();
     formation.traverse(node=>{
       const match=node.isMesh&&String(node.name||'').match(/^Cave Rock Mountain\s*([123])(?:\b|_|$)/i);
