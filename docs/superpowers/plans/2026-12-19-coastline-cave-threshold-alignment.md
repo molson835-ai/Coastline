@@ -41,7 +41,7 @@
 - CTM entry spawn is measured threshold `{x,y,z + 3,rotationY:0}`; return spawn is `{x,y,z - 4.5,rotationY:Math.PI}`.
 
 - [ ] Derive each cave center from its transformed named mountain mesh bounds.
-- [ ] Select a threshold on the front approach side only when the actual surface-collision index confirms the player-radius point and short inward approach are clear.
+- [ ] Select a threshold on the front approach side only when the actual surface-collision index confirms a three-unit-wide player-clear corridor through the doorway and short inward approach.
 - [ ] Fail Waterfront cave preparation if any of the three doorways cannot be resolved safely.
 - [ ] Register each entry/return CTM pair once, using the derived threshold positions.
 - [ ] Switch game interaction and exit proximity checks to the Waterfront root's derived entrance metadata.
@@ -53,7 +53,7 @@
 - Modify: `tests/coastline-wildlife-assets.spec.mjs`
 
 - [ ] Verify the loaded runtime exposes exactly three ordered derived thresholds.
-- [ ] Verify each threshold and its inward spawn corridor are clear in the actual GLB collision index.
+- [ ] Verify each threshold, its three-unit clear width, inward spawn corridor, and outside return point against the actual GLB collision index.
 - [ ] Exercise contextual E/USE entry and return for left, center, and right; verify matching return position and outward heading.
 - [ ] Verify no cave entrance is available before cave preparation completes.
 - [ ] Run the focused tests, then the repository's full CI checks on the exact final commit.
