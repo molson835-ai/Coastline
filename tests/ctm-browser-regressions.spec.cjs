@@ -474,10 +474,14 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     await page.locator('#actionButton').click();
     await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
 
-    const returned = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-    expect(returned.position.x).toBeCloseTo(entrance.x, 2);
-    expect(returned.position.z).toBeCloseTo(entrance.z - 4.5, 2);
-    expect(returned.heading).toBeCloseTo(Math.PI, 2);
+    const returned = await page.evaluate(() => {
+      const player = window.__coastlineTransitionTest.playerState();
+      return { player, blocked: window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, 0.45) };
+    });
+    expect(returned.blocked, 'the Waterfront return CTM must land on a walkable approach').toBe(false);
+    expect(returned.player.position.x).toBeCloseTo(entrance.x, 2);
+    expect(returned.player.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+    expect(returned.player.heading).toBeCloseTo(Math.PI, 2);
   }
 });
 
