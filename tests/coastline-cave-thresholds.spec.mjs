@@ -62,3 +62,24 @@ test('orders transformed GLB bounds spatially instead of trusting numeric mesh s
   ];
   assert.deepEqual(sortCaveMountainBoundsLeftToRight(unordered).map(item => item.meshId), [3, 2, 1]);
 });
+
+
+test('resolves authored cave mountain IDs from Sketchfab Object3D parents, not material-derived mesh names', () => {
+  const formation = { name: 'coastline-waterfront-three-cave-formation', parent: null };
+  const groups = [3, 2, 1].map(id => ({ name: `Cave_Rock_Mountain${id}`, parent: formation }));
+  const meshes = groups.map((parent, index) => ({
+    name: ['Cave_Rock_Mountain2_CaveMountain1_Merged0_LOD0_Bake_0', 'Cave_Rock_Mountain1_RockMountain3Material_0', 'Cave_Rock_Mountain3_RockMountain2_Merged0_LOD0_Bake_0'][index],
+    parent,
+    isMesh: true,
+  }));
+  assert.deepEqual(meshes.map(getCaveMountainIdFromNode), [3, 2, 1]);
+});
+
+test('does not classify the separate ladder or unrelated nested meshes as cave mountains', () => {
+  const formation = { name: 'coastline-waterfront-three-cave-formation', parent: null };
+  const ladder = { name: 'Ladder', parent: formation };
+  const ladderMesh = { name: 'Ladder_Rust_PBR_Material_B_0', parent: ladder, isMesh: true };
+  const unrelated = { name: 'Cave_Rock_Mountain4', parent: formation, isMesh: true };
+  assert.equal(getCaveMountainIdFromNode(ladderMesh), null);
+  assert.equal(getCaveMountainIdFromNode(unrelated), null);
+});
