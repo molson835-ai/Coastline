@@ -196,7 +196,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
       id: spec.key,
       g, x: spec.x, z: spec.z, heading: g.rotation.y, speed: 0,
       parked: true, occupied: false, drivable: true, ai: false,
-      collisionRadius: spec.kind === 'horse' ? 1.15 : 1.0,
+      collisionRadius: getCoastlineMountProfile(spec.kind)?.collisionRadius || (spec.kind === 'horse' ? 1.15 : 1.0),
       homeX: spec.x, homeZ: spec.z, phase: index * 1.71 + (worldId.length * .3),
       roam: worldId === 'city' ? 6 : 3.8,
       speedFactor: spec.kind === 'horse' ? .75 : 1.0,
@@ -256,9 +256,10 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
 
   const selectAnimation = (v, name) => {
     if (!v.animationMixer || !v.animationActions[name] || v.activeAction === name) return;
-    const next = v.animationActions[name];
+    const next = v.animationActions[name],current = v.activeAction && v.animationActions[v.activeAction];
+    if (current === next) { v.activeAction = name; return; }
     next.reset().play();
-    if (v.activeAction && v.animationActions[v.activeAction]) v.animationActions[v.activeAction].crossFadeTo(next, .18, true);
+    if (current) current.crossFadeTo(next, .18, true);
     v.activeAction = name;
   };
 
@@ -329,7 +330,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     // The uploaded ostrich faces along local +X; align its beak with Coastline's +Z travel axis.
     if (v.kind === 'ostrich') model.rotation.y += -Math.PI / 2;
     const proceduralNodes=[];model.traverse(node=>{if(node.isBone&&/(leg|thigh|shin|foot|neck|head|tail)/i.test(String(node.name||'')))proceduralNodes.push(node)});
-    if(!template.animations?.length&&!proceduralNodes.length){v.templateSource='procedural-fallback-no-compatible-rig';return false;}
+    if(!template.animations?.length&&!proceduralNodes.length){disposeWildlifeInstance(model);v.templateSource='procedural-fallback-no-compatible-rig';return false;}
     // Preserve the authored hierarchy so animal joints remain available for animation.
     model.traverse(node => {
       if (!node.isMesh) return;
@@ -359,6 +360,8 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
         else if (key.includes('rear')) v.animationActions.rear = action;
         else if (!v.animationActions.idle) v.animationActions.idle = action;
       }
+      const firstAction=v.animationActions.idle||Object.values(v.animationActions)[0];
+      if(firstAction){v.animationActions.idle||=firstAction;v.animationActions.walk||=firstAction;v.animationActions.run||=firstAction;}
       selectAnimation(v, 'idle');
     }
     v.templateSource = template.source;
