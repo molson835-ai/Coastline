@@ -76,11 +76,12 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
 });
 
 test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-owned root lifecycle', async () => {
-  const [loader, transitions, game, packageBuilder] = await Promise.all([
+  const [loader, transitions, game, packageBuilder, caveThresholds] = await Promise.all([
     read('coastline-wildlife-assets.js'),
     read('coastline-world-transitions.js'),
     read('game-v3.html'),
     read('scripts/build-itch.mjs'),
+    read('coastline-cave-thresholds.js'),
   ]);
   assert.match(loader, /GLTFLoader/);
   assert.match(loader, /AnimationMixer/);
@@ -119,7 +120,8 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(game, /electricLemonadeNearExit/, 'the return interaction uses the measured active entrance');
   assert.doesNotMatch(loader, /loadCaveIntoRoot|assets\/cave-entrance\.glb/, 'obsolete single-cave GLB is no longer loaded');
   assert.match(transitions, /prepareWaterfrontCaveFormation=async root/);
-  assert.match(transitions, /Cave Rock Mountain\\s\*\(\[123\]\)/, 'runtime matcher recognizes the three actual authored GLB mountain names with optional export spacing');
+  assert.match(transitions, /getCaveMountainIdFromNode\(node\)/, 'runtime resolves mountain IDs from the authored GLB hierarchy');
+  assert.match(caveThresholds, /Cave\[_\\\\s\]\+Rock\[_\\\\s\]\+Mountain/, 'the resolver matches authored group names with spaces or underscores');
   assert.match(transitions, /formation\.rotation\.y=Math\.PI/, 'all three approved cave entrances face the front approach');
   assert.match(game, /wildlifeAssetState/);
   assert.match(packageBuilder, /coastline-wildlife-assets\.js/);
@@ -151,7 +153,7 @@ test('repository GLBs are valid binary glTF; licensed Warhorse Lite is optional 
   const caveJson = readGlbJson(caveFormation);
   assert.equal(caveJson.meshes?.length, 4, 'approved formation contains three mountain meshes plus the authored ladder');
   const caveMountainIds = new Set((caveJson.nodes || []).map(node => {
-    const match = String(node.name || '').match(/^Cave Rock Mountain([123])(?:_|$)/i);
+    const match = String(node.name || '').match(/^Cave[_ ]Rock[_ ]Mountain([123])(?:_|$)/i);
     return match ? Number(match[1]) : null;
   }).filter(Number.isInteger));
   assert.deepEqual([...caveMountainIds].sort(), [1, 2, 3], 'approved GLB exposes all three authored mountain mesh names recognized by the runtime');
