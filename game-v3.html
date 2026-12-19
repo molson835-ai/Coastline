@@ -45,7 +45,7 @@ import { createNpcWorldSlice } from './npc-world-slice.js';
 import { createWorldRootRegistry, createCoastlineWorldTransitions } from './coastline-world-transitions.js';
 import { createElectricLemonadeState, isFacingElectricLemonadeVendor } from './coastline-electric-lemonade-adventure.js';
 import { createRenderCuller } from './render-culling.js';
-import { COASTLINE_CAVE_ENTRANCES, COASTLINE_CAVE_THRESHOLD } from './coastline-island-regions.js';
+import { COASTLINE_CAVE_ENTRANCES } from './coastline-island-regions.js';
 import { createCoastlineWildlifeAssets, isCoastlineCaveThreshold } from './coastline-wildlife-assets.js';
 import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
@@ -755,11 +755,14 @@ function refreshElectricLemonadeEffects(){
   if(pickup)pickup.visible=state.pickupAvailable;
 }
 const activeCaveEntrance={id:'center'};
-const electricLemonadePoints={stand:{x:520,z:531.5,radius:3.2},vendor:{x:520,z:528.8,maxDistance:3.2},cave:{...COASTLINE_CAVE_THRESHOLD},exit:{...COASTLINE_CAVE_THRESHOLD},boots:{x:524,z:568,radius:2.8}};
+const electricLemonadePoints={stand:{x:520,z:531.5,radius:3.2},vendor:{x:520,z:528.8,maxDistance:3.2},boots:{x:524,z:568,radius:2.8}};
+const getDerivedCaveEntrances=()=>window.__coastlineRegionRoot?.userData?.coastlineCaveEntrances||[];
 const caveEntranceNear=entrance=>isCoastlineCaveThreshold({worldId:window.__coastlineActiveWorldId,mode:player.mode,x:player.x,z:player.z,threshold:entrance});
-const waterfrontCaveFormationReady=()=>{const root=window.__coastlineRegionRoot;if(window.__coastlineActiveWorldId!=='waterfront')return false;const data=root?.userData;return data?.coastlineCaveFormationPrepared===true&&data?.coastlineCaveCollisionReady===true};const nearbyCaveEntrance=()=>waterfrontCaveFormationReady()?(COASTLINE_CAVE_ENTRANCES.find(caveEntranceNear)||null):null;
-const electricLemonadeExitPoint=()=>{const entrance=COASTLINE_CAVE_ENTRANCES.find(item=>item.id===activeCaveEntrance.id)||COASTLINE_CAVE_ENTRANCES[1];return {...entrance};};
-const electricLemonadeNear=point=>point===electricLemonadePoints.cave?caveEntranceNear(COASTLINE_CAVE_ENTRANCES[1]):point===electricLemonadePoints.exit?player.mode==='walk'&&Math.hypot(player.x-electricLemonadeExitPoint().x,player.z-electricLemonadeExitPoint().z)<=electricLemonadeExitPoint().radius:player.mode==='walk'&&Math.hypot(player.x-point.x,player.z-point.z)<=point.radius;
+const waterfrontCaveFormationReady=()=>{const root=window.__coastlineRegionRoot;if(window.__coastlineActiveWorldId!=='waterfront')return false;const data=root?.userData;return data?.coastlineCaveFormationPrepared===true&&data?.coastlineCaveCollisionReady===true&&Array.isArray(data?.coastlineCaveEntrances)&&data.coastlineCaveEntrances.length===3};
+const nearbyCaveEntrance=()=>waterfrontCaveFormationReady()?(getDerivedCaveEntrances().find(caveEntranceNear)||null):null;
+const electricLemonadeExitPoint=()=>getDerivedCaveEntrances().find(item=>item.id===activeCaveEntrance.id)||null;
+const electricLemonadeNearExit=()=>{const entrance=electricLemonadeExitPoint();return Boolean(entrance&&player.mode==='walk'&&Math.hypot(player.x-entrance.x,player.z-entrance.z)<=entrance.radius)};
+const electricLemonadeNear=point=>player.mode==='walk'&&Math.hypot(player.x-point.x,player.z-point.z)<=point.radius;
 const electricLemonadeFacingVendor=()=>player.mode==='walk'&&isFacingElectricLemonadeVendor({x:player.x,z:player.z,heading:player.heading},electricLemonadePoints.vendor,{maxDistance:electricLemonadePoints.vendor.maxDistance});
 function openElectricLemonadeTransaction(){
   let panel=document.getElementById('coastlineLemonadeTransaction');
@@ -804,13 +807,13 @@ window.__coastlineElectricLemonade={
       if(pickup.ok){refreshElectricLemonadeEffects();toast('Rocket boots equipped — fast on-foot movement for 5 minutes.');diagEvent('rocket boots activated until '+new Date(pickup.expiresAt).toISOString())}
       updateTouchControls();return true;
     }
-    if(world==='electric-lemonade-dungeon'&&electricLemonadeNear(electricLemonadePoints.exit)){
+    if(world==='electric-lemonade-dungeon'&&electricLemonadeNearExit()){
       const exitId=activeCaveEntrance.id==='center'?'electric-dungeon-to-waterfront':`${activeCaveEntrance.id}-cave-to-waterfront`;
       try{await coastlineTransitions.transition(exitId);if(window.__coastlineActiveWorldId==='waterfront'){if(activeCaveEntrance.id==='center'){electricLemonadeState.exitDungeon();setElectricDungeonLighting(false);refreshElectricLemonadeEffects();toast('You emerge from the cave. The glow fades, but your rocket boots keep their remaining time.');diagEvent('exited Electric Lemonade dungeon')}else{toast('You emerge from the cave.');diagEvent('exited '+activeCaveEntrance.id+' cave')}}}catch(error){toast('The cave exit is unavailable right now.');diagEvent('cave exit failed: '+String(error?.message||error))}updateTouchControls();return true;
     }
     return false;
   },
-  state:()=>electricLemonadeState.snapshot(),
+  state:()=>({...electricLemonadeState.snapshot(),activeCaveId:activeCaveEntrance.id,activeCaveExit:electricLemonadeExitPoint()}),
   refresh:()=>{electricLemonadeState.update();refreshElectricLemonadeEffects();},
 };
 setInterval(()=>{window.__coastlineElectricLemonade.refresh();updateTouchControls()},200);
