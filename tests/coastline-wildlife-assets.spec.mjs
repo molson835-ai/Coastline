@@ -58,7 +58,7 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.equal(isCoastlineCavePointBlocked(526, COASTLINE_CAVE_THRESHOLD.z, 0.45), false);
   assert.equal(isCoastlineCavePointBlocked(520, 558, 0.45), false);
   const transitions = await read('coastline-world-transitions.js');
-  assert.match(transitions, /buildCaveSurfaceCollision/);
+  assert.match(transitions, /buildMeshSurfaceCollisionIndex/);
   assert.match(transitions, /coastlineCaveSurfaceCollision/);
   assert.match(transitions, /coastlineCaveCollisionReady=true/);
 });
