@@ -443,12 +443,16 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
       player: window.__coastlineTransitionTest.playerState(),
       cave: window.__coastlineElectricLemonade.state(),
       labyrinths: window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {},
+      walkableAreaCount: window.__coastlineActiveWorldRoot?.userData?.coastlineDungeonWalkableAreas?.length || 0,
       spawnWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlinePlayer.x, window.__coastlinePlayer.z, 0.45),
       exitApproachWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlineElectricLemonade.state().activeCaveExit.x, window.__coastlineElectricLemonade.state().activeCaveExit.z, 0.45),
+      routeEndBlocked: (() => { const id = window.__coastlineElectricLemonade.state().activeCaveId; const key = id === 'center' ? 'center-electric-cavern' : id + '-labyrinth'; const end = window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths?.[key]?.end; return !end || window.__coastlineTest.buildingBlocked(end.x, end.z, 0.45); })(),
     }));
     expect(arrival.cave.activeCaveId).toBe(entrance.id);
     expect(arrival.labyrinths['left-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
     expect(arrival.labyrinths['right-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(arrival.walkableAreaCount).toBeGreaterThan(10);
+    expect(arrival.routeEndBlocked, 'each authored labyrinth endpoint must remain walkable').toBe(false);
     expect(arrival.spawnWalkable, 'the measured CTM arrival must be inside a real walkable floor area').toBe(true);
     expect(arrival.exitApproachWalkable, 'the labyrinth floor must reach the doorway so the player can walk back to the return CTM').toBe(true);
     expect(arrival.player.position.x).toBeCloseTo(entrance.x, 2);
