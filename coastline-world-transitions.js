@@ -499,16 +499,16 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     const formation=gltf?.scene?.clone?.(true);
     if(!formation)throw new Error('Waterfront cave GLB has no scene');
     formation.name='coastline-waterfront-three-cave-formation';
-    // The approved GLB contains three authored mountain meshes plus a separate
-    // ladder mesh. Match the actual exported Sketchfab mesh names and count
-    // each authored mountain exactly once; do not count the ladder as a mountain.
+    // Sketchfab stores each authored mountain ID on an Object3D parent; the
+    // renderable child mesh has a material-derived name. Resolve that exact
+    // ancestor group and count each authored mountain once, excluding the ladder.
     const mountainMeshIds=new Set();
     const formationNodeDiagnostics=[];
     formation.traverse(node=>{
       const name=String(node.name||'');
       formationNodeDiagnostics.push(`${node.type||'Object'}:${name||'<unnamed>'}${node.isMesh?` [geometry:${String(node.geometry?.name||'<unnamed>')}]`:''}`);
-      const match=node.isMesh&&name.match(/^Cave Rock Mountain\s*([123])(?:\b|_|$)/i);
-      if(match)mountainMeshIds.add(Number(match[1]));
+      const mountainId=node.isMesh?getCaveMountainIdFromNode(node):null;
+      if(mountainId!==null)mountainMeshIds.add(mountainId);
     });
     const mountainMeshCount=mountainMeshIds.size;
     if(mountainMeshCount!==3||![1,2,3].every(id=>mountainMeshIds.has(id))){
@@ -530,8 +530,8 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       node.geometry=node.geometry?.clone?.()||node.geometry;
       node.material=Array.isArray(node.material)?node.material.map(material=>material?.clone?.()||material):node.material?.clone?.()||node.material;
       node.castShadow=true;node.receiveShadow=true;node.userData.coastlineApprovedCaveExterior=true;
-      const mountainMatch=String(node.name||'').match(/^Cave Rock Mountain\s*([123])(?:\b|_|$)/i);
-      if(mountainMatch)node.userData.coastlineApprovedCaveMountainId=Number(mountainMatch[1]);
+      const mountainId=getCaveMountainIdFromNode(node);
+      if(mountainId!==null)node.userData.coastlineApprovedCaveMountainId=mountainId;
     });
     // The obsolete procedural exterior and mouth no longer coexist with the GLB.
     const disposeLegacy=object=>{object?.traverse?.(node=>{node.geometry?.dispose?.();const materials=Array.isArray(node.material)?node.material:[node.material];for(const material of materials)material?.dispose?.();});};
