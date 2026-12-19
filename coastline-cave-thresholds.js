@@ -1,0 +1,68 @@
+const ENTRANCE_ORDER = Object.freeze(['left', 'center', 'right']);
+
+/**
+ * Resolve front-side cave thresholds from transformed GLB mesh bounds and the
+ * same surface-collision index used by gameplay. The first usable point on the
+ * front side must have a clear player-radius corridor into the opening.
+ */
+export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25, playerRadius = 0.45, clearWidth = 3.0, inwardDepth = 2.0, sampleStep = 0.25 } = {}) {
+  if (!Array.isArray(mountains) || typeof blocks !== 'function') {
+    throw new TypeError('mountains and blocks are required');
+  }
+  if (![radius, playerRadius, clearWidth, inwardDepth, sampleStep].every(Number.isFinite) || radius <= 0 || playerRadius <= 0 || clearWidth <= playerRadius * 2 || inwardDepth < 0 || sampleStep <= 0) {
+    throw new RangeError('Cave doorway clearance settings are invalid');
+  }
+  const portalHalfExtent = clearWidth / 2 - 0.1;
+  const lateralClearance = portalHalfExtent - playerRadius;
+  const byId = new Map(mountains.map(mountain => [mountain.id, mountain]));
+  const resolved = ENTRANCE_ORDER.map(id => {
+    const mountain = byId.get(id);
+    const bounds = mountain?.bounds;
+    if (!bounds || !['minX', 'maxX', 'minZ', 'maxZ'].every(key => Number.isFinite(bounds[key])) ||
+        bounds.maxX <= bounds.minX || bounds.maxZ <= bounds.minZ) {
+      throw new Error(`Missing valid transformed bounds for ${id} cave mountain`);
+    }
+    const centerX = (bounds.minX + bounds.maxX) / 2;
+    const width = bounds.maxX - bounds.minX;
+    const frontZ = bounds.minZ;
+    const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(8, (bounds.maxZ - frontZ) * 0.45));
+    const xStep = Math.max(0.25, Math.min(0.5, width / 24));
+    const candidates = [];
+    const xCandidates = [centerX];
+    for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
+    xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+    for (const x of xCandidates) {
+      if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
+      for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
+        let clear = true;
+        for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
+          for (const lateral of [-lateralClearance, 0, lateralClearance]) {
+            if (blocks(x + lateral, candidate + offset, playerRadius)) { clear = false; break; }
+          }
+          if (!clear) break;
+        }
+        if (clear) {
+          candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), score: Math.abs(x - centerX) + (candidate - frontZ) * 0.1 });
+          break;
+        }
+      }
+    }
+    candidates.sort((a, b) => a.score - b.score);
+    const selected = candidates[0];
+    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
+    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
+  });
+  for (let index = 1; index < resolved.length; index++) {
+    if (resolved[index].x <= resolved[index - 1].x) throw new Error('Approved cave mountain meshes are not arranged left-to-right');
+  }
+  return resolved;
+}
+
+export function sortCaveMountainBoundsLeftToRight(mountains) {
+  if (!Array.isArray(mountains) || mountains.some(item => !item?.bounds || !Number.isFinite(item.bounds.minX) || !Number.isFinite(item.bounds.maxX))) {
+    throw new TypeError('mountains with valid horizontal bounds are required');
+  }
+  return [...mountains].sort((a, b) =>
+    ((a.bounds.minX + a.bounds.maxX) / 2) - ((b.bounds.minX + b.bounds.maxX) / 2)
+  );
+}

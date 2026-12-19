@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { deriveCaveEntranceThresholds, sortCaveMountainBoundsLeftToRight } from '../coastline-cave-thresholds.js';
+
+const mountains = [
+  { id: 'left', label: 'Left Cave', bounds: { minX: 4, maxX: 12, minZ: 100, maxZ: 130 } },
+  { id: 'center', label: 'Center Cave', bounds: { minX: 14, maxX: 22, minZ: 101, maxZ: 131 } },
+  { id: 'right', label: 'Right Cave', bounds: { minX: 24, maxX: 32, minZ: 102, maxZ: 132 } },
+];
+
+test('derives ordered doorway centers from transformed mesh bounds and finds the first clear inward corridor', () => {
+  const result = deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => z < ({ 8: 100, 18: 101, 28: 102 }[x] ?? 0),
+  });
+  assert.deepEqual(result.map(item => item.id), ['left', 'center', 'right']);
+  assert.deepEqual(result.map(item => item.x), [8, 18, 28]);
+  assert.deepEqual(result.map(item => item.z), [100, 101, 102]);
+  assert.ok(result.every(item => item.radius === 2.25));
+});
+
+test('does not invent a doorway when the collision surface blocks the entire front corridor', () => {
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains, blocks: () => true }), /No clear front-side doorway corridor found for left cave/);
+});
+
+test('fails closed when one authored mountain is missing or has invalid transformed bounds', () => {
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains: mountains.slice(1), blocks: () => false }), /Missing valid transformed bounds for left cave mountain/);
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains: mountains.map(item => item.id === 'center' ? { ...item, bounds: { minX: 1, maxX: 1, minZ: 2, maxZ: 3 } } : item), blocks: () => false }), /Missing valid transformed bounds for center cave mountain/);
+});
+
+test('finds a doorway offset from the mountain bounding-box center without using a guessed world coordinate', () => {
+  const result = deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => {
+      const doorwayX = x < 14 ? 10.2 : x < 24 ? 20.2 : 30.2;
+      const front = x < 14 ? 100 : x < 24 ? 101 : 102;
+      return !(Math.abs(x - doorwayX) < 1.6 && z >= front && z <= front + 3);
+    },
+  });
+  assert.ok(result[0].x > 9 && result[0].x < 10);
+  assert.ok(result[1].x > 19 && result[1].x < 20);
+  assert.ok(result[2].x > 29 && result[2].x < 30);
+});
+
+test('rejects authored mountain meshes that no longer appear left-to-right', () => {
+  const reversed = mountains.map((item, index) => ({ ...item, bounds: mountains[2 - index].bounds }));
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains: reversed, blocks: () => false }), /not arranged left-to-right/);
+});
+
+test('rejects a doorway that cannot provide the required three-unit clear width', () => {
+  assert.throws(() => deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => Math.abs(x - ({ left: 8, center: 18, right: 28 }[x < 14 ? 'left' : x < 24 ? 'center' : 'right'])) > 0.4 || z < 100 || z > 132,
+  }), /No clear front-side doorway corridor found for left cave/);
+});
+
+test('orders transformed GLB bounds spatially instead of trusting numeric mesh suffixes', () => {
+  const unordered = [
+    { meshId: 2, bounds: { minX: 10, maxX: 20 } },
+    { meshId: 1, bounds: { minX: 30, maxX: 40 } },
+    { meshId: 3, bounds: { minX: -10, maxX: 0 } },
+  ];
+  assert.deepEqual(sortCaveMountainBoundsLeftToRight(unordered).map(item => item.meshId), [3, 2, 1]);
+});
