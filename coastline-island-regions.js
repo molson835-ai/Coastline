@@ -867,7 +867,7 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     // approved visible three-mountain GLB has loaded and passed validation.
     root.userData.coastlineElectricLemonade = {
       stand: { x: standX, z: standZ + 2.4, radius: 3.2 },
-      cave: { x: caveX - 1.6, z: caveZ - 2.5, radius: 3.0 },
+      cave: null, // Replaced with the center doorway derived from the approved GLB during cave preparation.
     };
   }
   return root;

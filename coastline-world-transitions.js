@@ -624,6 +624,16 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       if(surfaceCollision.blocks(entrance.x,entrance.z,.45))throw new Error('Derived '+entrance.id+' cave threshold intersects visible stone');
       if(entrance.clearWidth<COASTLINE_CAVE_PORTAL_CLEAR_WIDTH-1.1)throw new Error('Derived '+entrance.id+' cave threshold is narrower than the player clearance contract');
     }
+    const centerEntrance=entrances.find(entrance=>entrance.id==='center');
+    const approachPath=root.getObjectByName('coastline-waterfront-cave-approach-path');
+    if(!approachPath)throw new Error('Waterfront cave approach path is missing');
+    root.updateMatrixWorld(true);
+    const approachBounds=new THREE.Box3().setFromObject(approachPath);
+    const approachWorldPosition=approachPath.getWorldPosition(new THREE.Vector3());
+    if(!approachBounds.containsPoint(new THREE.Vector3(centerEntrance.x,approachWorldPosition.y,centerEntrance.z)))throw new Error('Waterfront cave approach path does not reach the derived center doorway');
+    approachPath.userData.coastlineCaveEntranceId='center';
+    approachPath.userData.coastlineCaveEntrance={x:centerEntrance.x,z:centerEntrance.z};
+    if(root.userData.coastlineElectricLemonade)root.userData.coastlineElectricLemonade.cave={...centerEntrance};
     const activeColliders=root.userData.coastlineColliders||(root.userData.coastlineColliders=[]);
     for(let index=activeColliders.length-1;index>=0;index--){
       if(String(activeColliders[index]?.name||'').startsWith('coastline-waterfront-cave-'))activeColliders.splice(index,1);
