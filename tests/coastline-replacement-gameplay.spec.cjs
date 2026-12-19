@@ -177,7 +177,9 @@ test('replacement: all three mesh-derived cave doorways have independent CTM ret
 test('replacement: center cave threshold invokes the Electric Lemonade CTM and returns coherently', async ({ page }) => {
   await openGame(page, 'replacement-ctm');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
-  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => { const data = window.__coastlineRegionRoot?.userData; return data?.coastlineCaveFormationPrepared === true || Boolean(data?.coastlineCaveFormationError); }, null, { timeout: 30000 });
+  const readiness = await page.evaluate(() => ({ prepared: window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true, error: window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError || null, stage: window.__coastlineRegionRoot?.userData?.coastlineCaveFormationStage || null }));
+  expect(readiness.prepared, readiness.error || ('Cave preparation stopped at ' + readiness.stage)).toBe(true);
   await page.evaluate(async () => {
     const entrance = window.__coastlineElectricLemonade.entrances().find(item => item.id === 'center');
     window.__coastlineTest.setWalkPosition(entrance.x, entrance.z, Math.PI);
