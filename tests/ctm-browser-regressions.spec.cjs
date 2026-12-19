@@ -423,9 +423,9 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
       formationError: data?.coastlineCaveFormationError || null,
       entrances: (data?.coastlineCaveEntrances || []).map(entrance => ({
       ...entrance,
-      thresholdBlocked: collision.blocks(entrance.x, entrance.z, 0.45),
-      entryBlocked: collision.blocks(entrance.x, entrance.z + 3, 0.45),
-      returnBlocked: collision.blocks(entrance.x, entrance.z - 4.5, 0.45),
+      thresholdBlocked: collision?.blocks(entrance.x, entrance.z, 0.45) ?? true,
+      entryBlocked: collision?.blocks(entrance.x, entrance.z + 3, 0.45) ?? true,
+      returnBlocked: collision?.blocks(entrance.x, entrance.z - 4.5, 0.45) ?? true,
       })),
     };
   });
