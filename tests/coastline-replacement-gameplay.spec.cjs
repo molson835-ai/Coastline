@@ -55,7 +55,22 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     const root = window.__coastlineRegionRoot;
     const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
     const cave = root.userData.coastlineReplacementCave;
-    const bounds = new window.__coastlineThree.Box3().setFromObject(cave);
+    const THREE = window.__coastlineThree;
+    const bounds = new THREE.Box3().setFromObject(cave);
+    const floorY = Number.isFinite(root.userData.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
+    let visibleMeshCount = 0;
+    cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
+    // Test the actual model aperture from the lemonade-stand (-Z) approach.
+    // This checks the visible triangles, not a fixed Euler-angle value.
+    const approachRays = [1.5, 2.5, 3.5].map(height => {
+      const ray = new THREE.Raycaster(
+        new THREE.Vector3(520, floorY + height, 537),
+        new THREE.Vector3(0, 0, 1),
+        0,
+        5
+      );
+      return ray.intersectObject(cave, true).length === 0;
+    });
     const api = window.__coastlineTest;
     return {
       owner: root.userData.coastlineCaveVisualOwner,
@@ -64,6 +79,8 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       parentMatches: cave.parent === mouth,
       legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
       visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
+      visibleMeshCount,
+      approachRays,
       bounds: {
         centerX: (bounds.min.x + bounds.max.x) / 2,
         centerZ: (bounds.min.z + bounds.max.z) / 2,
@@ -84,6 +101,8 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
   expect(result.parentMatches).toBe(true);
   expect(result.legacyCavePresent).toBe(false);
   expect(result.visibleFallbackChildren).toBe(0);
+  expect(result.visibleMeshCount).toBeGreaterThan(0);
+  expect(result.approachRays.every(clear => clear)).toBe(true);
   expect(result.bounds.centerX).toBeCloseTo(520, 1);
   expect(result.bounds.centerZ).toBeCloseTo(545, 1);
   expect(result.bounds.height).toBeCloseTo(12, 1);
