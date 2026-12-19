@@ -473,7 +473,8 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
   };
 
   const updateMountAnimation=(v,dt)=>{
-    if(!v)return;const gait=getCoastlineMountGait(v.kind,v.speed||0);
+    if(!v)return;// Do not apply Warhorse clips to the ostrich: only its own compatible clips or its procedural gait are safe.
+    const gait=getCoastlineMountGait(v.kind,v.speed||0);
     if(v.animationMixer){selectAnimation(v,gait?.state||'idle');v.animationMixer.update(dt);return;}
     const rig=v.proceduralRig;
     if(rig?.legs?.length){v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);const phase=v.proceduralGaitPhase,amp=gait?.amplitude||.02;

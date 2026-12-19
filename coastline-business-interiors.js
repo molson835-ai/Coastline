@@ -1,7 +1,7 @@
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const A=[
 {id:'restaurant',match:/diner|restaurant|cafe|pub|bar|pizza|grill|market & deli|food/i,p:{wall:0xe6d8c0,floor:0x806044,trim:0x49362b,accent:0xc65d3a,light:0xffd39a}},
-{id:'residential',match:/apartment|condominium|rowhome|townhouse|residential|house|home/i,p:{wall:0xe3d7c5,floor:0x967451,trim:0x4b392c,accent:0x5c8282,light:0xffdfb1}},
+{id:'residential',match:/\b(apartment|condominium|rowhome|townhouse|residential|house|home)\b/i,p:{wall:0xe3d7c5,floor:0x967451,trim:0x4b392c,accent:0x5c8282,light:0xffdfb1}},
 {id:'hospitality',match:/hotel|motel|resort|inn/i,p:{wall:0xe1e2dc,floor:0x927d67,trim:0x4a5556,accent:0x477d80,light:0xffe1b5}},
 {id:'healthcare',match:/hospital|clinic|medical|pharmacy|dentist|health/i,p:{wall:0xe4ece8,floor:0x8da7a1,trim:0x435d60,accent:0x5b9b9a,light:0xe1f6f1}},
 {id:'entertainment',match:/arcade|cinema|movie|theater|theatre|music venue|bowling|game|amusement|convention center|sports center/i,p:{wall:0x25283e,floor:0x34384a,trim:0x171a2a,accent:0xf06a9b,light:0x91e9f2}},
