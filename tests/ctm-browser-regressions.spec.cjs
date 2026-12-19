@@ -429,12 +429,6 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
   expect(entrances.map(entrance => entrance.id)).toEqual(['left', 'center', 'right']);
   expect(entrances.every(entrance => !entrance.thresholdBlocked && !entrance.entryBlocked && !entrance.returnBlocked)).toBe(true);
 
-  const labyrinths = await page.evaluate(() => window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {});
-  expect(labyrinths['left-labyrinth']).toBeDefined();
-  expect(labyrinths['right-labyrinth']).toBeDefined();
-  expect(labyrinths['left-labyrinth'].routeLength).toBeGreaterThanOrEqual(120);
-  expect(labyrinths['right-labyrinth'].routeLength).toBeGreaterThanOrEqual(120);
-
   for (const entrance of entrances) {
     await page.evaluate(({ x, z }) => {
       window.__coastlineTest.setWalkPosition(x, z, 0);
@@ -448,9 +442,12 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     const arrival = await page.evaluate(() => ({
       player: window.__coastlineTransitionTest.playerState(),
       cave: window.__coastlineElectricLemonade.state(),
+      labyrinths: window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {},
       spawnWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlinePlayer.x, window.__coastlinePlayer.z, 0.45),
     }));
     expect(arrival.cave.activeCaveId).toBe(entrance.id);
+    expect(arrival.labyrinths['left-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(arrival.labyrinths['right-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
     expect(arrival.spawnWalkable, 'the measured CTM arrival must be inside a real walkable floor area').toBe(true);
     expect(arrival.player.position.x).toBeCloseTo(entrance.x, 2);
     expect(arrival.player.position.z).toBeCloseTo(entrance.z + 3, 2);
