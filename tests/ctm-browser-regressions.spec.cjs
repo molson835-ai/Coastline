@@ -680,3 +680,32 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
   expect(outside.heading).toBeCloseTo(Math.PI,1);
   expect(outside.position.z).toBeCloseTo(484,1);
 });
+
+test('a ridden ostrich survives an island bridge transition and keeps moving as an animal mount', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+  });
+  const mounted = await page.evaluate(() => {
+    const entered = window.__coastlineTest.enterMount('ostrich');
+    return { entered, mount: window.__coastlineTest.mountState(), audio: window.__coastlineTest.audioState() };
+  });
+  expect(mounted.entered).toBe(true);
+  expect(mounted.mount?.occupied).toBe(true);
+  expect(mounted.audio.engineVehicleAllowed).toBe(false);
+  expect(mounted.audio.animalAudio?.engine).toBe(false);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('island-to-waterfront');
+  });
+  const transferred = await page.evaluate(() => window.__coastlineTest.mountState());
+  expect(transferred?.occupied).toBe(true);
+  expect(transferred?.worldId).toBe('waterfront');
+  expect(transferred?.parent).toBe(transferred?.activeRoot);
+  const before = transferred.x;
+  await page.keyboard.down('w');
+  await page.waitForTimeout(350);
+  const moving = await page.evaluate(() => window.__coastlineTest.mountState());
+  await page.keyboard.up('w');
+  expect(moving?.speed).toBeGreaterThan(0);
+  expect(Math.abs(moving.x - before) + Math.abs(moving.z - transferred.z)).toBeGreaterThan(.1);
+});
