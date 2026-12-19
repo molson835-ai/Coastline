@@ -10,7 +10,7 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     throw new TypeError('mountains and blocks are required');
   }
   const byId = new Map(mountains.map(mountain => [mountain.id, mountain]));
-  return ENTRANCE_ORDER.map(id => {
+  const resolved = ENTRANCE_ORDER.map(id => {
     const mountain = byId.get(id);
     const bounds = mountain?.bounds;
     if (!bounds || !['minX', 'maxX', 'minZ', 'maxZ'].every(key => Number.isFinite(bounds[key])) ||
@@ -43,4 +43,8 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
     return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
   });
+  for (let index = 1; index < resolved.length; index++) {
+    if (resolved[index].x <= resolved[index - 1].x) throw new Error('Approved cave mountain meshes are not arranged left-to-right');
+  }
+  return resolved;
 }
