@@ -47,32 +47,148 @@ test('replacement: authored Cozy hair receives the coverage correction without a
   expect(result.unrelatedCap).toBe(false);
 });
 
-test('replacement: cave doorway is clear while mountain side/rear remains blocked', async ({ page }) => {
+test('replacement: cave doorway is clear while adjacent visible mountain stone remains blocked', async ({ page }) => {
   await openGame(page, 'replacement-cave');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
-  await page.waitForFunction(() => Boolean(window.__coastlineRegionRoot), null, { timeout: 30000 });
-  const result = await page.evaluate(() => ({
-    entrance: window.__coastlineTest.buildingBlocked(520, 542.5, .45),
-    left: window.__coastlineTest.buildingBlocked(514, 542.5, .45),
-    right: window.__coastlineTest.buildingBlocked(526, 542.5, .45),
-    rear: window.__coastlineTest.buildingBlocked(520, 558, .45),
-    caveYaw: window.__coastlineRegionRoot.userData.coastlineCaveGLB?.rotation?.y ?? null,
-  }));
-  expect(result.entrance).toBe(false);
-  expect(result.left).toBe(true);
-  expect(result.right).toBe(true);
-  expect(result.rear).toBe(true);
-  expect(result.caveYaw === null || Math.abs(result.caveYaw) < 0.001 || Math.abs(Math.abs(result.caveYaw) - Math.PI * 2) < 0.001).toBe(true);
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true || Boolean(window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError), null, { timeout: 30000 });
+  const result = await page.evaluate(() => {
+    const data = window.__coastlineRegionRoot?.userData;
+    const entrance = data?.coastlineCaveEntrances?.find(item => item.id === 'center');
+    return {
+      prepared: data?.coastlineCaveFormationPrepared === true,
+      stage: data?.coastlineCaveFormationStage || null,
+      formationError: data?.coastlineCaveFormationError || null,
+      entrance: entrance || null,
+      entranceBlocked: entrance ? window.__coastlineTest.buildingBlocked(entrance.x, entrance.z, .45) : null,
+      stoneSamples: (entrance?.stoneSamples || []).map(sample => ({ ...sample, blocked: window.__coastlineTest.buildingBlocked(sample.x, sample.z, .45) })),
+      caveYaw: data?.coastlineCaveGLB?.rotation?.y ?? null,
+    };
+  });
+  expect(result.prepared, result.formationError || ('Cave preparation stopped at ' + result.stage)).toBe(true);
+  expect(result.formationError).toBeNull();
+  expect(result.entrance).not.toBeNull();
+  expect(result.entranceBlocked).toBe(false);
+  expect(result.entrance.clearWidth).toBeGreaterThanOrEqual(1.9);
+  expect(result.stoneSamples.some(sample => sample.blocked)).toBe(true);
+  expect(result.caveYaw !== null && Math.abs(Math.abs(result.caveYaw) - Math.PI) < 0.001).toBe(true);
 });
 
-test('replacement: reaching the real cave threshold invokes the existing CTM and returns coherently', async ({ page }) => {
+test('replacement: cave asset failure never leaves invisible cave collision blockers', async ({ page }) => {
+  await page.route('**/assets/3_evil_rock_mountains_with_cave_stylized.glb', route => route.abort());
+  await openGame(page, 'replacement-cave-asset-failure');
+  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(518.4, 542.5, Math.PI); });
+  await page.waitForFunction(() => Boolean(window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError), null, { timeout: 30000 });
+  const state = await page.evaluate(() => ({
+    error: window.__coastlineRegionRoot.userData.coastlineCaveFormationError,
+    collisionReady: Boolean(window.__coastlineRegionRoot.userData.coastlineCaveCollisionReady),
+    surfaceSegments: window.__coastlineRegionRoot?.userData?.coastlineCaveSurfaceCollision?.segmentCount || 0,
+    entranceUse: window.__coastlineElectricLemonade.canUse(),
+  }));
+  expect(state.error).toBeTruthy();
+  expect(state.collisionReady).toBe(false);
+  expect(state.surfaceSegments).toBe(0);
+  expect(state.entranceUse).toBe(false);
+});
+
+test('replacement: all three mesh-derived cave doorways have independent CTM return routes and walkable labyrinth spawns', async ({ page }) => {
+  await openGame(page, 'replacement-three-caves');
+  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true || Boolean(window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError), null, { timeout: 30000 });
+  const exterior = await page.evaluate(() => {
+    const data = window.__coastlineRegionRoot?.userData, entrances = data?.coastlineCaveEntrances || [];
+    return {
+      prepared: data?.coastlineCaveFormationPrepared === true,
+      error: data?.coastlineCaveFormationError || null,
+      stage: data?.coastlineCaveFormationStage || null,
+      entrances: entrances.map(entrance => ({
+        ...entrance,
+        blocked: window.__coastlineTest.buildingBlocked(entrance.x, entrance.z, .45),
+        stoneBlocked: (entrance.stoneSamples || []).some(sample => window.__coastlineTest.buildingBlocked(sample.x, sample.z, .45)),
+      })),
+      mountainMeshCount: data?.coastlineCaveMountainMeshCount,
+      collisionSegments: data?.coastlineCaveSurfaceCollision?.segmentCount || 0,
+      yaw: data?.coastlineCaveGLB?.rotation?.y ?? null,
+    };
+  });
+  expect(exterior.prepared, exterior.error || ('Cave preparation stopped at ' + exterior.stage)).toBe(true);
+  expect(exterior.error).toBeNull();
+  expect(exterior.entrances.map(item => item.id)).toEqual(['left', 'center', 'right']);
+  expect(exterior.mountainMeshCount).toBe(3);
+  expect(exterior.collisionSegments).toBeGreaterThan(20);
+  expect(Math.abs(Math.abs(exterior.yaw) - Math.PI)).toBeLessThan(0.001);
+  for (const entrance of exterior.entrances) {
+    expect(entrance.blocked, entrance.id + ' doorway must be collision-clear').toBe(false);
+    expect(entrance.clearWidth, entrance.id + ' doorway must fit the player').toBeGreaterThanOrEqual(1.9);
+    expect(entrance.stoneBlocked, entrance.id + ' must retain collision on adjacent visible stone').toBe(true);
+  }
+  const interiorSpawns = { left: { x: 508.1, z: 545 }, right: { x: 530.7, z: 545 } };
+  for (const entrance of exterior.entrances.filter(item => item.id !== 'center')) {
+    await page.evaluate(async ({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z, Math.PI);
+      await window.__coastlineElectricLemonade.interact();
+    }, entrance);
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
+    const spawn = interiorSpawns[entrance.id];
+    const inside = await page.evaluate(() => {
+      const player = window.__coastlineTransitionTest.playerState(), root = window.__coastlineActiveWorldRoot;
+      return {
+        player,
+        activeEntrance: window.__coastlineActiveCaveEntranceId,
+        labyrinths: root?.userData?.coastlineCaveLabyrinths || null,
+        walkableAreaCount: root?.userData?.coastlineDungeonWalkableAreas?.length || 0,
+        spawnBlocked: window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, .45),
+        bootsVisible: root?.getObjectByName('electric-dungeon-rocket-boots-pickup')?.visible === true,
+        routeEndBlocked: window.__coastlineTest.buildingBlocked(window.__coastlineActiveCaveEntranceId === 'left' ? 507 : 531, 665, .45),
+      };
+    });
+    expect(inside.player.mode).toBe('walk');
+    expect(inside.activeEntrance).toBe(entrance.id);
+    expect(Math.abs(inside.player.position.x - spawn.x)).toBeLessThan(0.1);
+    expect(Math.abs(inside.player.position.z - spawn.z)).toBeLessThan(0.1);
+    expect(inside.spawnBlocked).toBe(false);
+    expect(inside.bootsVisible).toBe(false);
+    expect(inside.labyrinths?.['left-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(inside.labyrinths?.['right-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(inside.walkableAreaCount).toBeGreaterThan(10);
+    expect(inside.routeEndBlocked).toBe(false);
+    const exit = await page.evaluate(() => window.__coastlineElectricLemonade.exitPoint());
+    await page.evaluate(async ({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z, 0);
+      await window.__coastlineElectricLemonade.interact();
+    }, exit);
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
+    const outside = await page.evaluate(() => {
+      const player = window.__coastlineTransitionTest.playerState();
+      const entrance = window.__coastlineElectricLemonade.entrances().find(item => item.id === window.__coastlineActiveCaveEntranceId);
+      const root = window.__coastlineRegionRoot;
+      return {
+        player, entrance,
+        formationCount: root?.children?.filter(child => child.name === 'coastline-waterfront-three-cave-formation').length || 0,
+        collisionSegments: root?.userData?.coastlineCaveSurfaceCollision?.segmentCount || 0,
+      };
+    });
+    expect(Math.abs(outside.player.position.x - outside.entrance.x)).toBeLessThan(0.1);
+    expect(Math.abs(outside.player.position.z - (outside.entrance.z - 2.5))).toBeLessThan(0.1);
+    expect(outside.formationCount).toBe(1);
+    expect(outside.collisionSegments).toBeGreaterThan(20);
+  }
+});
+
+test('replacement: center cave threshold invokes the Electric Lemonade CTM and returns coherently', async ({ page }) => {
   await openGame(page, 'replacement-ctm');
-  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(520, 542.5, Math.PI); await window.__coastlineElectricLemonade.interact(); });
+  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true, null, { timeout: 30000 });
+  await page.evaluate(async () => {
+    const entrance = window.__coastlineElectricLemonade.entrances().find(item => item.id === 'center');
+    window.__coastlineTest.setWalkPosition(entrance.x, entrance.z, Math.PI);
+    await window.__coastlineElectricLemonade.interact();
+  });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
   const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(inside.mode).toBe('walk');
   expect(Number.isFinite(inside.position?.x)).toBe(true);
-  await page.evaluate(() => window.__coastlineElectricLemonade.interact());
+  const exit = await page.evaluate(() => window.__coastlineElectricLemonade.exitPoint());
+  await page.evaluate(async ({ x, z }) => { window.__coastlineTest.setWalkPosition(x, z, 0); await window.__coastlineElectricLemonade.interact(); }, exit);
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
   const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(outside.mode).toBe('walk');
