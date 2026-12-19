@@ -61,6 +61,12 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.match(transitions, /registerCaveTransitions\(caveEntrances,floorY\)/);
   assert.match(transitions, /coastlineCaveEntrances=caveEntrances/);
   assert.match(transitions, /coastlineCaveCollisionReady=true/);
+  assert.match(transitions, /measuredCaveEntrances=caveEntrances/);
+  assert.match(transitions, /const measuredEntrances=measuredCaveEntrances/);
+  assert.match(transitions, /routePoints=points\.map/);
+  assert.match(game, /electricLemonadeNearBoots/);
+  assert.match(game, /electricLemonadeNearExit/);
+  assert.doesNotMatch(game, /COASTLINE_CAVE_THRESHOLD/, 'gameplay must not fall back to guessed cave coordinates');
   assert.doesNotMatch(transitions, /destinationSpawn:\{x:518\.4/);
 });
 
