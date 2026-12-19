@@ -23,10 +23,13 @@ test('the city has distinct architecture, storefronts, trees, residents and terr
   });
 
   expect(new Set(world.buildings.map(b => b.style)).size).toBeGreaterThanOrEqual(5);
+  expect(new Set(world.buildings.map(b => b.interiorArchetype)).size).toBeGreaterThanOrEqual(6);
+  expect(world.buildings.some(b => b.interiorWidth > 22 && b.interiorDepth > 20)).toBe(true);
+  expect(world.buildings.filter(b => Math.abs(b.exteriorRotation) > .1).every(b => Math.abs(b.interiorRotation-b.exteriorRotation) < .001)).toBe(true);
   expect(new Set(world.buildings.map(b => b.sign)).size).toBeGreaterThanOrEqual(10);
   expect(world.buildings.every(b => Boolean(b.sign))).toBe(true);
 
-  expect(new Set(world.trees.map(t => t.variant))).toEqual(new Set(['palm']));
+  expect(new Set(world.trees.map(t => t.variant)).size).toBeGreaterThanOrEqual(4);
   expect(new Set(world.trees.map(t => t.leaf)).size).toBeGreaterThanOrEqual(3);
   expect(new Set(world.trees.map(t => Math.round(t.height * 10))).size).toBeGreaterThan(10);
 
