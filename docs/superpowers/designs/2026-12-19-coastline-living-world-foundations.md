@@ -13,7 +13,7 @@ Make enterable businesses feel like distinct places that fit their exterior foot
 ## Design
 ### Business interiors
 - Introduce a pure, testable business-archetype blueprint module.
-- Classify recognizable business names into restaurant, hospitality, healthcare, entertainment, retail, automotive, industrial, civic, and general-service categories.
+- Classify recognizable business names into restaurant, residential, hospitality, healthcare, entertainment, retail, automotive, agricultural, industrial, civic, and general-service categories.
 - Derive room dimensions from exterior dimensions with safe minimum/maximum bounds; retain a minimum doorway width and an unobstructed entry route.
 - Return a district-neutral layout contract containing material palette, named fixtures, interaction/service zones, and walkways.
 - Integrate the blueprint with the runtime interior renderer. Align the interior group with the exterior building rotation and keep the room inside the exterior footprint.
