@@ -101,7 +101,10 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(game, /data-steer-button/, 'button steering remains available outside driving mode');
   assert.match(game, /roadster|convertible|open\.?top/i, 'open-top vehicle can show a seated driver');
   assert.match(game, /coastlineOpenTopDriver&&avatar\.parent===v\.g/, 'open-top driver is restored to the world when exiting');
-  assert.match(game, /exit:\{\.\.\.COASTLINE_CAVE_THRESHOLD\},boots:\{x:524,z:568,radius:2\.8\}/, 'center exit and pickup align with the cave portal');
+  assert.match(game, /DUNGEON_CAVE_EXITS/, 'dungeon exits are separate from the geometry-derived exterior thresholds');
+  assert.match(game, /boots:\{x:522\.5,z:568,radius:2\.8\}/, 'the reward sits on the dedicated walkable center-cave alcove');
+  assert.match(transitions, /boots\.visible=false/, 'side-cave entries do not expose the center-only reward');
+  assert.match(transitions, /width:4\.4,depth:length\+1\.2/, 'main cave walkable areas match the narrowed tunnel footprint');
   assert.doesNotMatch(loader, /loadCaveIntoRoot|assets\/cave-entrance\.glb/, 'obsolete single-cave GLB is no longer loaded');
   assert.match(transitions, /prepareWaterfrontCaveFormation=async root/);
   assert.match(transitions, /Cave Rock Mountain\\s\*\(\[123\]\)/, 'runtime matcher recognizes the three actual authored GLB mountain names with optional export spacing');
