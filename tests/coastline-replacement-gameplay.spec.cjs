@@ -122,10 +122,10 @@ test('replacement: all three front-facing cave doorways have itest('replacement:
   expect(exterior.entrances.map(entrance => entrance.id)).toEqual(['left', 'center', 'right']);
 
   for (const entrance of exterior.entrances) {
-    await page.evaluate(({ x, z }) => {
+    await page.evaluate(async ({ x, z }) => {
       window.__coastlineTest.setWalkPosition(x, z, 0);
       window.__coastlineTest.refreshActionPrompt();
-      window.__coastlineElectricLemonade.interact();
+      await window.__coastlineElectricLemonade.interact();
     }, entrance);
     await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
     const inside = await page.evaluate(({ id }) => {
@@ -147,10 +147,10 @@ test('replacement: all three front-facing cave doorways have itest('replacement:
     expect(inside.exitApproachBlocked).toBe(false);
     if (entrance.id !== 'center') expect(inside.labyrinth.routeLength).toBeGreaterThanOrEqual(120);
 
-    await page.evaluate(({ x, z }) => {
+    await page.evaluate(async ({ x, z }) => {
       window.__coastlineTest.setWalkPosition(x, z, Math.PI);
       window.__coastlineTest.refreshActionPrompt();
-      window.__coastlineElectricLemonade.interact();
+      await window.__coastlineElectricLemonade.interact();
     }, entrance);
     await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
     const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
@@ -168,18 +168,18 @@ test('replacement: the measured center cave threshold invokes and returns throug
     return data?.coastlineCaveFormationPrepared === true || Boolean(data?.coastlineCaveFormationError);
   }, null, { timeout: 30000 });
   const entrance = await page.evaluate(() => window.__coastlineRegionRoot.userData.coastlineCaveEntrances.find(item => item.id === 'center'));
-  await page.evaluate(({ x, z }) => {
+  await page.evaluate(async ({ x, z }) => {
     window.__coastlineTest.setWalkPosition(x, z, 0);
-    window.__coastlineElectricLemonade.interact();
+    await window.__coastlineElectricLemonade.interact();
   }, entrance);
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
   const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(inside.mode).toBe('walk');
   expect(inside.position.x).toBeCloseTo(entrance.x, 2);
   expect(inside.position.z).toBeCloseTo(entrance.z + 3, 2);
-  await page.evaluate(({ x, z }) => {
+  await page.evaluate(async ({ x, z }) => {
     window.__coastlineTest.setWalkPosition(x, z, Math.PI);
-    window.__coastlineElectricLemonade.interact();
+    await window.__coastlineElectricLemonade.interact();
   }, entrance);
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
   const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
