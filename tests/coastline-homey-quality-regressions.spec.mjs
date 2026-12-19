@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { COASTLINE_ISLAND_REGIONS, getCoastlineIslandBoundarySegments } from '../coastline-island-regions.js';
+import { COASTLINE_CAVE_ENTRANCES, COASTLINE_ISLAND_REGIONS, getCoastlineIslandBoundarySegments } from '../coastline-island-regions.js';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -63,7 +63,9 @@ test('Waterfront dock boardwalk remains separate from the current three-entrance
   assert.match(source, /coastline-waterfront-boardwalk',center\.x\+5,edgeY\+\.04,center\.z\+92/);
   assert.match(source, /coastline-waterfront-dock-\$\{i \+ 1\}.*center\.z \+ 92/);
   assert.match(transitions, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/);
-  assert.match(transitions, /coastlineCaveEntranceCount=3/);
+  assert.deepEqual(COASTLINE_CAVE_ENTRANCES.map(entrance => entrance.id), ['left', 'center', 'right']);
+  assert.equal(COASTLINE_CAVE_ENTRANCES.length, 3);
+  assert.match(transitions, /COASTLINE_CAVE_ENTRANCES\.length/);
   assert.doesNotMatch(source, /coastline-waterfront-cave-mountain-peak-/);
   assert.doesNotMatch(source, /coastline-waterfront-cave-mountain-left-slope|coastline-waterfront-cave-mountain-right-slope|coastline-waterfront-cave-mountain-rear-ridge/);
   assert.match(source, /const caveApproachShape = new THREE\.Shape\(\)/, 'natural cave approach path remains in place');
