@@ -17,18 +17,30 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
         bounds.maxX <= bounds.minX || bounds.maxZ <= bounds.minZ) {
       throw new Error(`Missing valid transformed bounds for ${id} cave mountain`);
     }
-    const x = (bounds.minX + bounds.maxX) / 2;
+    const centerX = (bounds.minX + bounds.maxX) / 2;
+    const width = bounds.maxX - bounds.minX;
     const frontZ = bounds.minZ;
     const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(8, (bounds.maxZ - frontZ) * 0.45));
-    let z = null;
-    for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
-      let clear = true;
-      for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
-        if (blocks(x, candidate + offset, playerRadius)) { clear = false; break; }
+    const xStep = Math.max(0.25, Math.min(0.5, width / 24));
+    const candidates = [];
+    const xCandidates = [centerX];
+    for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
+    xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+    for (const x of xCandidates) {
+      for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
+        let clear = true;
+        for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
+          if (blocks(x, candidate + offset, playerRadius)) { clear = false; break; }
+        }
+        if (clear) {
+          candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), score: Math.abs(x - centerX) + (candidate - frontZ) * 0.1 });
+          break;
+        }
       }
-      if (clear) { z = Number(candidate.toFixed(3)); break; }
     }
-    if (z === null) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
-    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x, z, radius });
+    candidates.sort((a, b) => a.score - b.score);
+    const selected = candidates[0];
+    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
+    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
   });
 }
