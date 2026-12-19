@@ -8,6 +8,12 @@ async function enterWaterfront(page) {
     await window.__coastlineTransitionTest.transition('city-to-island');
     await window.__coastlineTransitionTest.transition('island-to-waterfront');
   });
+  await page.waitForFunction(() => {
+    const data = window.__coastlineRegionRoot?.userData;
+    return data?.coastlineCaveFormationPrepared === true || Boolean(data?.coastlineCaveFormationError);
+  }, null, { timeout: 30000 });
+  const formationError = await page.evaluate(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError || null);
+  expect(formationError, `Waterfront cave preparation failed: ${formationError || 'no error recorded'}`).toBeNull();
 }
 
 test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow ends on CTM exit', async ({ page }) => {
