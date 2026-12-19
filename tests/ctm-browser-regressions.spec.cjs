@@ -412,20 +412,25 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
   });
   await page.waitForFunction(() => {
     const data = window.__coastlineRegionRoot?.userData;
-    return data?.coastlineCaveFormationPrepared === true &&
-      Array.isArray(data.coastlineCaveEntrances) && data.coastlineCaveEntrances.length === 3;
+    return data?.coastlineCaveFormationPrepared === true || Boolean(data?.coastlineCaveFormationError);
   }, null, { timeout: 30000 });
 
-  const entrances = await page.evaluate(() => {
+  const setup = await page.evaluate(() => {
     const root = window.__coastlineRegionRoot;
-    const collision = root.userData.coastlineCaveSurfaceCollision;
-    return root.userData.coastlineCaveEntrances.map(entrance => ({
+    const data = root?.userData;
+    const collision = data?.coastlineCaveSurfaceCollision;
+    return {
+      formationError: data?.coastlineCaveFormationError || null,
+      entrances: (data?.coastlineCaveEntrances || []).map(entrance => ({
       ...entrance,
       thresholdBlocked: collision.blocks(entrance.x, entrance.z, 0.45),
       entryBlocked: collision.blocks(entrance.x, entrance.z + 3, 0.45),
       returnBlocked: collision.blocks(entrance.x, entrance.z - 4.5, 0.45),
-    }));
+      })),
+    };
   });
+  expect(setup.formationError, `Waterfront cave preparation failed: ${setup.formationError || 'no error recorded'}`).toBeNull();
+  const entrances = setup.entrances;
   expect(entrances.map(entrance => entrance.id)).toEqual(['left', 'center', 'right']);
   expect(entrances.every(entrance => !entrance.thresholdBlocked && !entrance.entryBlocked && !entrance.returnBlocked)).toBe(true);
 
