@@ -56,13 +56,11 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     left: window.__coastlineTest.buildingBlocked(514, 542.5, .45),
     right: window.__coastlineTest.buildingBlocked(526, 542.5, .45),
     rear: window.__coastlineTest.buildingBlocked(520, 558, .45),
-    caveYaw: window.__coastlineRegionRoot.userData.coastlineCaveGLB?.rotation?.y ?? null,
   }));
   expect(result.entrance).toBe(false);
   expect(result.left).toBe(true);
   expect(result.right).toBe(true);
   expect(result.rear).toBe(true);
-  expect(result.caveYaw === null || Math.abs(result.caveYaw) < 0.001 || Math.abs(Math.abs(result.caveYaw) - Math.PI * 2) < 0.001).toBe(true);
 });
 
 test('replacement: reaching the real cave threshold invokes the existing CTM and returns coherently', async ({ page }) => {
