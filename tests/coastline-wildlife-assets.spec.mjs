@@ -121,7 +121,7 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.doesNotMatch(loader, /loadCaveIntoRoot|assets\/cave-entrance\.glb/, 'obsolete single-cave GLB is no longer loaded');
   assert.match(transitions, /prepareWaterfrontCaveFormation=async root/);
   assert.match(transitions, /getCaveMountainIdFromNode\(node\)/, 'runtime resolves mountain IDs from the authored GLB hierarchy');
-  assert.match(caveThresholds, /Cave\[_\\\\s\]\+Rock\[_\\\\s\]\+Mountain/, 'the resolver matches authored group names with spaces or underscores');
+  assert.match(caveThresholds, /function getCaveMountainIdFromNode/, 'the resolver is centralized and covered by hierarchy-focused unit tests');
   assert.match(transitions, /formation\.rotation\.y=Math\.PI/, 'all three approved cave entrances face the front approach');
   assert.match(game, /wildlifeAssetState/);
   assert.match(packageBuilder, /coastline-wildlife-assets\.js/);
