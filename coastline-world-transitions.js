@@ -1,4 +1,5 @@
 import { createTransitionManager } from './transition-manager.js';
+import { getCoastlineBridgeSpanAt, isCoastlineBridgeWalkable } from './coastline-traversal-contracts.js';
 import { COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
@@ -182,16 +183,13 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   const ISLAND_START=Object.freeze({x:500,y:islandGroundY(500,420),z:420,rotationY:Math.PI}), ISLAND_APPROACH=Object.freeze({x:500,z:ISLAND_BRIDGE_END_Z+5,rotationY:Math.PI}), CITY_APPROACH=Object.freeze({x:0,z:CITY_BRIDGE_END_Z-5,rotationY:Math.PI});
   const ISLAND_BRIDGE_DESTINATION=Object.freeze({x:500,y:islandGroundY(500,ISLAND_BRIDGE_END_Z),z:ISLAND_BRIDGE_END_Z,rotationY:0}), CITY_BRIDGE_DESTINATION=Object.freeze({x:0,y:finiteOr(groundY(0,CITY_BRIDGE_END_Z)),z:CITY_BRIDGE_END_Z,rotationY:0});
   const bridgeGroundY=(x,z)=>{
-    const activeId=window.__coastlineActiveWorldId,halfWidth=COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth/2+1.7;
-    if(activeId==='city'&&Math.abs(x)<=halfWidth&&z>=CITY_BRIDGE_END_Z&&z<=CITY_BRIDGE_START_Z)
-      return coastlineRopeBridgeDeckY(finiteOr(groundY(0,CITY_BRIDGE_START_Z)),(CITY_BRIDGE_START_Z-z)/BRIDGE_LENGTH);
-    if(activeId==='island'&&Math.abs(x-ISLAND_CENTER.x)<=halfWidth&&z>=ISLAND_BRIDGE_END_Z&&z<=ISLAND_BRIDGE_START_Z)
-      return coastlineRopeBridgeDeckY(islandGroundY(),(ISLAND_BRIDGE_START_Z-z)/BRIDGE_LENGTH);
-    if((activeId==='island'||activeId==='waterfront')&&x>=611.5&&x<=708.5&&Math.abs(z-500)<=halfWidth)
-      return coastlineRopeBridgeDeckY(islandGroundY(),(x-610)/BRIDGE_LENGTH);
-    if((activeId==='waterfront'||activeId==='port')&&x>=291.5&&x<=388.5&&Math.abs(z-500)<=halfWidth)
-      return coastlineRopeBridgeDeckY(islandGroundY(),(390-x)/BRIDGE_LENGTH);
-    return null;
+    const activeId=window.__coastlineActiveWorldId;
+    const span=getCoastlineBridgeSpanAt(activeId,x,z,{lateralPadding:1.7});
+    if(!span)return null;
+    const baseY=span.id==='city-island'&&activeId==='city'
+      ?finiteOr(groundY(0,CITY_BRIDGE_START_Z))
+      :islandGroundY();
+    return coastlineRopeBridgeDeckY(baseY,span.t);
   };
   window.__coastlineBridgeGroundY=bridgeGroundY;
   // Match vehicle collision to the visible rope rails on each active bridge span.
@@ -199,17 +197,9 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   // landings are intentionally excluded so transitions remain approachable.
   window.__coastlineBridgeSideBlocked=(x,z,radius=0)=>{
     const id=window.__coastlineActiveWorldId;
-    const half=COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth/2;
-    const inset=Math.max(0,radius)+0.08;
-    if(id==='city'&&Math.abs(x)<=12&&z>=CITY_BRIDGE_END_Z+1.5&&z<=CITY_BRIDGE_START_Z-1.5)
-      return Math.abs(x)>half-inset;
-    if(id==='island'&&Math.abs(x-ISLAND_CENTER.x)<=12&&z>=ISLAND_BRIDGE_END_Z+1.5&&z<=ISLAND_BRIDGE_START_Z-1.5)
-      return Math.abs(x-ISLAND_CENTER.x)>half-inset;
-    if((id==='island'||id==='waterfront')&&x>=611.5&&x<=708.5)
-      return Math.abs(z-500)>half-inset;
-    if((id==='waterfront'||id==='port')&&x>=291.5&&x<=388.5)
-      return Math.abs(z-500)>half-inset;
-    return false;
+    const span=getCoastlineBridgeSpanAt(id,x,z,{lateralPadding:12});
+    if(!span||span.t<0.015||span.t>0.985)return false;
+    return !isCoastlineBridgeWalkable(id,x,z,{radius:Math.max(0,radius)+0.08,mode:'vehicle'});
   };
   // Keep the vehicle envelope on the visible deck instead of treating a rail
   // touch as a hard obstacle. The longitudinal coordinate is never clamped.
