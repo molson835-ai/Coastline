@@ -34,12 +34,23 @@ test('launcher never waits for service-worker control before opening the game', 
 });
 
 
-test('service worker precaches every local module imported by the active game', async () => {
-  const game = await readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  const imports = [...game.matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)].map(match => './' + match[1]);
+test('service worker precaches the complete transitive local import graph', async () => {
+  const visited = new Set();
+  const visit = async path => {
+    if (visited.has(path)) return;
+    visited.add(path);
+    const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+    const imports = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*)['"]\.\/([^'"]+)['"]/g)].map(match => match[1]);
+    for (const dependency of imports) await visit(dependency);
+  };
+  await visit('game-v3.html');
   const core = worker.match(/const CORE=\[([\s\S]*?)\];/)?.[1] || '';
-  const missing = [...new Set(imports)].filter(path => !core.includes("'" + path + "'"));
-  assert.deepEqual(missing, [], 'every local module in the active game import graph must be included in the offline core cache');
+  const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const modules = [...visited].filter(path => path !== 'game-v3.html').map(path => './' + path);
+  const missingCore = modules.filter(path => !core.includes("'" + path + "'"));
+  const missingRequired = modules.filter(path => !required.includes("'" + path + "'"));
+  assert.deepEqual(missingCore, [], 'all transitive local modules must be included in the core cache');
+  assert.deepEqual(missingRequired, [], 'all transitive local modules must be required before a new cache generation activates');
 });
 
 
