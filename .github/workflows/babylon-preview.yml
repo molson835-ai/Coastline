@@ -5,6 +5,12 @@ on:
     branches: [engine/babylon-foundation]
   pull_request:
     branches: [main]
+    paths:
+      - 'babylon/**'
+      - 'tests/babylon-foundation.spec.cjs'
+      - 'package.json'
+      - '.github/workflows/babylon-preview.yml'
+      - '.github/actions/setup-coastline-test/**'
 
 permissions:
   contents: read
@@ -15,13 +21,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Set up cached browser test environment
+        uses: ./.github/actions/setup-coastline-test
         with:
-          node-version: 20
-      - name: Install dependencies
-        run: npm install
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+          install-chromium: 'true'
       - name: Preinstall local web server
         run: npm install --global http-server@14.1.1
 
