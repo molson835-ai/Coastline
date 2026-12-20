@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Preserve the playable main branch and use focused feature branches/PRs.
-- No merge or production deployment without explicit owner approval.
+- The owner has granted standing authorization to merge and deploy Coastline changes once the applicable acceptance gates pass; do not merge or deploy unfinished, failing, or unverified work.
 - No paid services, new subscriptions, or mandatory hosted backend.
 - Preserve mobile controls and low-power rendering.
 - Keep `game-v2.html` as a reference/fallback while the active game evolves.
@@ -161,4 +161,4 @@
 
 ## Release gate
 
-A milestone is ready for owner review only when its tests pass on the exact PR head, the diff has been reviewed, the preview is available, saved progress is preserved, and any required phone playtest is explicitly marked complete or outstanding. Passing CI does not authorize merge or production deployment.
+A milestone is ready to merge/release under the owner's standing authorization only when tests pass on the exact PR head, the diff is reviewed, the preview is available, saved progress is preserved, and any required phone playtest is explicitly marked complete or outstanding. Passing CI alone is not sufficient when a milestone's acceptance criteria require real-device validation.
