@@ -6,6 +6,9 @@ on:
       - main
       - fix/ctm-directional-trigger-traffic-lanes
       - 'perf/**'
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches:
       - main
@@ -48,6 +51,10 @@ jobs:
   browser-smoke-test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -73,13 +80,13 @@ jobs:
       - name: Run gameplay browser tests
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
-        run: npm run test:gameplay
+        run: npm run test:gameplay -- --shard=${{ matrix.shard }}/2
 
       - name: Upload test report and traces
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coastline-gameplay-report
+          name: coastline-gameplay-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
