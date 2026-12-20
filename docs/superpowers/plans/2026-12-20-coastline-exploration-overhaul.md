@@ -122,8 +122,11 @@
 - Derive portal dimensions and normals from transformed authored geometry when GLB geometry is the source.
 - Keep the collision contract and CTM spawn/return contract in the same tested world-space frame.
 
+- [ ] Inspect the authored GLB hierarchy and prove each proposed entrance has actual open geometry; do not equate mountain count with cave count.
+- [ ] Decide whether to duplicate/author openings or adopt verified CC0 entrance assets; review the pixel-textured 3DAssets kit against Coastline's art direction before use.
 - [ ] Validate each of the three cave entrances independently with walkable approach corridors.
 - [ ] Validate each cave interior floor and every exit/return spawn.
+- [ ] Build all interior corridors from actual open modular geometry or collision volumes that match visible walls; no threshold may be inferred from a mountain bounding box alone.
 - [ ] Add one optional branch or shortcut that rewards exploration rather than a marker.
 - [ ] Run all cave, bridge, transition, and gameplay tests.
 - [ ] Keep the feature unmerged until a human phone playtest confirms the route feels physically accessible.
