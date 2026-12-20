@@ -31,13 +31,39 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     const xCandidates = [centerX];
     for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
     xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+    let testedSamples = 0;
+    let blockedSamples = 0;
+    let firstBlockedSample = null;
+    const clearCorridorOnFace = (faceZ, direction) => {
+      for (const x of xCandidates) {
+        if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
+        for (let distance = 0; distance <= Math.min(8, bounds.maxZ - bounds.minZ) + 1e-8; distance += sampleStep) {
+          let clear = true;
+          for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
+            for (const lateral of [-lateralClearance, 0, lateralClearance]) {
+              if (blocks(x + lateral, faceZ + direction * (distance + offset), playerRadius)) { clear = false; break; }
+            }
+            if (!clear) break;
+          }
+          if (clear) return true;
+        }
+      }
+      return false;
+    };
     for (const x of xCandidates) {
       if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
       for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
         let clear = true;
         for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
           for (const lateral of [-lateralClearance, 0, lateralClearance]) {
-            if (blocks(x + lateral, candidate + offset, playerRadius)) { clear = false; break; }
+            const sample = { x: Number((x + lateral).toFixed(3)), z: Number((candidate + offset).toFixed(3)), offset, lateral };
+            testedSamples++;
+            if (blocks(sample.x, sample.z, playerRadius)) {
+              blockedSamples++;
+              if (!firstBlockedSample) firstBlockedSample = sample;
+              clear = false;
+              break;
+            }
           }
           if (!clear) break;
         }
@@ -49,7 +75,10 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     }
     candidates.sort((a, b) => a.score - b.score);
     const selected = candidates[0];
-    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
+    if (!selected) {
+      const oppositeFaceHasCorridor = clearCorridorOnFace(bounds.maxZ, -1);
+      throw new Error(`No clear front-side doorway corridor found for ${id} cave (bounds x=${bounds.minX.toFixed(2)}..${bounds.maxX.toFixed(2)}, z=${bounds.minZ.toFixed(2)}..${bounds.maxZ.toFixed(2)}; tested=${testedSamples}, blocked=${blockedSamples}, firstBlocked=${JSON.stringify(firstBlockedSample)}, oppositeFaceHasCorridor=${oppositeFaceHasCorridor})`);
+    }
     return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
   });
   for (let index = 1; index < resolved.length; index++) {
