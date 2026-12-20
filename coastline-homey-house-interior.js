@@ -345,18 +345,20 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   // Fit hair from the actual character bounds and head pivot, not one fixed
   // set of dimensions that overhangs smaller heads and floats above larger ones.
   actorRoot.updateMatrixWorld(true);
-  const actorBounds=new THREE.Box3().setFromObject(actorRoot);
-  const actorHeight=Math.max(.01,actorBounds.max.y-actorBounds.min.y);
-  const headRadius=THREE.MathUtils.clamp(actorHeight*.065,.105,.155);
+  const headBounds=new THREE.Box3().setFromObject(head);
+  const headSize=headBounds.getSize(new THREE.Vector3());
+  // The head mesh is roughly 0.48 world units wide; derive the hair cap from
+  // the actual head bounds so tall/short avatars do not change its fit.
+  const headRadius=THREE.MathUtils.clamp(Math.max(headSize.x,headSize.z)*.5,.13,.32);
   const headWorld=head.getWorldPosition(new THREE.Vector3());
   const headWorldScale=head.getWorldScale(new THREE.Vector3());
-  const skullWorld=new THREE.Vector3(headWorld.x,actorBounds.max.y-headRadius*.78,headWorld.z);
+  const skullWorld=new THREE.Vector3(headWorld.x,headBounds.max.y-headRadius*.78,headWorld.z);
   const skullCenter=head.worldToLocal(skullWorld);
   const safeScale=value=>Math.max(.05,Math.abs(value));
   const group=new THREE.Group();group.name='coastline-wardrobe-hair-overlay';
   group.position.copy(skullCenter);
   group.scale.set(headRadius/safeScale(headWorldScale.x),headRadius*1.08/safeScale(headWorldScale.y),headRadius/safeScale(headWorldScale.z));
-  group.userData.coastlineHairFit={actorHeight,headRadius,centerY:skullCenter.y};
+  group.userData.coastlineHairFit={headWidth:headSize.x,headDepth:headSize.z,headRadius,centerY:skullCenter.y};
   const material=new THREE.MeshStandardMaterial({color:appearance.hairColor,roughness:.87,metalness:0});
   const sphere=(name,x,y,z,sx,sy,sz)=>{const geometry=name==='cap'?new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*.64):new THREE.SphereGeometry(1,12,8);const mesh=new THREE.Mesh(geometry,material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
   const cap=()=>sphere('cap',0,0,0,1.04,1.08,1.02);

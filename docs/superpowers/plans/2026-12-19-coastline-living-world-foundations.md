@@ -80,7 +80,32 @@
 - [ ] Add browser assertions for spatial clearances, multiple tree variants, and regional vegetation diversity.
 - [ ] Run the complete test suite and inspect browser runtime errors.
 
-### Task 5: Review and integrate
+### Task 5: Mount movement, sound, and world ownership
+
+**Files:**
+- Modify: `coastline-mount-behavior.js`
+- Modify: `coastline-wildlife-assets.js`
+- Modify: `game-v3.html`
+- Test: `tests/coastline-mount-behavior.spec.mjs`, `tests/coastline-wildlife-assets.spec.mjs`
+
+- [ ] Keep animal acceleration, top speed, turn response, and collision radius distinct from cars.
+- [ ] Prevent idle clips from being aliased to walk/run; use the animal's own clips or procedural joint gait.
+- [ ] Use filtered hoof/footfall transients and mute engine/road audio while mounted.
+- [ ] Transfer ridden-mount ownership when the active world root changes; verify dismount and island unload/reload.
+- [ ] Skip the large unrigged ostrich GLB at runtime and use a compact, instanced-feather procedural rig.
+- [ ] Verify mobile packaging and browser tests.
+
+### Task 6: Fit player hair to the actual head
+
+**Files:**
+- Modify: `coastline-homey-house-interior.js`
+- Test: `tests/coastline-homey-quality-regressions.spec.mjs`
+
+- [ ] Derive hairstyle scale and crown placement from the actual head bounds, not total avatar height.
+- [ ] Keep hair attached to the named head pivot and preserve headwear/fallback behavior.
+- [ ] Test all saved hairstyle presets and reapplication after model replacement.
+
+### Task 7: Review and integrate
 
 **Files:**
 - Modify: `docs/superpowers/designs/2026-12-19-coastline-living-world-foundations.md`

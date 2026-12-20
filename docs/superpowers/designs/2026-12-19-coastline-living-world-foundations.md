@@ -48,3 +48,12 @@ Make enterable businesses feel like distinct places that fit their exterior foot
 - District profiles use distinct locally appropriate vegetation.
 - Existing world, cave, Homey, and mobile browser tests remain green.
 - Standalone HTML packaging includes any new runtime modules.
+
+
+## Mount and avatar polish (added 2026-12-20)
+- Keep horses and ostriches on animal-specific movement profiles and gait states rather than car defaults.
+- Never alias an idle clip to a walk/run clip. Use the asset's compatible clip or a procedural joint rig.
+- Use hoof/footfall audio and mute engine/road noise while mounted.
+- Transfer ridden-mount ownership to the active world root before the previous island unloads.
+- Do not download the 17 MB unrigged ostrich source at runtime; use a compact procedural model with instanced feather details.
+- Fit player hairstyles to measured head bounds and the named head pivot so the cap is proportional to the head itself.

@@ -22,6 +22,7 @@ export const COASTLINE_WILDLIFE_ASSETS = Object.freeze({
   ostrich: Object.freeze({
     local: './assets/animals/ostrich.glb',
     source: 'https://www.innerscene.com/api/library/ostrich-a92752fd/download',
+    proceduralFallback: true,
     license: 'CC0',
   }),
 });
@@ -78,6 +79,11 @@ const SKELETON_UTILS_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/
 const BUFFER_UTILS_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js';
 
 async function loadGLTF(THREE, kind) {
+  const config = COASTLINE_WILDLIFE_ASSETS[kind];
+  // The available ostrich GLB is a 17 MB static, unrigged mesh. It has no
+  // animation clips or skeleton, so downloading it only to reject it wastes
+  // mobile bandwidth; use the compact animated procedural model instead.
+  if (config?.proceduralFallback) return { gltf: null, skeletonUtils: {}, geometryUtils: {}, source: 'procedural-fallback' };
   const [{ GLTFLoader }, skeletonUtils, geometryUtils] = await Promise.all([
     import(LOADER_URL),
     import(SKELETON_UTILS_URL).catch(() => ({})),
@@ -138,19 +144,66 @@ function makeFallbackHorse(THREE) {
  for(const side of [-1,1]){add(g,'horse-eye',new THREE.SphereGeometry(.035,8,6),hoof,[side*.17,2.02,.77]);add(g,'horse-ear',new THREE.ConeGeometry(.055,.23,6),coat,[side*.105,2.2,.57],[1,1,1],[.12,0,side*-.16]);}
  add(g,'horse-mane',new THREE.CapsuleGeometry(.09,.54,4,7),mane,[0,1.77,.42],[1,1,1],[.35,0,0]);
  const tail=new THREE.Group();tail.name='horse-tail';tail.position.set(0,1.32,-.72);g.add(tail);add(tail,'horse-tail-hair',new THREE.CapsuleGeometry(.075,.46,4,7),mane,[0,-.24,-.13],[1,1,1],[.38,0,0]);add(tail,'horse-tail-tuft',new THREE.ConeGeometry(.12,.28,7),mane,[0,-.52,-.2],[1,1,1],[Math.PI,0,0]);
- const legs=[];for(const x of [-.23,.23])for(const z of [-.43,.43]){const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,8),coat,[0,-.17,0]);const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,7),coat,[0,-.16,0]);add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);legs.push(leg);}
+ const legs=[];for(const x of [-.23,.23])for(const z of [-.43,.43]){const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,8),coat,[0,-.17,0]);const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);knees.push(knee);add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,7),coat,[0,-.16,0]);add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);legs.push(leg);}
  add(g,'horse-saddle-pad',new THREE.BoxGeometry(.48,.1,.55),leather,[0,1.49,-.02]);add(g,'horse-saddle',new THREE.BoxGeometry(.4,.12,.42),darkCoat,[0,1.56,-.02]);add(g,'horse-saddle-front',new THREE.BoxGeometry(.42,.08,.08),brass,[0,1.61,.2]);
- const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);g.userData.coastlineProceduralRig={legs,body,head,neck,tail,bodyBaseY:body.position.y};g.userData.coastlineFallback=true;return{scene:g,animations:[],source:'procedural-fallback'};
+ const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y};g.userData.coastlineFallback=true;return{scene:g,animations:[],source:'procedural-fallback'};
 }
 function makeFallbackOstrich(THREE) {
- const g=new THREE.Group(),feathers=new THREE.MeshStandardMaterial({color:0x272a30,roughness:.97}),wingMat=new THREE.MeshStandardMaterial({color:0x45454a,roughness:.96}),white=new THREE.MeshStandardMaterial({color:0xe1ddd2,roughness:.92}),skin=new THREE.MeshStandardMaterial({color:0x98776c,roughness:.9}),beak=new THREE.MeshStandardMaterial({color:0xd0a34f,roughness:.8}),dark=new THREE.MeshStandardMaterial({color:0x201d1c,roughness:.8});
+ const g=new THREE.Group();
+ const feathers=new THREE.MeshStandardMaterial({color:0x282b31,roughness:.96,flatShading:true});
+ const featherShade=new THREE.MeshStandardMaterial({color:0x3a3c42,roughness:.98,flatShading:true});
+ const wingMat=new THREE.MeshStandardMaterial({color:0x77736f,roughness:.97,flatShading:true});
+ const white=new THREE.MeshStandardMaterial({color:0xe5e0d6,roughness:.94,flatShading:true});
+ const skin=new THREE.MeshStandardMaterial({color:0xa98274,roughness:.88});
+ const beak=new THREE.MeshStandardMaterial({color:0xd1a24c,roughness:.78});
+ const dark=new THREE.MeshStandardMaterial({color:0x201c1b,roughness:.78});
  const add=(parent,name,geo,mat,pos,scale=[1,1,1],rot=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.name=name;m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
- const body=add(g,'ostrich-body',new THREE.SphereGeometry(.48,14,10),feathers,[0,1.12,-.04],[1.08,1.05,.86]);
- for(const side of [-1,1]){add(g,'ostrich-wing',new THREE.SphereGeometry(.25,10,8),wingMat,[side*.36,1.18,-.02],[.45,.82,1.15],[0,0,side*.2]);add(g,'ostrich-eye-white',new THREE.SphereGeometry(.06,8,6),white,[side*.115,2.27,.13]);add(g,'ostrich-eye',new THREE.SphereGeometry(.032,8,6),dark,[side*.115,2.27,.18]);}
- const neck=new THREE.Group();neck.name='ostrich-neck';neck.position.set(0,1.43,.13);g.add(neck);add(neck,'ostrich-neck-shaft',new THREE.CapsuleGeometry(.105,.74,5,9),skin,[0,.43,0],[1,1,1],[-.08,0,0]);const head=add(neck,'ostrich-head',new THREE.SphereGeometry(.14,11,8),skin,[0,.93,.025],[1.05,1,.95]);add(neck,'ostrich-beak',new THREE.ConeGeometry(.075,.24,6),beak,[0,.91,.16],[1,1,1],[Math.PI/2,0,0]);
- const tail=add(g,'ostrich-tail',new THREE.SphereGeometry(.2,9,7),white,[0,1.25,-.47],[.7,.5,1.25],[.35,0,0]);
- const legs=[];for(const x of [-.17,.17]){const leg=new THREE.Group();leg.name='ostrich-leg-'+(x<0?'left':'right');leg.position.set(x,.88,.02);g.add(leg);add(leg,'ostrich-upper-leg',new THREE.CylinderGeometry(.035,.05,.38,7),skin,[0,-.19,0]);const knee=new THREE.Group();knee.name='ostrich-knee';knee.position.y=-.38;leg.add(knee);add(knee,'ostrich-lower-leg',new THREE.CylinderGeometry(.025,.035,.35,7),skin,[0,-.175,0]);add(knee,'ostrich-foot',new THREE.BoxGeometry(.16,.045,.24),skin,[0,-.39,.08]);for(const toe of [-1,0,1])add(knee,'ostrich-toe',new THREE.CylinderGeometry(.018,.025,.13,5),skin,[toe*.045,-.405,.19],[1,1,1],[Math.PI/2,0,0]);legs.push(leg);}
- const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.38,-.04);g.add(seat);g.userData.coastlineProceduralRig={legs,body,head,neck,tail,bodyBaseY:body.position.y};g.userData.coastlineFallback=true;return{scene:g,animations:[],source:'procedural-fallback'};
+ const body=add(g,'ostrich-body',new THREE.SphereGeometry(.48,18,14),feathers,[0,1.12,-.04],[1.08,1.05,.86]);
+ // Feather layers are instanced to add a soft, recognizable silhouette without
+ // multiplying mobile draw calls.
+ const plumeGeo=new THREE.CapsuleGeometry(.026,.15,2,5),bodyPlumes=new THREE.InstancedMesh(plumeGeo,featherShade,32),dummy=new THREE.Object3D();
+ let plumeIndex=0;
+ for(let row=0;row<4;row++)for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4,z=-.34+row*.2,x=Math.cos(angle)*.39,y=1.12+Math.sin(angle)*.32;
+   dummy.position.set(x,y,z);dummy.rotation.set(Math.sin(angle)*.34,0,Math.cos(angle)*.28);dummy.scale.set(.88,1.05,.9);dummy.updateMatrix();bodyPlumes.setMatrixAt(plumeIndex++,dummy.matrix);
+ }
+ bodyPlumes.instanceMatrix.needsUpdate=true;bodyPlumes.name='ostrich-body-feather-instances';g.add(bodyPlumes);
+ const wings=[];
+ for(const side of [-1,1]){
+   const wing=new THREE.Group();wing.name=side<0?'ostrich-wing-left':'ostrich-wing-right';wing.position.set(side*.34,1.2,-.01);g.add(wing);
+   add(wing,'ostrich-wing-cover',new THREE.SphereGeometry(.22,12,9),wingMat,[side*-.02,0,0],[.58,.82,1.12],[0,0,side*.18]);
+   const wingPlumes=new THREE.InstancedMesh(plumeGeo,white,8);
+   for(let i=0;i<8;i++){dummy.position.set(side*-.045,.02-i*.035,-.12-i*.045);dummy.rotation.set(Math.PI/2,0,side*.12);dummy.scale.set(.82,1.2,.72);dummy.updateMatrix();wingPlumes.setMatrixAt(i,dummy.matrix);}
+   wingPlumes.instanceMatrix.needsUpdate=true;wing.add(wingPlumes);wings.push(wing);
+ }
+ const neck=new THREE.Group();neck.name='ostrich-neck';neck.position.set(0,1.4,.13);g.add(neck);
+ add(neck,'ostrich-neck-shaft',new THREE.CapsuleGeometry(.095,.72,6,10),skin,[0,.42,0],[1,1,1],[-.08,0,0]);
+ const head=new THREE.Group();head.name='ostrich-head-pivot';head.position.set(0,.82,.02);neck.add(head);
+ add(head,'ostrich-head',new THREE.SphereGeometry(.14,14,10),skin,[0,.12,.02],[1.04,1,.98]);
+ add(head,'ostrich-beak',new THREE.ConeGeometry(.072,.22,8),beak,[0,.08,.17],[1,1,1],[Math.PI/2,0,0]);
+ for(const side of [-1,1]){
+   add(head,'ostrich-eye-white',new THREE.SphereGeometry(.045,10,8),white,[side*.112,.17,.105]);
+   add(head,'ostrich-eye',new THREE.SphereGeometry(.026,9,7),dark,[side*.112,.17,.143]);
+ }
+ for(let i=0;i<3;i++)add(head,'ostrich-crown-feather',new THREE.ConeGeometry(.027,.14,6),featherShade,[(i-1)*.045,.27,-.01],[1,1,1],[0,0,(i-1)*-.18]);
+ const tail=new THREE.Group();tail.name='ostrich-tail';tail.position.set(0,1.27,-.47);g.add(tail);
+ add(tail,'ostrich-tail-plume-base',new THREE.SphereGeometry(.16,10,8),white,[0,0,-.05],[.8,.55,1.1]);
+ for(let i=0;i<7;i++)add(tail,'ostrich-tail-feather',plumeGeo,white,[(i-3)*.045,.03,-.16-Math.abs(i-3)*.018],[.8,1.1,.8],[Math.PI/2,0,(i-3)*.06]);
+ const legs=[],knees=[];
+ for(const x of [-.17,.17]){
+   const leg=new THREE.Group();leg.name='ostrich-leg-'+(x<0?'left':'right');leg.position.set(x,.88,.02);g.add(leg);
+   add(leg,'ostrich-upper-leg',new THREE.CylinderGeometry(.043,.052,.38,9),skin,[0,-.19,0]);
+   const knee=new THREE.Group();knee.name='ostrich-knee';knee.position.y=-.38;leg.add(knee);knees.push(knee);
+   add(knee,'ostrich-lower-leg',new THREE.CylinderGeometry(.027,.036,.35,8),skin,[0,-.175,0]);
+   const foot=new THREE.Group();foot.name='ostrich-foot';foot.position.set(0,-.35,.015);knee.add(foot);
+   add(foot,'ostrich-foot-pad',new THREE.SphereGeometry(.075,9,7),skin,[0,-.025,.045],[.72,.35,1.35]);
+   for(const toe of [-1,0,1])add(foot,'ostrich-toe',new THREE.CylinderGeometry(.018,.025,.13,6),skin,[toe*.045,-.035,.14],[1,1,1],[Math.PI/2,0,0]);
+   legs.push(leg);
+ }
+ const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.4,-.04);g.add(seat);
+ g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,wings,bodyBaseY:body.position.y};
+ g.userData.coastlineFallback=true;
+ return{scene:g,animations:[],source:'procedural-fallback'};
 }
 
 function cloneAsset(THREE, template, skeletonUtils) {
@@ -487,7 +540,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
   };
 
   const updateMountAnimation=(v,dt)=>{
-    if(!v)return;// Use each animal's own clips; procedural joint gait fills missing walk/run clips.
+    if(!v)return;// Do not apply Warhorse clips to the ostrich; use each animal's own clips and procedural joints for missing walk/run clips.
     const gait=getCoastlineMountGait(v.kind,v.speed||0),state=gait?.state||'idle';
     if(v.animationMixer){
       if(v.animationActions[state]){selectAnimation(v,state);v.animationMixer.update(dt);return;}
@@ -498,6 +551,8 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     const rig=v.proceduralRig;
     if(rig?.legs?.length){v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);const phase=v.proceduralGaitPhase,amp=gait?.amplitude||.02;
       rig.legs.forEach((leg,index)=>{const offset=v.kind==='horse'?(index===0||index===3?0:Math.PI):(index===0?0:Math.PI);leg.rotation.x=Math.sin(phase+offset)*amp;});
+      rig.knees?.forEach((knee,index)=>{const offset=index*Math.PI;knee.rotation.x=gait?.moving?Math.max(0,Math.sin(phase*2+offset))*amp*.82:0;});
+      rig.wings?.forEach((wing,index)=>{wing.rotation.z=Math.sin(phase+index*Math.PI)*(gait?.moving?.055:.012);});
       if(rig.body)rig.body.position.y=rig.bodyBaseY+(gait?.moving?Math.abs(Math.sin(phase*2))*.045:Math.sin(phase)*.008);
       if(rig.head)rig.head.rotation.x=Math.sin(phase*.5)*.025;if(rig.neck)rig.neck.rotation.x=Math.sin(phase*.5)*.018;if(rig.tail)rig.tail.rotation.x=Math.sin(phase*.7)*.12;return;}
     const nodes=rig?.nodes||[];if(!nodes.length)return;v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);
