@@ -4,6 +4,7 @@ import {
   COASTLINE_BRIDGE_SPANS,
   getCoastlineBridgeSpanAt,
   isCoastlineBridgeWalkable,
+  clampCoastlineBridgePosition,
 } from '../coastline-traversal-contracts.js';
 
 test('bridge traversal contracts describe every visible transition span', () => {
@@ -45,4 +46,14 @@ test('walking and vehicle clearance share the visible bridge deck envelope', () 
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 503), false);
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 500, { mode: 'on-foot' }), true);
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 500, { mode: 'swimming' }), false);
+});
+
+
+test('bridge position clamping follows each authored span and preserves its longitudinal coordinate', () => {
+  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0), { x: 2.48, z: -800 });
+  assert.deepEqual(clampCoastlineBridgePosition('island', 490, 340, 0), { x: 497.52, z: 340 });
+  assert.deepEqual(clampCoastlineBridgePosition('waterfront', 660, 510, 0), { x: 660, z: 502.48 });
+  assert.deepEqual(clampCoastlineBridgePosition('port', 340, 490, 0), { x: 340, z: 497.52 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 20, -800, 0), { x: 20, z: -800 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0.5), { x: 2.38, z: -800 });
 });
