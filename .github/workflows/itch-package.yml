@@ -8,6 +8,9 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -27,10 +30,10 @@ jobs:
         run: node scripts/build-itch.mjs
       - name: Create HTML5 upload ZIP
         run: cd dist/itch-html && zip -qr ../Coastline-itch-html.zip .
-      - name: Install browser-test dependencies
-        run: |
-          npm install
-          npx playwright install --with-deps chromium
+      - name: Set up cached browser test environment
+        uses: ./.github/actions/setup-coastline-test
+        with:
+          install-chromium: 'true'
       - name: Preinstall local web server
         run: npm install --global http-server@14.1.1
 
