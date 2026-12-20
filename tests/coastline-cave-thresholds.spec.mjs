@@ -87,7 +87,7 @@ test('does not classify the separate ladder or unrelated nested meshes as cave m
 test('finds a real doorway on the opposite transformed face when minZ is stone-blocked', () => {
   const result = deriveCaveEntranceThresholds({
     mountains,
-    blocks: (x, z) => z < 100 || z > 127,
+    blocks: (x, z) => z >= 100 && z <= 103,
   });
   assert.deepEqual(result.map(item => item.directionZ), [-1, -1, -1]);
   assert.deepEqual(result.map(item => item.z), [130, 131, 132]);
