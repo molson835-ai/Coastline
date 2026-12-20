@@ -211,6 +211,8 @@ test('unrigged ostrich asset is skipped in favor of a compact animated procedura
   assert.match(loader, /function makeFallbackHorse\(THREE,variant=0\)/);
   assert.match(loader, /horse-mane-strand-instances/);
   assert.match(loader, /horse-tail-strand-instances/);
+  assert.match(loader, /neckBaseRotationX:neck\.rotation\.x/);
+  assert.match(loader, /rig\.neckBaseRotationX\?\?0/, 'gait preserves the authored neck angle');
   assert.match(loader, /makeFallbackHorse\(THREE,index%3\)/);
   assert.match(loader, /coastlineProceduralRig=\{legs,knees/);
   assert.match(loader, /rig\.wings/);

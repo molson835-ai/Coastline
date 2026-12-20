@@ -180,7 +180,7 @@ function makeFallbackHorse(THREE,variant=0) {
  add(g,'horse-saddle-front',new THREE.BoxGeometry(.42,.08,.08),brass,[0,1.61,.2]);
  add(g,'horse-saddle-girth',new THREE.BoxGeometry(.07,.34,.12),leather,[0,1.28,.02]);
  const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);
- g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y};
+ g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y,headBaseRotationX:head.rotation.x,neckBaseRotationX:neck.rotation.x,tailBaseRotationX:tail.rotation.x};
  g.userData.coastlineFallback=true;
  return{scene:g,animations:[],source:'procedural-fallback'};
 }
@@ -239,7 +239,7 @@ function makeFallbackOstrich(THREE) {
    legs.push(leg);
  }
  const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.4,-.04);g.add(seat);
- g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,wings,bodyBaseY:body.position.y};
+ g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,wings,bodyBaseY:body.position.y,headBaseRotationX:head.rotation.x,neckBaseRotationX:neck.rotation.x,tailBaseRotationX:tail.rotation.x};
  g.userData.coastlineFallback=true;
  return{scene:g,animations:[],source:'procedural-fallback'};
 }
@@ -596,7 +596,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
       rig.knees?.forEach((knee,index)=>{const offset=v.kind==='horse'?(index===0||index===3?0:Math.PI):index*Math.PI;knee.rotation.x=gait?.moving?Math.max(0,Math.sin(phase*2+offset))*amp*.82:0;});
       rig.wings?.forEach((wing,index)=>{wing.rotation.z=Math.sin(phase+index*Math.PI)*(gait?.moving?.055:.012);});
       if(rig.body)rig.body.position.y=rig.bodyBaseY+(gait?.moving?Math.abs(Math.sin(phase*2))*.045:Math.sin(phase)*.008);
-      if(rig.head)rig.head.rotation.x=Math.sin(phase*.5)*.025;if(rig.neck)rig.neck.rotation.x=Math.sin(phase*.5)*.018;if(rig.tail)rig.tail.rotation.x=Math.sin(phase*.7)*.12;return;}
+      if(rig.head)rig.head.rotation.x=(rig.headBaseRotationX??0)+Math.sin(phase*.5)*.025;if(rig.neck)rig.neck.rotation.x=(rig.neckBaseRotationX??0)+Math.sin(phase*.5)*.018;if(rig.tail)rig.tail.rotation.x=(rig.tailBaseRotationX??0)+Math.sin(phase*.7)*.12;return;}
     const nodes=rig?.nodes||[];if(!nodes.length)return;v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);
     for(const node of nodes){const name=String(node.name||'').toLowerCase(),base=node.userData.coastlineProceduralBaseRotation||(node.userData.coastlineProceduralBaseRotation=node.rotation.clone());node.rotation.copy(base);if(!gait?.moving)continue;const side=/left|\.l\b|_l\b/.test(name)?1:/right|\.r\b|_r\b/.test(name)?-1:(name.length%2?1:-1),stride=Math.sin(v.proceduralGaitPhase*2+side*Math.PI/2);if(/leg|thigh|shin|foot/.test(name))node.rotation.x=base.x+stride*(gait?.amplitude||.35);else if(/neck/.test(name))node.rotation.x=base.x+Math.sin(v.proceduralGaitPhase)*.035;else if(/head/.test(name))node.rotation.x=base.x+Math.sin(v.proceduralGaitPhase*.5)*.025;}
   };
