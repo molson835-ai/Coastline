@@ -111,3 +111,11 @@ test('wardrobe is honest that the installed model is one selected export', async
   assert.match(interior, /one Cozy export/);
   assert.match(interior, /Additional exported GLB variants are needed/);
 });
+
+test('wardrobe hair size is derived from measured head bounds, not total avatar height', async () => {
+  const interior = await read('coastline-homey-house-interior.js');
+  assert.match(interior, /const headBounds=new THREE\\.Box3\\(\\)\\.setFromObject\\(head\\)/);
+  assert.match(interior, /headBounds\\.getSize\\(new THREE\\.Vector3\\(\\)\\)/);
+  assert.match(interior, /Math\\.max\\(headSize\\.x,headSize\\.z\\)\\*\\.5/);
+  assert.doesNotMatch(interior, /actorHeight\\*\\.065/);
+});
