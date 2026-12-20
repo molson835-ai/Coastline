@@ -28,9 +28,19 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(8, (bounds.maxZ - frontZ) * 0.45));
     const xStep = Math.max(0.25, Math.min(0.5, width / 24));
     const candidates = [];
-    const xCandidates = [centerX];
-    for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
-    xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+    // Search the entire physically valid portal-center interval. Restricting
+    // candidates to the middle 60% of a mesh AABB can miss an authored doorway
+    // that is legitimately offset toward one side of an irregular mountain.
+    const firstValidX = bounds.minX + portalHalfExtent;
+    const lastValidX = bounds.maxX - portalHalfExtent;
+    const xSamples = [];
+    if (firstValidX <= lastValidX) {
+      for (let x = firstValidX; x <= lastValidX + 1e-8; x += xStep) xSamples.push(x);
+      xSamples.push(lastValidX);
+      if (centerX >= firstValidX && centerX <= lastValidX) xSamples.push(centerX);
+    }
+    const xCandidates = [...new Set(xSamples.map(x => Number(x.toFixed(3))))]
+      .sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
     let testedSamples = 0;
     let blockedSamples = 0;
     let firstBlockedSample = null;
