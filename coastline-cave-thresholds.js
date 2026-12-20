@@ -31,13 +31,22 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     const xCandidates = [centerX];
     for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
     xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+    const scanDiagnostics = [];
     for (const x of xCandidates) {
       if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
+      let blockedCount = 0;
+      let firstBlocked = null;
       for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
         let clear = true;
         for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
           for (const lateral of [-lateralClearance, 0, lateralClearance]) {
-            if (blocks(x + lateral, candidate + offset, playerRadius)) { clear = false; break; }
+            const sample = { x: Number((x + lateral).toFixed(2)), z: Number((candidate + offset).toFixed(2)) };
+            if (blocks(sample.x, sample.z, playerRadius)) {
+              blockedCount++;
+              if (!firstBlocked) firstBlocked = sample;
+              clear = false;
+              break;
+            }
           }
           if (!clear) break;
         }
@@ -46,10 +55,16 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
           break;
         }
       }
+      scanDiagnostics.push({ x: Number(x.toFixed(2)), blockedCount, firstBlocked });
     }
     candidates.sort((a, b) => a.score - b.score);
     const selected = candidates[0];
-    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
+    if (!selected) {
+      const diagnosticSummary = scanDiagnostics.slice(0, 10).map(item =>
+        `${item.x}:${item.blockedCount}@${item.firstBlocked ? `${item.firstBlocked.x},${item.firstBlocked.z}` : 'clear'}`
+      ).join('; ');
+      throw new Error(`No clear front-side doorway corridor found for ${id} cave (bounds x=${bounds.minX.toFixed(2)}..${bounds.maxX.toFixed(2)}, z=${frontZ.toFixed(2)}..${bounds.maxZ.toFixed(2)}, scanEnd=${scanEnd.toFixed(2)}, candidates=${scanDiagnostics.length}; blocked samples: ${diagnosticSummary})`);
+    }
     return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
   });
   for (let index = 1; index < resolved.length; index++) {
