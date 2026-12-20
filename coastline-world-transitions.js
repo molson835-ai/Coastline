@@ -197,7 +197,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   // landings are intentionally excluded so transitions remain approachable.
   window.__coastlineBridgeSideBlocked=(x,z,radius=0)=>{
     const id=window.__coastlineActiveWorldId;
-    const span=getCoastlineBridgeSpanAt(id,x,z,{lateralPadding:12,longitudinalPadding:1.5});
+    const span=getCoastlineBridgeSpanAt(id,x,z,{lateralPadding:12});
     if(!span)return false;
     return !isCoastlineBridgeWalkable(id,x,z,{radius:Math.max(0,radius)+0.08,mode:'vehicle'});
   };
