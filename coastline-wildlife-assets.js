@@ -93,7 +93,6 @@ async function loadGLTF(THREE, kind) {
   const parse = buffer => new Promise((resolve, reject) => {
     loader.parse(buffer, '', resolve, reject);
   });
-  const config = COASTLINE_WILDLIFE_ASSETS[kind];
   const packagedAssets = typeof window !== 'undefined' && window.__COASTLINE_PACKAGED_ASSETS__ === true;
 
   // The itch builder extracts this licensed model to a standalone GLB. Development
@@ -144,7 +143,7 @@ function makeFallbackHorse(THREE) {
  for(const side of [-1,1]){add(g,'horse-eye',new THREE.SphereGeometry(.035,8,6),hoof,[side*.17,2.02,.77]);add(g,'horse-ear',new THREE.ConeGeometry(.055,.23,6),coat,[side*.105,2.2,.57],[1,1,1],[.12,0,side*-.16]);}
  add(g,'horse-mane',new THREE.CapsuleGeometry(.09,.54,4,7),mane,[0,1.77,.42],[1,1,1],[.35,0,0]);
  const tail=new THREE.Group();tail.name='horse-tail';tail.position.set(0,1.32,-.72);g.add(tail);add(tail,'horse-tail-hair',new THREE.CapsuleGeometry(.075,.46,4,7),mane,[0,-.24,-.13],[1,1,1],[.38,0,0]);add(tail,'horse-tail-tuft',new THREE.ConeGeometry(.12,.28,7),mane,[0,-.52,-.2],[1,1,1],[Math.PI,0,0]);
- const legs=[];for(const x of [-.23,.23])for(const z of [-.43,.43]){const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,8),coat,[0,-.17,0]);const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);knees.push(knee);add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,7),coat,[0,-.16,0]);add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);legs.push(leg);}
+ const legs=[],knees=[];for(const x of [-.23,.23])for(const z of [-.43,.43]){const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,8),coat,[0,-.17,0]);const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);knees.push(knee);add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,7),coat,[0,-.16,0]);add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);legs.push(leg);}
  add(g,'horse-saddle-pad',new THREE.BoxGeometry(.48,.1,.55),leather,[0,1.49,-.02]);add(g,'horse-saddle',new THREE.BoxGeometry(.4,.12,.42),darkCoat,[0,1.56,-.02]);add(g,'horse-saddle-front',new THREE.BoxGeometry(.42,.08,.08),brass,[0,1.61,.2]);
  const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y};g.userData.coastlineFallback=true;return{scene:g,animations:[],source:'procedural-fallback'};
 }
@@ -551,7 +550,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     const rig=v.proceduralRig;
     if(rig?.legs?.length){v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);const phase=v.proceduralGaitPhase,amp=gait?.amplitude||.02;
       rig.legs.forEach((leg,index)=>{const offset=v.kind==='horse'?(index===0||index===3?0:Math.PI):(index===0?0:Math.PI);leg.rotation.x=Math.sin(phase+offset)*amp;});
-      rig.knees?.forEach((knee,index)=>{const offset=index*Math.PI;knee.rotation.x=gait?.moving?Math.max(0,Math.sin(phase*2+offset))*amp*.82:0;});
+      rig.knees?.forEach((knee,index)=>{const offset=v.kind==='horse'?(index===0||index===3?0:Math.PI):index*Math.PI;knee.rotation.x=gait?.moving?Math.max(0,Math.sin(phase*2+offset))*amp*.82:0;});
       rig.wings?.forEach((wing,index)=>{wing.rotation.z=Math.sin(phase+index*Math.PI)*(gait?.moving?.055:.012);});
       if(rig.body)rig.body.position.y=rig.bodyBaseY+(gait?.moving?Math.abs(Math.sin(phase*2))*.045:Math.sin(phase)*.008);
       if(rig.head)rig.head.rotation.x=Math.sin(phase*.5)*.025;if(rig.neck)rig.neck.rotation.x=Math.sin(phase*.5)*.018;if(rig.tail)rig.tail.rotation.x=Math.sin(phase*.7)*.12;return;}

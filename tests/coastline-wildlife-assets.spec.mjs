@@ -205,6 +205,6 @@ test('unrigged ostrich asset is skipped in favor of a compact animated procedura
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.proceduralFallback, true);
   assert.match(loader, /config\.proceduralFallback/);
   assert.match(loader, /new THREE\.InstancedMesh/);
-  assert.match(loader, /proceduralRig=\{legs,knees/);
+  assert.match(loader, /coastlineProceduralRig=\{legs,knees/);
   assert.match(loader, /rig\.wings/);
 });
