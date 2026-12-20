@@ -38,7 +38,7 @@
 - **Source:** https://sketchfab.com/3d-models/3-evil-rock-mountains-with-cave-stylized-c41cba36d5dd48b1a07241c353689709
 - **Asset:** `assets/3_evil_rock_mountains_with_cave_stylized.glb`
 - **License:** Creative Commons Attribution (CC BY); retain this attribution with the distributed game asset.
-- **Use in Coastline Drive:** Replacement Waterfront/Cave Island mountain formation. The runtime centers the formation on the existing cave threshold, points the cave mouth toward the Electric Lemonade side, and keeps movement governed by Coastline's explicit cave collider and CTM contracts rather than visual-mesh collision.
+- **Use in Coastline Drive:** Waterfront's three-entrance cave formation. Runtime identifies the authored mountain groups in the exported GLB, derives left/center/right doorway positions from transformed geometry, and validates the entry/return corridors against the visible stone-surface collision before enabling contextual CTM travel.
 
 ## Grab3D — Cave Entrance (CC0)
 
