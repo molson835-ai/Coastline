@@ -55,7 +55,10 @@ test('player hair is fitted from the loaded character bounds and named head pivo
   assert.ok(game.includes('avatarHead.add(avatarHair)'));
   assert.ok(wardrobe.includes('coastline-avatar-base-hair'));
   assert.ok(wardrobe.includes('new THREE.Box3().setFromObject(head)'));
-  assert.ok(wardrobe.includes('headBounds.getSize(new THREE.Vector3())'));\n  assert.ok(wardrobe.includes('Math.max(headSize.x,headSize.z)*.5'));\n  assert.ok(!wardrobe.includes('actorHeight*.065'));\n  assert.ok(wardrobe.includes('head.worldToLocal(skullWorld)'));
+  assert.ok(wardrobe.includes('headBounds.getSize(new THREE.Vector3())'));
+  assert.ok(wardrobe.includes('Math.max(headSize.x,headSize.z)*.5'));
+  assert.ok(!wardrobe.includes('actorHeight*.065'));
+  assert.ok(wardrobe.includes('head.worldToLocal(skullWorld)'));
   assert.ok(wardrobe.includes('group.userData.coastlineHairFit'));
   assert.ok(!wardrobe.includes("sphere('cap',0,.24,0,.225,.245,.225)"));
 });
