@@ -37,6 +37,22 @@ export function createSpatialHash(cellSize = 32) {
   return Object.freeze({ cellSize, add, remove, update, nearby, size: () => cells.size });
 }
 
+/** Select a drivable starter car near the populated city center, not the outer parking-grid edge. */
+export function chooseStartingVehicle(vehicles, origin = { x: 0, z: 0 }) {
+  if (!Array.isArray(vehicles)) return null;
+  const cars = vehicles.filter(vehicle => vehicle?.kind === 'car');
+  const available = cars.filter(vehicle => vehicle.drivable !== false);
+  if (!available.length) return cars[0] || null;
+  const candidates = available;
+  const ox = Number.isFinite(origin?.x) ? origin.x : 0;
+  const oz = Number.isFinite(origin?.z) ? origin.z : 0;
+  return candidates.reduce((nearest, vehicle) => {
+    const distance = (vehicle.x - ox) ** 2 + (vehicle.z - oz) ** 2;
+    const nearestDistance = (nearest.x - ox) ** 2 + (nearest.z - oz) ** 2;
+    return distance < nearestDistance ? vehicle : nearest;
+  });
+}
+
 export function createDamageState() {
   return { front: 0, rear: 0, left: 0, right: 0, roof: 0, glass: 0, lights: { left: 0, right: 0 }, structural: 0, lastImpact: null };
 }
