@@ -41,3 +41,15 @@ test('service worker precaches every local module imported by the active game', 
   const missing = [...new Set(imports)].filter(path => !core.includes("'" + path + "'"));
   assert.deepEqual(missing, [], 'every local module in the active game import graph must be included in the offline core cache');
 });
+
+
+test('service worker protects the active import graph and tolerates optional precache failures', async () => {
+  const game = await readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  const imports = [...game.matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)].map(match => './' + match[1]);
+  const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const missing = [...new Set(imports)].filter(path => !required.includes("'" + path + "'"));
+  assert.deepEqual(missing, [], 'every active local module import must be a required cached asset');
+  assert.match(worker, /Promise\.allSettled\(CORE\.filter\(url=>!REQUIRED_CORE\.includes\(url\)\)\.map\(url=>cache\.add\(url\)\)\)/);
+  assert.match(worker, /Promise\.all\(REQUIRED_CORE\.map\(url=>cache\.add\(url\)\)\)/);
+  assert.doesNotMatch(worker, /cache\.addAll\(CORE\)\.catch\(\(\)=>\{\}\)/);
+});
