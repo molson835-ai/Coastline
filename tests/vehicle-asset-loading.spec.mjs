@@ -24,7 +24,7 @@ test('keeps procedural cars visible while the replacement vehicle pack is pendin
     await expect.poll(() => requestIntercepted, { timeout: 10000 }).toBe(true);
 
     const cars = await page.evaluate(() =>
-      window.__coastlineTest.vehicleAssetState().filter(vehicle => vehicle.kind === 'car')
+      window.__coastlineTest.activeWorldVehicleRoster().filter(vehicle => vehicle.kind === 'car')
     );
     expect(cars.length).toBeGreaterThan(1);
     expect(cars.every(vehicle => vehicle.visible)).toBe(true);
