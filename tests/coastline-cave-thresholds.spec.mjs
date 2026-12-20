@@ -20,7 +20,7 @@ test('derives ordered doorway centers from transformed mesh bounds and finds the
 });
 
 test('does not invent a doorway when the collision surface blocks the entire front corridor', () => {
-  assert.throws(() => deriveCaveEntranceThresholds({ mountains, blocks: () => true }), /No clear front-side doorway corridor found for left cave/);
+  assert.throws(() => deriveCaveEntranceThresholds({ mountains, blocks: () => true }), /No clear doorway corridor found for left cave/);
 });
 
 test('fails closed when one authored mountain is missing or has invalid transformed bounds', () => {
@@ -66,6 +66,23 @@ test('finds authored doorways near either edge of a wide irregular mountain boun
   });
 });
 
+test('uses the opposite exterior face when an authored cave doorway faces maxZ', () => {
+  const backDoorways = [
+    { x: 8, z: 130 },
+    { x: 18, z: 131 },
+    { x: 28, z: 132 },
+  ];
+  const blocks = (x, z) => {
+    const index = x < 14 ? 0 : x < 24 ? 1 : 2;
+    const doorway = backDoorways[index];
+    if (z > doorway.z) return false; // outside the back face is a valid return area
+    return !(Math.abs(x - doorway.x) < 1.4 && z >= doorway.z - 3 && z <= doorway.z);
+  };
+  const result = deriveCaveEntranceThresholds({ mountains, blocks });
+  assert.deepEqual(result.map(item => item.directionZ), [-1, -1, -1]);
+  assert.deepEqual(result.map(item => item.z), [130, 131, 132]);
+});
+
 test('rejects authored mountain meshes that no longer appear left-to-right', () => {
   const reversed = mountains.map((item, index) => ({ ...item, bounds: mountains[2 - index].bounds }));
   assert.throws(() => deriveCaveEntranceThresholds({ mountains: reversed, blocks: () => false }), /not arranged left-to-right/);
@@ -75,7 +92,7 @@ test('rejects a doorway that cannot provide the required three-unit clear width'
   assert.throws(() => deriveCaveEntranceThresholds({
     mountains,
     blocks: (x, z) => Math.abs(x - ({ left: 8, center: 18, right: 28 }[x < 14 ? 'left' : x < 24 ? 'center' : 'right'])) > 0.4 || z < 100 || z > 132,
-  }), /No clear front-side doorway corridor found for left cave/);
+  }), /No clear doorway corridor found for left cave/);
 });
 
 test('orders transformed GLB bounds spatially instead of trusting numeric mesh suffixes', () => {
