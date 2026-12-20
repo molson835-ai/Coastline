@@ -24,48 +24,60 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     }
     const centerX = (bounds.minX + bounds.maxX) / 2;
     const width = bounds.maxX - bounds.minX;
-    const frontZ = bounds.minZ;
-    const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(8, (bounds.maxZ - frontZ) * 0.45));
     const xStep = Math.max(0.25, Math.min(0.5, width / 24));
-    const candidates = [];
     const xCandidates = [centerX];
     for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
     xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
+
+    // The imported GLB is rotated before placement. Its authored doorway
+    // side is not guaranteed to remain minZ after that transform. Probe both
+    // exterior faces against the real triangle collision index; never infer
+    // an opening from bounds alone.
+    const faces = [
+      { directionZ: 1, faceZ: bounds.minZ, scanEnd: Math.min(bounds.maxZ, bounds.minZ + Math.min(8, (bounds.maxZ - bounds.minZ) * 0.45)) },
+      { directionZ: -1, faceZ: bounds.maxZ, scanEnd: Math.max(bounds.minZ, bounds.maxZ - Math.min(8, (bounds.maxZ - bounds.minZ) * 0.45)) },
+    ];
+    const candidates = [];
     const scanDiagnostics = [];
-    for (const x of xCandidates) {
-      if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
-      let blockedCount = 0;
-      let firstBlocked = null;
-      for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
-        let clear = true;
-        for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
-          for (const lateral of [-lateralClearance, 0, lateralClearance]) {
-            const sample = { x: Number((x + lateral).toFixed(2)), z: Number((candidate + offset).toFixed(2)) };
-            if (blocks(sample.x, sample.z, playerRadius)) {
-              blockedCount++;
-              if (!firstBlocked) firstBlocked = sample;
-              clear = false;
-              break;
+    for (const face of faces) {
+      for (const x of xCandidates) {
+        if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
+        let blockedCount = 0;
+        let firstBlocked = null;
+        for (let candidate = face.faceZ; face.directionZ > 0 ? candidate <= face.scanEnd + 1e-8 : candidate >= face.scanEnd - 1e-8; candidate += sampleStep * face.directionZ) {
+          let clear = true;
+          for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
+            for (const lateral of [-lateralClearance, 0, lateralClearance]) {
+              const sample = { x: Number((x + lateral).toFixed(2)), z: Number((candidate + offset * face.directionZ).toFixed(2)) };
+              if (blocks(sample.x, sample.z, playerRadius)) {
+                blockedCount++;
+                if (!firstBlocked) firstBlocked = sample;
+                clear = false;
+                break;
+              }
             }
+            if (!clear) break;
           }
-          if (!clear) break;
+          if (clear) {
+            candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), directionZ: face.directionZ,
+              score: Math.abs(x - centerX) + Math.abs(candidate - face.faceZ) * 0.1 });
+            break;
+          }
         }
-        if (clear) {
-          candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), score: Math.abs(x - centerX) + (candidate - frontZ) * 0.1 });
-          break;
-        }
+        scanDiagnostics.push({ directionZ: face.directionZ, x: Number(x.toFixed(2)), blockedCount, firstBlocked });
       }
-      scanDiagnostics.push({ x: Number(x.toFixed(2)), blockedCount, firstBlocked });
+      // Prefer the authored front (minZ) when it has a genuinely clear path.
+      if (candidates.some(candidate => candidate.directionZ === face.directionZ)) break;
     }
     candidates.sort((a, b) => a.score - b.score);
     const selected = candidates[0];
     if (!selected) {
-      const diagnosticSummary = scanDiagnostics.slice(0, 10).map(item =>
-        `${item.x}:${item.blockedCount}@${item.firstBlocked ? `${item.firstBlocked.x},${item.firstBlocked.z}` : 'clear'}`
+      const diagnosticSummary = scanDiagnostics.slice(0, 12).map(item =>
+        `${item.directionZ > 0 ? 'minZ' : 'maxZ'}:${item.x}:${item.blockedCount}@${item.firstBlocked ? `${item.firstBlocked.x},${item.firstBlocked.z}` : 'clear'}`
       ).join('; ');
-      throw new Error(`No clear front-side doorway corridor found for ${id} cave (bounds x=${bounds.minX.toFixed(2)}..${bounds.maxX.toFixed(2)}, z=${frontZ.toFixed(2)}..${bounds.maxZ.toFixed(2)}, scanEnd=${scanEnd.toFixed(2)}, candidates=${scanDiagnostics.length}; blocked samples: ${diagnosticSummary})`);
+      throw new Error(`No clear doorway corridor found for ${id} cave (bounds x=${bounds.minX.toFixed(2)}..${bounds.maxX.toFixed(2)}, z=${bounds.minZ.toFixed(2)}..${bounds.maxZ.toFixed(2)}; blocked samples: ${diagnosticSummary})`);
     }
-    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
+    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, directionZ: selected.directionZ, radius });
   });
   for (let index = 1; index < resolved.length; index++) {
     if (resolved[index].x <= resolved[index - 1].x) throw new Error('Approved cave mountain meshes are not arranged left-to-right');
