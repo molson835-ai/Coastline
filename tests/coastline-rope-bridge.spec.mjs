@@ -27,13 +27,12 @@ test('island top surfaces use upward-facing geometry and city water sits below t
   const fs = await import('node:fs/promises');
   const islandSource = await fs.readFile(new URL('../coastline-island-regions.js', import.meta.url), 'utf8');
   const gameSource = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  assert.match(islandSource, /shore\.rotation\.x = -Math\.PI \/ 2/);
-  assert.match(islandSource, /land\.rotation\.x = -Math\.PI \/ 2/);
-  assert.match(gameSource, /water\.position\.set\(0,\.2,-900\)/);
+  assert.match(islandSource, /shore\\.rotation\\.x = -Math\\.PI \\/ 2/);
+  assert.match(islandSource, /land\\.rotation\\.x = -Math\\.PI \\/ 2/);
+  assert.match(gameSource, /water\\.position\\.set\\(0,\\.2,-900\\)/);
   assert.ok(.2 < 3 - COASTLINE_ROPE_BRIDGE_CONFIG.deckSag + .02 - .17 / 2,
     'city waterline must sit below the lowest bridge plank');
 });
-
 
 test('vehicle bridge surface follows the same sag profile as the visible plank deck', () => {
   const base = 3.04;
@@ -48,10 +47,10 @@ test('City boundary scenery leaves the north bridge corridor open and vehicle gr
   const transitions = await fs.readFile(new URL('../coastline-world-transitions.js', import.meta.url), 'utf8');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.match(transitions, /coastline-city-map-edge-boundary/);
-  assert.match(transitions, /p\.edge==='north'&&Math\.abs\(p\.x\)<=13/);
-  assert.match(transitions, /window\.__coastlineBridgeGroundY=bridgeGroundY/);
-  assert.match(game, /function vehicleGroundY\(x,z\)/);
-  assert.match(game, /vehicleGroundY\(v\.x,v\.z\)/);
+  assert.match(transitions, /p\\.edge==='north'&&Math\\.abs\\(p\\.x\\)<=13/);
+  assert.match(transitions, /window\\.__coastlineBridgeGroundY=bridgeGroundY/);
+  assert.match(game, /function vehicleGroundY\\(x,z\\)/);
+  assert.match(game, /vehicleGroundY\\(v\\.x,v\\.z\\)/);
   assert.ok(game.includes('Math.abs(x)+r>=710||Math.abs(z)+r>=710'));
 });
 
@@ -59,10 +58,9 @@ test('bridge edge contact clamps only the lateral coordinate and preserves forwa
   const fs = await import('node:fs/promises');
   const transitions = await fs.readFile(new URL('../coastline-world-transitions.js', import.meta.url), 'utf8');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  assert.match(transitions, /window\.__coastlineClampBridgePosition=/);
-  assert.match(transitions, /THREE\.MathUtils\.clamp\(x,-lane,lane\),z/);
-  assert.match(transitions, /THREE\.MathUtils\.clamp\(z,ISLAND_CENTER\.z-lane,ISLAND_CENTER\.z\+lane\)/);
-  assert.match(game, /bridgeClamped=window\.__coastlineClampBridgePosition\?\.\(rawNX,rawNZ,bridgeRadius\)/);
+  assert.match(transitions, /window\\.__coastlineClampBridgePosition=/);
+  assert.match(transitions, /clampCoastlineBridgePosition\\(window\\.__coastlineActiveWorldId,x,z,Math\\.max\\(0,radius\\)\\)/);
+  assert.match(game, /bridgeClamped=window\\.__coastlineClampBridgePosition\\?\\.\\(rawNX,rawNZ,bridgeRadius\\)/);
   assert.match(game, /const radius=bridgeRadius/);
-  assert.match(game, /player\.mode==='walk'&&window\.__coastlineBridgeSideBlocked\?\.\(x,z,Math\.min\(r,\.55\)\)/);
+  assert.match(game, /player\\.mode==='walk'&&window\\.__coastlineBridgeSideBlocked\\?\\.\\(x,z,Math\\.min\\(r,\\.55)\\)/);
 });
