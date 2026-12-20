@@ -134,18 +134,55 @@ async function loadGLTF(THREE, kind) {
   return { gltf: null, skeletonUtils, geometryUtils, source: 'fallback' };
 }
 
-function makeFallbackHorse(THREE) {
- const g=new THREE.Group(),coat=new THREE.MeshStandardMaterial({color:0x805033,roughness:.88}),darkCoat=new THREE.MeshStandardMaterial({color:0x4c2e21,roughness:.92}),mane=new THREE.MeshStandardMaterial({color:0x241915,roughness:.98}),hoof=new THREE.MeshStandardMaterial({color:0x25201d,roughness:.82}),leather=new THREE.MeshStandardMaterial({color:0x3b2920,roughness:.76,metalness:.05}),brass=new THREE.MeshStandardMaterial({color:0xb18a4a,roughness:.42,metalness:.55});
+function makeFallbackHorse(THREE,variant=0) {
+ const palettes=[
+  {coat:0x805033,dark:0x4c2e21,mane:0x241915},
+  {coat:0x4b3528,dark:0x261812,mane:0x15100d},
+  {coat:0xb18b63,dark:0x77553a,mane:0x39271c}
+ ];
+ const colors=palettes[Math.abs(Math.floor(variant))%palettes.length];
+ const g=new THREE.Group(),coat=new THREE.MeshStandardMaterial({color:colors.coat,roughness:.84}),darkCoat=new THREE.MeshStandardMaterial({color:colors.dark,roughness:.9}),mane=new THREE.MeshStandardMaterial({color:colors.mane,roughness:.96}),hoof=new THREE.MeshStandardMaterial({color:0x25201d,roughness:.82}),leather=new THREE.MeshStandardMaterial({color:0x3b2920,roughness:.76,metalness:.05}),brass=new THREE.MeshStandardMaterial({color:0xb18a4a,roughness:.42,metalness:.55}),blaze=new THREE.MeshStandardMaterial({color:0xe3d9c9,roughness:.92});
  const add=(parent,name,geo,mat,pos,scale=[1,1,1],rot=[0,0,0])=>{const m=new THREE.Mesh(geo,mat);m.name=name;m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
- const body=add(g,'horse-body',new THREE.CapsuleGeometry(.38,.78,5,12),coat,[0,1.12,-.04],[1,1,1],[Math.PI/2,0,0]);add(g,'horse-chest',new THREE.SphereGeometry(.34,12,9),coat,[0,1.16,.43],[.92,1.08,.88]);
- const neck=add(g,'horse-neck',new THREE.CapsuleGeometry(.17,.58,5,10),coat,[0,1.57,.46],[1,1,1],[.36,0,0]),head=add(g,'horse-head',new THREE.SphereGeometry(.205,12,10),coat,[0,1.99,.68],[.9,1.08,1.18]);
- add(g,'horse-muzzle',new THREE.SphereGeometry(.135,10,8),darkCoat,[0,1.89,.86],[.92,.72,.9]);
- for(const side of [-1,1]){add(g,'horse-eye',new THREE.SphereGeometry(.035,8,6),hoof,[side*.17,2.02,.77]);add(g,'horse-ear',new THREE.ConeGeometry(.055,.23,6),coat,[side*.105,2.2,.57],[1,1,1],[.12,0,side*-.16]);}
- add(g,'horse-mane',new THREE.CapsuleGeometry(.09,.54,4,7),mane,[0,1.77,.42],[1,1,1],[.35,0,0]);
- const tail=new THREE.Group();tail.name='horse-tail';tail.position.set(0,1.32,-.72);g.add(tail);add(tail,'horse-tail-hair',new THREE.CapsuleGeometry(.075,.46,4,7),mane,[0,-.24,-.13],[1,1,1],[.38,0,0]);add(tail,'horse-tail-tuft',new THREE.ConeGeometry(.12,.28,7),mane,[0,-.52,-.2],[1,1,1],[Math.PI,0,0]);
- const legs=[],knees=[];for(const x of [-.23,.23])for(const z of [-.43,.43]){const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,8),coat,[0,-.17,0]);const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);knees.push(knee);add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,7),coat,[0,-.16,0]);add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);legs.push(leg);}
- add(g,'horse-saddle-pad',new THREE.BoxGeometry(.48,.1,.55),leather,[0,1.49,-.02]);add(g,'horse-saddle',new THREE.BoxGeometry(.4,.12,.42),darkCoat,[0,1.56,-.02]);add(g,'horse-saddle-front',new THREE.BoxGeometry(.42,.08,.08),brass,[0,1.61,.2]);
- const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y};g.userData.coastlineFallback=true;return{scene:g,animations:[],source:'procedural-fallback'};
+ const body=add(g,'horse-body',new THREE.CapsuleGeometry(.39,.8,7,16),coat,[0,1.12,-.04],[1,1,1],[Math.PI/2,0,0]);
+ add(g,'horse-haunch-left',new THREE.SphereGeometry(.31,14,11),coat,[-.22,1.12,-.43],[.96,1.08,1.16]);
+ add(g,'horse-haunch-right',new THREE.SphereGeometry(.31,14,11),coat,[.22,1.12,-.43],[.96,1.08,1.16]);
+ add(g,'horse-chest',new THREE.SphereGeometry(.35,14,11),coat,[0,1.16,.43],[.92,1.08,.9]);
+ const neck=add(g,'horse-neck',new THREE.CapsuleGeometry(.18,.62,7,14),coat,[0,1.57,.46],[1,1,1],[.36,0,0]);
+ const head=add(g,'horse-head',new THREE.SphereGeometry(.205,14,12),coat,[0,1.99,.68],[.9,1.08,1.18]);
+ add(g,'horse-muzzle',new THREE.SphereGeometry(.135,12,10),darkCoat,[0,1.89,.86],[.92,.72,.9]);
+ for(const side of [-1,1]){
+  add(g,'horse-eye',new THREE.SphereGeometry(.035,10,8),hoof,[side*.17,2.02,.77]);
+  add(g,'horse-ear',new THREE.ConeGeometry(.055,.23,8),coat,[side*.105,2.2,.57],[1,1,1],[.12,0,side*-.16]);
+  add(g,'horse-nostril',new THREE.SphereGeometry(.026,8,6),hoof,[side*.092,1.91,.976],[.8,.72,.45]);
+ }
+ add(g,'horse-blaze',new THREE.SphereGeometry(.035,8,6),blaze,[0,2.08,.868],[.48,1.5,.38],[.1,0,0]);
+ const maneGeo=new THREE.CapsuleGeometry(.026,.2,3,6),maneStrands=new THREE.InstancedMesh(maneGeo,mane,10),dummy=new THREE.Object3D();
+ for(let i=0;i<10;i++){dummy.position.set((i%3-1)*.045,1.62+i*.047,.51+i*.014);dummy.rotation.set(.36,0,(i%2?-.08:.08));dummy.scale.set(.9,1.05,.9);dummy.updateMatrix();maneStrands.setMatrixAt(i,dummy.matrix);}
+ maneStrands.instanceMatrix.needsUpdate=true;maneStrands.name='horse-mane-strand-instances';g.add(maneStrands);
+ add(g,'horse-mane-forelock',maneGeo,mane,[0,2.16,.72],[1.1,1.15,1.1],[.25,0,0]);
+ const tail=new THREE.Group();tail.name='horse-tail';tail.position.set(0,1.32,-.72);g.add(tail);
+ add(tail,'horse-tail-hair',new THREE.CapsuleGeometry(.075,.46,5,9),mane,[0,-.24,-.13],[1,1,1],[.38,0,0]);
+ const tailStrands=new THREE.InstancedMesh(maneGeo,mane,7);tailStrands.name='horse-tail-strand-instances';
+ for(let i=0;i<7;i++){dummy.position.set((i-3)*.035,-.3-i*.045,-.2-i*.025);dummy.rotation.set(.48,0,(i-3)*.075);dummy.scale.set(.85,1.1,.85);dummy.updateMatrix();tailStrands.setMatrixAt(i,dummy.matrix);}
+ tailStrands.instanceMatrix.needsUpdate=true;tail.add(tailStrands);
+ const legs=[],knees=[];
+ for(const x of [-.23,.23])for(const z of [-.43,.43]){
+  const leg=new THREE.Group();leg.name='horse-leg-'+(x<0?'left':'right')+'-'+(z>0?'front':'rear');leg.position.set(x,.78,z);g.add(leg);
+  add(leg,'horse-upper-leg',new THREE.CylinderGeometry(.07,.095,.34,10),coat,[0,-.17,0]);
+  const knee=new THREE.Group();knee.name='horse-knee';knee.position.y=-.34;leg.add(knee);knees.push(knee);
+  add(knee,'horse-lower-leg',new THREE.CylinderGeometry(.045,.06,.32,9),coat,[0,-.16,0]);
+  add(knee,'horse-fetlock',new THREE.SphereGeometry(.075,8,6),coat,[0,-.31,.015],[.9,.8,.9]);
+  add(knee,'horse-hoof',new THREE.BoxGeometry(.15,.12,.19),hoof,[0,-.4,.025]);
+  legs.push(leg);
+ }
+ add(g,'horse-saddle-pad',new THREE.BoxGeometry(.5,.1,.58),leather,[0,1.49,-.02]);
+ add(g,'horse-saddle',new THREE.BoxGeometry(.4,.12,.42),darkCoat,[0,1.56,-.02]);
+ add(g,'horse-saddle-front',new THREE.BoxGeometry(.42,.08,.08),brass,[0,1.61,.2]);
+ add(g,'horse-saddle-girth',new THREE.BoxGeometry(.07,.34,.12),leather,[0,1.28,.02]);
+ const seat=new THREE.Group();seat.name='saddle_socket';seat.position.set(0,1.62,-.03);g.add(seat);
+ g.userData.coastlineProceduralRig={legs,knees,body,head,neck,tail,bodyBaseY:body.position.y};
+ g.userData.coastlineFallback=true;
+ return{scene:g,animations:[],source:'procedural-fallback'};
 }
 function makeFallbackOstrich(THREE) {
  const g=new THREE.Group();
@@ -247,7 +284,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     g.userData.coastlineWildlife = true;
     g.userData.coastlineWorldId = worldId;
     const visual = new THREE.Group(); visual.name = 'coastline-' + spec.kind + '-visual';
-    const fallback = spec.kind === 'horse' ? makeFallbackHorse(THREE) : makeFallbackOstrich(THREE);
+    const fallback = spec.kind === 'horse' ? makeFallbackHorse(THREE,index%3) : makeFallbackOstrich(THREE);
     const fallbackScene = fallback.scene;
     if (spec.kind === 'ostrich') fallbackScene.rotation.y = -Math.PI / 2;
     visual.add(fallbackScene); g.add(visual); root.add(g);

@@ -208,6 +208,10 @@ test('unrigged ostrich asset is skipped in favor of a compact animated procedura
   assert.match(loader, /template\?\.source === 'procedural-fallback'/, 'keep the live fallback instead of disposing a clone with shared resources');
   assert.match(loader, /ostrich-tail-feather-instances/);
   assert.match(loader, /new THREE\.InstancedMesh/);
+  assert.match(loader, /function makeFallbackHorse\(THREE,variant=0\)/);
+  assert.match(loader, /horse-mane-strand-instances/);
+  assert.match(loader, /horse-tail-strand-instances/);
+  assert.match(loader, /makeFallbackHorse\(THREE,index%3\)/);
   assert.match(loader, /coastlineProceduralRig=\{legs,knees/);
   assert.match(loader, /rig\.wings/);
 });
