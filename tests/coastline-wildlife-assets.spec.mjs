@@ -126,7 +126,7 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(transitions, /formation\.rotation\.y=Math\.PI/, 'all three approved cave entrances face the front approach');
   assert.match(game, /wildlifeAssetState/);
   assert.match(packageBuilder, /coastline-wildlife-assets\.js/);
-  assert.match(packageBuilder, /assets\/animals\/ostrich\.glb/);
+  assert.doesNotMatch(packageBuilder, /assets\/animals\/ostrich\.glb/, 'the unused unrigged ostrich model is excluded from the downloadable package');
   assert.match(packageBuilder, /coastline-cave-thresholds\.js/, 'the dynamic cave threshold module is included in the standalone itch package');
   assert.doesNotMatch(packageBuilder, /Warhorse_Lite_v1\.0\.0\.zip|extractZipEntry/);
   assert.match(packageBuilder, /assets\/animals\/warhorse-lite\.glb/);
