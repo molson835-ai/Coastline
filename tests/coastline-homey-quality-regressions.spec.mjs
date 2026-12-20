@@ -114,7 +114,8 @@ test('wardrobe is honest that the installed model is one selected export', async
 
 test('wardrobe hair size is derived from measured head bounds, not total avatar height', async () => {
   const interior = await read('coastline-homey-house-interior.js');
-  assert.ok(interior.includes('const headBounds=new THREE.Box3().setFromObject(head)'));
+  assert.ok(interior.includes("const headMesh=head.getObjectByName('avatar-head-skin')||head"));
+  assert.ok(interior.includes('new THREE.Box3().setFromObject(headMesh)'));
   assert.ok(interior.includes('headBounds.getSize(new THREE.Vector3())'));
   assert.ok(interior.includes('Math.max(headSize.x,headSize.z)*.5'));
   assert.ok(!interior.includes('actorHeight*.065'));

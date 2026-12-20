@@ -345,7 +345,8 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   // Fit hair from the actual character bounds and head pivot, not one fixed
   // set of dimensions that overhangs smaller heads and floats above larger ones.
   actorRoot.updateMatrixWorld(true);
-  const headBounds=new THREE.Box3().setFromObject(head);
+  const headMesh=head.getObjectByName('avatar-head-skin')||head;
+  const headBounds=new THREE.Box3().setFromObject(headMesh);
   const headSize=headBounds.getSize(new THREE.Vector3());
   // The head mesh is roughly 0.48 world units wide; derive the hair cap from
   // the actual head bounds so tall/short avatars do not change its fit.
