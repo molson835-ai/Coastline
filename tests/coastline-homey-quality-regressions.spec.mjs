@@ -19,8 +19,8 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /function wardrobeMaterialChannel/);
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
-  assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.24,0,\.225,\.245,\.225\)/, 'scalp overlay fits the top of the head');
+  assert.match(interior, /if\(baseHair\)baseHair\.visible=true/, 'removing headwear restores visible fallback hair');
+  assert.match(interior, /head\.worldToLocal\(skullWorld\)/, 'hair overlay is fitted in head-local coordinates');
   assert.match(game, /avatarHead\.name='head'/, 'the player exposes the head pivot expected by the wardrobe');
   assert.match(game, /avatarHead\.add\(avatarHair\)/, 'default hair is attached to the head pivot');
   assert.match(interior, /group\.userData\.coastlineHairFit/, 'hair records its measured fit');
@@ -114,8 +114,8 @@ test('wardrobe is honest that the installed model is one selected export', async
 
 test('wardrobe hair size is derived from measured head bounds, not total avatar height', async () => {
   const interior = await read('coastline-homey-house-interior.js');
-  assert.match(interior, /const headBounds=new THREE\\.Box3\\(\\)\\.setFromObject\\(head\\)/);
-  assert.match(interior, /headBounds\\.getSize\\(new THREE\\.Vector3\\(\\)\\)/);
-  assert.match(interior, /Math\\.max\\(headSize\\.x,headSize\\.z\\)\\*\\.5/);
-  assert.doesNotMatch(interior, /actorHeight\\*\\.065/);
+  assert.ok(interior.includes('const headBounds=new THREE.Box3().setFromObject(head)'));
+  assert.ok(interior.includes('headBounds.getSize(new THREE.Vector3())'));
+  assert.ok(interior.includes('Math.max(headSize.x,headSize.z)*.5'));
+  assert.ok(!interior.includes('actorHeight*.065'));
 });
