@@ -65,7 +65,7 @@ test('replacement: measured cave doorways and inward corridors are clear in the 
         ...entrance,
         thresholdBlocked: collision?.blocks(entrance.x, entrance.z, 0.45) ?? true,
         inwardBlocked: collision?.blocks(entrance.x, entrance.z + 3, 0.45) ?? true,
-        returnBlocked: collision?.blocks(entrance.x, entrance.z - 4.5, 0.45) ?? true,
+        returnBlocked: collision?.blocks(entrance.x, entrance.frontZ - 4.5, 0.45) ?? true,
       })),
     };
   });
@@ -159,7 +159,7 @@ test('replacement: all three measured cave doorways have independent matching CT
     });
     expect(outside.blocked, 'the Waterfront return CTM must land on a walkable approach').toBe(false);
     expect(outside.player.position.x).toBeCloseTo(entrance.x, 2);
-    expect(outside.player.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+    expect(outside.player.position.z).toBeCloseTo(entrance.frontZ - 4.5, 2);
     expect(outside.player.heading).toBeCloseTo(Math.PI, 2);
   }
 });
@@ -189,7 +189,7 @@ test('replacement: the measured center cave threshold invokes and returns throug
   const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(outside.mode).toBe('walk');
   expect(outside.position.x).toBeCloseTo(entrance.x, 2);
-  expect(outside.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+  expect(outside.position.z).toBeCloseTo(entrance.frontZ - 4.5, 2);
 });
 
 test('replacement: Electric Lemonade pedestrian is an animated active-world actor tied to the stand', async ({ page }) => {

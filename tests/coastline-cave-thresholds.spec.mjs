@@ -17,6 +17,7 @@ test('derives ordered doorway centers from transformed mesh bounds and finds the
   assert.deepEqual(result.map(item => item.x), [8, 18, 28]);
   assert.deepEqual(result.map(item => item.z), [100, 101, 102]);
   assert.ok(result.every(item => item.radius === 2.25));
+  assert.deepEqual(result.map(item => item.frontZ), [100, 101, 102]);
 });
 
 test('does not invent a doorway when the collision surface blocks the entire front corridor', () => {
@@ -82,4 +83,13 @@ test('does not classify the separate ladder or unrelated nested meshes as cave m
   const unrelated = { name: 'Cave_Rock_Mountain4', parent: formation, isMesh: true };
   assert.equal(getCaveMountainIdFromNode(ladderMesh), null);
   assert.equal(getCaveMountainIdFromNode(unrelated), null);
+});
+
+test('finds a recessed doorway beyond the first eight units of the measured front face', () => {
+  const result = deriveCaveEntranceThresholds({
+    mountains,
+    blocks: (x, z) => z < (x < 14 ? 110 : x < 24 ? 111 : 112),
+  });
+  assert.deepEqual(result.map(item => item.z), [110, 111, 112]);
+  assert.deepEqual(result.map(item => item.frontZ), [100, 101, 102]);
 });

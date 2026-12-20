@@ -426,7 +426,7 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
       ...entrance,
       thresholdBlocked: collision?.blocks(entrance.x, entrance.z, 0.45) ?? true,
       entryBlocked: collision?.blocks(entrance.x, entrance.z + 3, 0.45) ?? true,
-      returnBlocked: collision?.blocks(entrance.x, entrance.z - 4.5, 0.45) ?? true,
+      returnBlocked: collision?.blocks(entrance.x, entrance.frontZ - 4.5, 0.45) ?? true,
       })),
     };
   });
@@ -480,7 +480,7 @@ test('all three GLB-derived cave thresholds are clear and each contextual CTM re
     });
     expect(returned.blocked, 'the Waterfront return CTM must land on a walkable approach').toBe(false);
     expect(returned.player.position.x).toBeCloseTo(entrance.x, 2);
-    expect(returned.player.position.z).toBeCloseTo(entrance.z - 4.5, 2);
+    expect(returned.player.position.z).toBeCloseTo(entrance.frontZ - 4.5, 2);
     expect(returned.player.heading).toBeCloseTo(Math.PI, 2);
   }
 });
