@@ -62,7 +62,7 @@ test('cave collision is owned by the approved visible GLB surface, not retired p
   assert.match(transitions, /clearWidth:COASTLINE_CAVE_PORTAL_CLEAR_WIDTH/);
   assert.match(transitions, /new THREE\.Box3\(\)\.setFromObject\(node\)/);
   assert.match(transitions, /sortCaveMountainBoundsLeftToRight\(transformedMountainBounds\)/, 'doorway identity follows transformed spatial order, not numeric GLB suffixes');
-  assert.match(transitions, /surfaceCollision\.blocks\(entrance\.x,entrance\.z-4\.5,0\.45\)/);
+  assert.match(transitions, /surfaceCollision\.blocks\(entrance\.x,entrance\.z-inwardDirection\*4\.5,0\.45\)/);
   assert.match(transitions, /registerCaveTransitions\(caveEntrances,floorY\)/);
   assert.match(transitions, /coastlineCaveEntrances=caveEntrances/);
   assert.match(transitions, /coastlineCaveCollisionReady=true/);
@@ -105,7 +105,7 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(transitions, /addCaveRoute\('right-labyrinth'/);
   assert.match(transitions, /left-west-alcove/);
   assert.match(transitions, /right-west-dead-end/);
-  assert.match(transitions, /destinationSpawn:\{x:entrance\.x,y:floorY,z:entrance\.z-4\.5,rotationY:Math\.PI\}/, 'each cave return spawn is derived from its own measured doorway and faces outward');
+  assert.match(transitions, /destinationSpawn:\{x:entrance\.x,y:floorY,z:entrance\.z-inwardDirection\*4\.5,rotationY:inwardDirection===1\?Math\.PI:0\}/, 'each cave return spawn is derived from its own measured doorway and faces outward');
   assert.match(transitions, /id:'homey-garage-to-island'[\s\S]*?z:484,rotationY:Math\.PI/, 'Homey vehicle arrival points out of the garage');
   assert.match(transitions, /id:'homey-garage-to-house'[\s\S]*?z:508\.5,rotationY:Math\.PI/, 'house interior arrival faces into the room, away from its door');
   assert.match(game, /isCoastlineCaveThreshold/);
