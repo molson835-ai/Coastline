@@ -38,7 +38,7 @@
 - **Source:** https://sketchfab.com/3d-models/3-evil-rock-mountains-with-cave-stylized-c41cba36d5dd48b1a07241c353689709
 - **Asset:** `assets/3_evil_rock_mountains_with_cave_stylized.glb`
 - **License:** Creative Commons Attribution (CC BY); retain this attribution with the distributed game asset.
-- **Use in Coastline Drive:** Replacement Waterfront/Cave Island mountain formation. The runtime centers the formation on the existing cave threshold, points the cave mouth toward the Electric Lemonade side, and keeps movement governed by Coastline's explicit cave collider and CTM contracts rather than visual-mesh collision.
+- **Use in Coastline Drive:** Waterfront's three-entrance cave formation. Runtime identifies the authored mountain groups in the exported GLB, derives left/center/right doorway positions from transformed geometry, and validates the entry/return corridors against the visible stone-surface collision before enabling contextual CTM travel.
 
 ## Grab3D — Cave Entrance (CC0)
 
@@ -60,5 +60,5 @@
 
 - **Source:** [Innerscene Ostrich GLB](https://www.innerscene.com/tools/library/3d-parts/ostrich-a92752fd)
 - **License:** CC0 public domain, including commercial use and modification.
-- **Use in Coastline Drive:** Static GLB geometry used for ambient wildlife and as the visual body of a rideable mount. The supplied model has no skeleton or animation clips; Coastline adds movement state and a lightweight body bob, and does not claim it has the horse's leg animation.
-- **Performance:** The model is loaded only when wildlife is initialized. Static meshes are grouped by material where supported to cut draw calls; the large source asset is not included in the service-worker's eager precache. The current branch fetches the original source model when no optimized local copy is present, so a local compressed copy remains the preferred release configuration.
+- **Use in Coastline Drive:** Retained in `assets/animals/ostrich.glb` as a CC0 source/reference asset. It is not loaded at runtime because it is a large static mesh with no skeleton or animation clips; the rideable ostrich uses Coastline's compact procedural model and joint-driven gait instead.
+- **Performance:** Runtime skips the 17 MB unrigged GLB entirely and uses instanced feather details plus a small procedural leg/neck rig, avoiding a large download and preserving mobile draw-call budgets.

@@ -84,7 +84,6 @@ test('Homey and cave island scenery expose named natural-detail contracts', asyn
   const source = await fs.readFile(new URL('../coastline-island-regions.js', import.meta.url), 'utf8');
   assert.match(source, /coastline-residential-garden-groundcover/);
   assert.match(source, /coastline-residential-neighborhood-shrubs/);
-  assert.match(source, /coastline-waterfront-cave-mountain/);
   assert.match(source, /coastline-waterfront-cave-approach-path/);
   assert.match(source, /coastline-waterfront-lemonade-counter/);
   assert.match(source, /coastline-waterfront-lemonade-price-sign/);
@@ -142,7 +141,7 @@ test('visible shoreline barriers follow island collision shapes in short segment
 });
 
 
-test('City Island tree generation uses a readable palm silhouette without generic deciduous variants', async () => {
+test('City landscape generation uses district profiles and varied tree silhouettes', async () => {
   const fs = await import('node:fs/promises');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   const treeStart = game.indexOf('const treeTrunkGeo=');
@@ -151,6 +150,9 @@ test('City Island tree generation uses a readable palm silhouette without generi
   const trees = game.slice(treeStart, treeEnd);
   assert.match(trees, /treePalmCanopyGeo/);
   assert.match(trees, /treePalmCrownGeo/);
-  assert.match(trees, /variant:'palm'/);
-  assert.doesNotMatch(trees, /treeRoundGeo|treeCrownGeo|if\(variant===0\)/);
+  assert.match(trees, /palm=kind==='palm'/);
+  assert.match(trees, /deciduousGeo/);
+  assert.match(trees, /coniferGeo/);
+  assert.match(trees, /variant:kind/);
+  assert.match(trees, /landscapeZones/);
 });

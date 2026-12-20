@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { COASTLINE_ISLAND_REGIONS, getCoastlineIslandBoundarySegments } from '../coastline-island-regions.js';
+import { COASTLINE_CAVE_ENTRANCES, COASTLINE_ISLAND_REGIONS, getCoastlineIslandBoundarySegments } from '../coastline-island-regions.js';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -19,9 +19,11 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /function wardrobeMaterialChannel/);
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
-  assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.235,0,\.18,\.13,\.18\)/, 'scalp overlay covers the top of the head');
-  assert.match(interior, /long-back',0,\.075,-\.11,\.16,\.28,\.11/, 'long hair starts at the crown instead of only the neck');
+  assert.match(interior, /if\(baseHair\)baseHair\.visible=true/, 'removing headwear restores visible fallback hair');
+  assert.match(interior, /head\.worldToLocal\(skullWorld\)/, 'hair overlay is fitted in head-local coordinates');
+  assert.match(game, /avatarHead\.name='head'/, 'the player exposes the head pivot expected by the wardrobe');
+  assert.match(game, /avatarHead\.add\(avatarHair\)/, 'default hair is attached to the head pivot');
+  assert.match(interior, /group\.userData\.coastlineHairFit/, 'hair records its measured fit');
   assert.match(interior, /window\.__coastlineHomeyHouseContract = root\.userData\.coastlineHouseContract/);
   assert.match(game, /window\.__coastlineAvatar=avatar/);
   assert.match(game, /window\.__coastlineHomeWardrobe\?\.applySaved\?\.\(\)/);
@@ -56,19 +58,20 @@ test('visible island boundary segments cover the collision outline and preserve 
   assert.ok(residential.some(segment => segment.z < 401 && Math.abs(segment.x - 500) > 5 && Math.abs(segment.x - 500) < 17));
 });
 
-test('cave has a mountain silhouette and the dock boardwalk clears its approach', async () => {
+// Current-scope regression coverage only: retired procedural cave scenery is intentionally not asserted.
+test('Waterfront dock boardwalk remains separate from the current three-entrance cave asset', async () => {
   const source = await read('coastline-island-regions.js');
+  const transitions = await read('coastline-world-transitions.js');
   assert.match(source, /coastline-waterfront-boardwalk',center\.x\+5,edgeY\+\.04,center\.z\+92/);
   assert.match(source, /coastline-waterfront-dock-\$\{i \+ 1\}.*center\.z \+ 92/);
-  assert.match(source, /coastline-waterfront-cave-mountain-peak-/);
-  assert.match(source, /new THREE\.ConeGeometry\(peak\.radius,peak\.height,7,2\)/);
-  assert.match(source, /coastline-waterfront-cave-mountain-left-slope/);
-  assert.match(source, /coastline-waterfront-cave-mountain-right-slope/);
-  assert.match(source, /coastline-waterfront-cave-mountain-rear-ridge/);
-  assert.match(source, /const caveApproachShape = new THREE\.Shape\(\)/);
-  assert.match(source, /new THREE\.ShapeGeometry\(caveApproachShape, 2\)/);
+  assert.match(transitions, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/);
+  assert.deepEqual(COASTLINE_CAVE_ENTRANCES.map(entrance => entrance.id), ['left', 'center', 'right']);
+  assert.equal(COASTLINE_CAVE_ENTRANCES.length, 3);
+  assert.match(transitions, /COASTLINE_CAVE_ENTRANCES\.length/);
+  assert.doesNotMatch(source, /coastline-waterfront-cave-mountain-peak-/);
+  assert.doesNotMatch(source, /coastline-waterfront-cave-mountain-left-slope|coastline-waterfront-cave-mountain-right-slope|coastline-waterfront-cave-mountain-rear-ridge/);
+  assert.match(source, /const caveApproachShape = new THREE\.Shape\(\)/, 'natural cave approach path remains in place');
   assert.doesNotMatch(source, /new THREE\.PlaneGeometry\(15, 11\)/);
-  assert.ok((500 + 92 - 5) > (500 + 45 + 15 + 11.5 + 2), 'boardwalk starts beyond the cave mountain');
 });
 
 test('City map-edge collision has a continuous visible rock course with a deck-width north bridge gap', async () => {
@@ -107,4 +110,13 @@ test('wardrobe is honest that the installed model is one selected export', async
   const interior = await read('coastline-homey-house-interior.js');
   assert.match(interior, /one Cozy export/);
   assert.match(interior, /Additional exported GLB variants are needed/);
+});
+
+test('wardrobe hair size is derived from measured head bounds, not total avatar height', async () => {
+  const interior = await read('coastline-homey-house-interior.js');
+  assert.ok(interior.includes("const headMesh=head.getObjectByName('avatar-head-skin')||head"));
+  assert.ok(interior.includes('new THREE.Box3().setFromObject(headMesh)'));
+  assert.ok(interior.includes('headBounds.getSize(new THREE.Vector3())'));
+  assert.ok(interior.includes('Math.max(headSize.x,headSize.z)*.5'));
+  assert.ok(!interior.includes('actorHeight*.065'));
 });

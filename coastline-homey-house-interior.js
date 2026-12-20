@@ -336,33 +336,51 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   if(!actorRoot||!THREE)return;
   const old=actorRoot.getObjectByName('coastline-wardrobe-hair-overlay');
   if(old)disposeWardrobeOverlay(old);
+  const baseHair=actorRoot.getObjectByName('coastline-avatar-base-hair');
+  if(baseHair)baseHair.visible=true;
   if(appearance.accessories.hat)return;
-  const head=actorRoot.getObjectByName('head');if(!head?.add)return;
-  // This character export can be bald when its original hair group is absent. If the
-  // player removes headwear while leaving the default 'original' style selected,
-  // give them a short procedural hairstyle instead of an empty scalp.
-  const hairStyle=appearance.hairStyle==='original'?'short':appearance.hairStyle;
+  const head=actorRoot.getObjectByName('head');
+  if(!head?.add)return;
+  if(baseHair)baseHair.visible=false;
+  // Fit hair from the actual character bounds and head pivot, not one fixed
+  // set of dimensions that overhangs smaller heads and floats above larger ones.
+  actorRoot.updateMatrixWorld(true);
+  const headMesh=head.getObjectByName('avatar-head-skin')||head;
+  const headBounds=new THREE.Box3().setFromObject(headMesh);
+  const headSize=headBounds.getSize(new THREE.Vector3());
+  // The head mesh is roughly 0.48 world units wide; derive the hair cap from
+  // the actual head bounds so tall/short avatars do not change its fit.
+  const headRadius=THREE.MathUtils.clamp(Math.max(headSize.x,headSize.z)*.5,.13,.32);
+  const headWorld=head.getWorldPosition(new THREE.Vector3());
+  const headWorldScale=head.getWorldScale(new THREE.Vector3());
+  const skullWorld=new THREE.Vector3(headWorld.x,headBounds.max.y-headRadius*.78,headWorld.z);
+  const skullCenter=head.worldToLocal(skullWorld);
+  const safeScale=value=>Math.max(.05,Math.abs(value));
   const group=new THREE.Group();group.name='coastline-wardrobe-hair-overlay';
+  group.position.copy(skullCenter);
+  group.scale.set(headRadius/safeScale(headWorldScale.x),headRadius*1.08/safeScale(headWorldScale.y),headRadius/safeScale(headWorldScale.z));
+  group.userData.coastlineHairFit={headWidth:headSize.x,headDepth:headSize.z,headRadius,centerY:skullCenter.y};
   const material=new THREE.MeshStandardMaterial({color:appearance.hairColor,roughness:.87,metalness:0});
-  const sphere=(name,x,y,z,sx,sy,sz)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
-  const cap=()=>sphere('cap',0,.235,0,.18,.13,.18);
-  if(hairStyle==='short'){
-    cap();sphere('side-left',-.145,.125,0,.055,.145,.14);sphere('side-right',.145,.125,0,.055,.145,.14);
-  }else if(hairStyle==='spiky'){
-    cap();
-    for(const [x,y,z,sx,sy,sz] of [[-.08,.32,0,.043,.12,.043],[-.025,.34,.02,.045,.14,.045],[.04,.32,0,.04,.12,.04],[.085,.30,-.015,.038,.1,.04],[0,.31,-.075,.04,.11,.04]]){
-      const spike=new THREE.Mesh(new THREE.ConeGeometry(1,1.35,6),material);spike.name='coastline-wardrobe-hair-spike';spike.position.set(x,y,z);spike.scale.set(sx,sy,sz);spike.castShadow=true;group.add(spike);
+  const sphere=(name,x,y,z,sx,sy,sz)=>{const geometry=name==='cap'?new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI*.64):new THREE.SphereGeometry(1,12,8);const mesh=new THREE.Mesh(geometry,material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
+  const cap=()=>sphere('cap',0,0,0,1.04,1.08,1.02);
+  const fringe=()=>sphere('fringe',0,-.16,.78,.66,.28,.34);
+  if(appearance.hairStyle==='short'||appearance.hairStyle==='original'){
+    cap();fringe();sphere('side-left',-.88,-.42,.02,.25,.72,.7);sphere('side-right',.88,-.42,.02,.25,.72,.7);
+  }else if(appearance.hairStyle==='spiky'){
+    cap();fringe();
+    for(const [x,y,z,sx,sy,sz] of [[-.42,.78,0,.19,.52,.19],[-.14,.9,.08,.2,.62,.2],[.16,.86,0,.19,.56,.19],[.43,.72,-.04,.17,.46,.18],[0,.8,-.38,.18,.5,.18]]){
+      const spike=new THREE.Mesh(new THREE.ConeGeometry(1,1.35,7),material);spike.name='coastline-wardrobe-hair-spike';spike.position.set(x,y,z);spike.scale.set(sx,sy,sz);spike.castShadow=true;group.add(spike);
     }
-  }else if(hairStyle==='curly'){
-    cap();for(let i=0;i<12;i++){const angle=i*Math.PI*2/12,radius=.135;sphere('curl',Math.cos(angle)*radius,.23+(i%3)*.012,Math.sin(angle)*radius,.055,.054,.055);}
-  }else if(hairStyle==='bob'){
-    cap();sphere('bob-left',-.15,.07,0,.055,.22,.135);sphere('bob-right',.15,.07,0,.055,.22,.135);sphere('bob-back',0,.04,-.105,.17,.15,.11);
-  }else if(hairStyle==='long'){
-    cap();sphere('long-left',-.145,.075,-.015,.065,.27,.12);sphere('long-right',.145,.075,-.015,.065,.27,.12);sphere('long-back',0,.075,-.11,.16,.28,.11);
-  }else if(hairStyle==='ponytail'){
-    cap();sphere('ponytail-tie',0,.24,-.14,.065,.065,.065);sphere('ponytail',0,.02,-.17,.065,.22,.075);sphere('ponytail-tip',0,-.15,-.18,.06,.075,.07);
-  }else if(hairStyle==='bun'){
-    cap();sphere('bun',0,.35,-.055,.095,.09,.095);sphere('bun-base',0,.28,-.04,.07,.05,.07);
+  }else if(appearance.hairStyle==='curly'){
+    cap();for(let i=0;i<14;i++){const angle=i*Math.PI*2/14,radius=.9;sphere('curl',Math.cos(angle)*radius,.08+(i%3)*.07,Math.sin(angle)*radius,.34,.34,.34);}
+  }else if(appearance.hairStyle==='bob'){
+    cap();fringe();sphere('bob-left',-.88,-.68,0,.28,1.12,.7);sphere('bob-right',.88,-.68,0,.28,1.12,.7);sphere('bob-back',0,-.78,-.48,.95,.78,.55);
+  }else if(appearance.hairStyle==='long'){
+    cap();fringe();sphere('long-left',-.9,-.8,-.08,.3,1.45,.62);sphere('long-right',.9,-.8,-.08,.3,1.45,.62);sphere('long-back',0,-.88,-.55,.82,1.5,.58);
+  }else if(appearance.hairStyle==='ponytail'){
+    cap();fringe();sphere('ponytail-tie',0,-.12,-.92,.28,.28,.28);sphere('ponytail',0,-1.05,-1.12,.3,1.2,.34);sphere('ponytail-tip',0,-1.85,-1.2,.28,.42,.32);
+  }else if(appearance.hairStyle==='bun'){
+    cap();sphere('bun',0,.82,-.62,.52,.5,.52);sphere('bun-base',0,.48,-.5,.4,.25,.4);
   }
   head.add(group);actorRoot.userData.coastlineWardrobeHairStyle=appearance.hairStyle;
 }

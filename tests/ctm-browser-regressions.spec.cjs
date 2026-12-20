@@ -375,12 +375,16 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
     await window.__coastlineTransitionTest.transition('island-to-waterfront');
   });
   await page.waitForFunction(() => Boolean(window.__coastlineWaterfrontVendorActor?.root), null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveFormationPrepared === true || Boolean(window.__coastlineRegionRoot?.userData?.coastlineCaveFormationError), null, { timeout: 30000 });
   const state = await page.evaluate(() => {
     const root = window.__coastlineRegionRoot;
     return {
       activeWorld: window.__coastlineTransitionTest.status().activeWorldId,
       glbVendor: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-vendor-glb')),
-      caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
+      caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-three-cave-formation')),
+      legacyCaveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
+      cavePrepared: root?.userData?.coastlineCaveFormationPrepared === true,
+      caveFormationError: root?.userData?.coastlineCaveFormationError || null,
       approachPath: Boolean(root?.getObjectByName('coastline-waterfront-cave-approach-path')),
       lemonadeCounter: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-counter')),
       priceSign: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-price-sign')),
@@ -391,6 +395,8 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
   expect(state.activeWorld).toBe('waterfront');
   expect(state.glbVendor).toBe(true);
   expect(state.caveMountain).toBe(true);
+  expect(state.legacyCaveMountain).toBe(false);
+  expect(state.cavePrepared, `Waterfront cave preparation failed: ${state.caveFormationError || 'no error recorded'}`).toBe(true);
   expect(state.approachPath).toBe(true);
   expect(state.lemonadeCounter).toBe(true);
   expect(state.priceSign).toBe(true);
@@ -398,6 +404,86 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
   expect(state.bridgePromptVisible).toBe(false);
 });
 
+
+test('all three GLB-derived cave thresholds are clear and each contextual CTM returns through its matching doorway', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    await window.__coastlineTransitionTest.transition('island-to-waterfront');
+  });
+  await page.waitForFunction(() => {
+    const data = window.__coastlineRegionRoot?.userData;
+    return data?.coastlineCaveFormationPrepared === true || Boolean(data?.coastlineCaveFormationError);
+  }, null, { timeout: 30000 });
+
+  const setup = await page.evaluate(() => {
+    const root = window.__coastlineRegionRoot;
+    const data = root?.userData;
+    const collision = data?.coastlineCaveSurfaceCollision;
+    return {
+      formationError: data?.coastlineCaveFormationError || null,
+      entrances: (data?.coastlineCaveEntrances || []).map(entrance => ({
+      ...entrance,
+      thresholdBlocked: collision?.blocks(entrance.x, entrance.z, 0.45) ?? true,
+      entryBlocked: collision?.blocks(entrance.x, entrance.z + 3, 0.45) ?? true,
+      returnBlocked: collision?.blocks(entrance.x, entrance.frontZ - 4.5, 0.45) ?? true,
+      })),
+    };
+  });
+  expect(setup.formationError, `Waterfront cave preparation failed: ${setup.formationError || 'no error recorded'}`).toBeNull();
+  const entrances = setup.entrances;
+  expect(entrances.map(entrance => entrance.id)).toEqual(['left', 'center', 'right']);
+  expect(entrances.every(entrance => !entrance.thresholdBlocked && !entrance.entryBlocked && !entrance.returnBlocked)).toBe(true);
+
+  for (const entrance of entrances) {
+    await page.evaluate(({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z, 0);
+      window.__coastlineTransitionTest.updatePrompt();
+      window.__coastlineTest.refreshActionPrompt();
+    }, entrance);
+    await expect(page.locator('#actionButton')).toBeVisible();
+    await page.locator('#actionButton').click();
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
+
+    const arrival = await page.evaluate(() => ({
+      player: window.__coastlineTransitionTest.playerState(),
+      cave: window.__coastlineElectricLemonade.state(),
+      labyrinths: window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths || {},
+      walkableAreaCount: window.__coastlineActiveWorldRoot?.userData?.coastlineDungeonWalkableAreas?.length || 0,
+      spawnWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlinePlayer.x, window.__coastlinePlayer.z, 0.45),
+      exitApproachWalkable: !window.__coastlineTest.buildingBlocked(window.__coastlineElectricLemonade.state().activeCaveExit.x, window.__coastlineElectricLemonade.state().activeCaveExit.z, 0.45),
+      routeEndBlocked: (() => { const id = window.__coastlineElectricLemonade.state().activeCaveId; const key = id === 'center' ? 'center-electric-cavern' : id + '-labyrinth'; const end = window.__coastlineActiveWorldRoot?.userData?.coastlineCaveLabyrinths?.[key]?.end; return !end || window.__coastlineTest.buildingBlocked(end.x, end.z, 0.45); })(),
+    }));
+    expect(arrival.cave.activeCaveId).toBe(entrance.id);
+    expect(arrival.labyrinths['left-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(arrival.labyrinths['right-labyrinth']?.routeLength).toBeGreaterThanOrEqual(120);
+    expect(arrival.walkableAreaCount).toBeGreaterThan(10);
+    expect(arrival.routeEndBlocked, 'each authored labyrinth endpoint must remain walkable').toBe(false);
+    expect(arrival.spawnWalkable, 'the measured CTM arrival must be inside a real walkable floor area').toBe(true);
+    expect(arrival.exitApproachWalkable, 'the labyrinth floor must reach the doorway so the player can walk back to the return CTM').toBe(true);
+    expect(arrival.player.position.x).toBeCloseTo(entrance.x, 2);
+    expect(arrival.player.position.z).toBeCloseTo(entrance.z + 3, 2);
+    expect(arrival.player.heading).toBeCloseTo(0, 2);
+
+    await page.evaluate(({ x, z }) => {
+      window.__coastlineTest.setWalkPosition(x, z, Math.PI);
+      window.__coastlineTransitionTest.updatePrompt();
+      window.__coastlineTest.refreshActionPrompt();
+    }, entrance);
+    await expect(page.locator('#actionButton')).toBeVisible();
+    await page.locator('#actionButton').click();
+    await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
+
+    const returned = await page.evaluate(() => {
+      const player = window.__coastlineTransitionTest.playerState();
+      return { player, blocked: window.__coastlineTest.buildingBlocked(player.position.x, player.position.z, 0.45) };
+    });
+    expect(returned.blocked, 'the Waterfront return CTM must land on a walkable approach').toBe(false);
+    expect(returned.player.position.x).toBeCloseTo(entrance.x, 2);
+    expect(returned.player.position.z).toBeCloseTo(entrance.frontZ - 4.5, 2);
+    expect(returned.player.heading).toBeCloseTo(Math.PI, 2);
+  }
+});
 
 test('walking across the physical bridge automatically hands off through CTM without a prompt', async ({ page }) => {
   await openGame(page);
@@ -593,4 +679,33 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
   const outside=await page.evaluate(()=>window.__coastlineTransitionTest.playerState());
   expect(outside.heading).toBeCloseTo(Math.PI,1);
   expect(outside.position.z).toBeCloseTo(484,1);
+});
+
+test('a ridden ostrich survives an island bridge transition and keeps moving as an animal mount', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+  });
+  const mounted = await page.evaluate(() => {
+    const entered = window.__coastlineTest.enterMount('ostrich');
+    return { entered, mount: window.__coastlineTest.mountState(), audio: window.__coastlineTest.audioState() };
+  });
+  expect(mounted.entered).toBe(true);
+  expect(mounted.mount?.occupied).toBe(true);
+  expect(mounted.audio.engineVehicleAllowed).toBe(false);
+  expect(mounted.audio.animalAudio?.engine).toBe(false);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('island-to-waterfront');
+  });
+  const transferred = await page.evaluate(() => window.__coastlineTest.mountState());
+  expect(transferred?.occupied).toBe(true);
+  expect(transferred?.worldId).toBe('waterfront');
+  expect(transferred?.parent).toBe(transferred?.activeRoot);
+  const before = transferred.x;
+  await page.keyboard.down('w');
+  await page.waitForTimeout(350);
+  const moving = await page.evaluate(() => window.__coastlineTest.mountState());
+  await page.keyboard.up('w');
+  expect(moving?.speed).toBeGreaterThan(0);
+  expect(Math.abs(moving.x - before) + Math.abs(moving.z - transferred.z)).toBeGreaterThan(.1);
 });
