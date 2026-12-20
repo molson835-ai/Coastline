@@ -42,8 +42,8 @@ export function chooseStartingVehicle(vehicles, origin = { x: 0, z: 0 }) {
   if (!Array.isArray(vehicles)) return null;
   const cars = vehicles.filter(vehicle => vehicle?.kind === 'car');
   const available = cars.filter(vehicle => vehicle.drivable !== false);
-  const candidates = available.length ? available : cars;
-  if (!candidates.length) return null;
+  if (!available.length) return cars[0] || null;
+  const candidates = available;
   const ox = Number.isFinite(origin?.x) ? origin.x : 0;
   const oz = Number.isFinite(origin?.z) ? origin.z : 0;
   return candidates.reduce((nearest, vehicle) => {
