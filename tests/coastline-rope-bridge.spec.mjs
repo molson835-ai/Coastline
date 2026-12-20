@@ -62,5 +62,5 @@ test('bridge edge contact clamps only the lateral coordinate and preserves forwa
   assert.match(transitions, /clampCoastlineBridgePosition\(window\.__coastlineActiveWorldId,x,z,Math\.max\(0,radius\)\)/);
   assert.match(game, /bridgeClamped=window\.__coastlineClampBridgePosition\?\.\(rawNX,rawNZ,bridgeRadius\)/);
   assert.match(game, /const radius=bridgeRadius/);
-  assert.match(game, /player\.mode==='walk'&&window\.__coastlineBridgeSideBlocked\?\.\(x,z,Math\.min\(r,\.55)\)/);
+  assert.ok(game.includes("player.mode==='walk'&&window.__coastlineBridgeSideBlocked?.(x,z,Math.min(r,.55))"));
 });
