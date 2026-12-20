@@ -100,7 +100,7 @@ Keep the browser-first Three.js runtime and selectively strengthen the shared wo
 ## Constraints and quality gates
 
 - Preserve the playable main branch and keep changes in focused pull requests.
-- No merge or production deployment without explicit owner approval.
+- The owner has granted standing authorization to merge and deploy Coastline changes once the applicable acceptance gates pass; unfinished, failing, or unverified work must remain out of production.
 - No paid services or dependencies without approval.
 - Keep mobile controls and low-power quality paths.
 - Seed procedural placement and encounter selection so failures are reproducible.
