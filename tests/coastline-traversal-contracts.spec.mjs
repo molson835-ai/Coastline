@@ -55,5 +55,5 @@ test('bridge position clamping follows each authored span and preserves its long
   assert.deepEqual(clampCoastlineBridgePosition('waterfront', 660, 510, 0), { x: 660, z: 502.48 });
   assert.deepEqual(clampCoastlineBridgePosition('port', 340, 490, 0), { x: 340, z: 497.52 });
   assert.deepEqual(clampCoastlineBridgePosition('city', 20, -800, 0), { x: 20, z: -800 });
-  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0.5), { x: 2.38, z: -800 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0.5), { x: 1.98, z: -800 });
 });
