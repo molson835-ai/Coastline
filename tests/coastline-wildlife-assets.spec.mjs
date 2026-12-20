@@ -201,8 +201,9 @@ test('a ridden mount is transferred from the old world owner to the active islan
 });
 
 test('unrigged ostrich asset is skipped in favor of a compact animated procedural model', async () => {
-  const loader = await read('coastline-wildlife-assets.js');
+  const [loader, packageBuilder] = await Promise.all([read('coastline-wildlife-assets.js'), read('scripts/build-itch.mjs')]);
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.proceduralFallback, true);
+  assert.doesNotMatch(packageBuilder, /assets\/animals\/ostrich\.glb/, 'do not ship the unused 17 MB unrigged ostrich model');
   assert.match(loader, /config\?\.proceduralFallback/);
   assert.match(loader, /new THREE\.InstancedMesh/);
   assert.match(loader, /coastlineProceduralRig=\{legs,knees/);
