@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   COASTLINE_WILDLIFE_ASSETS,
-  getCoastlineTargetScale,
+  getCoastlineTargetScale,\n  rehomeCoastlineMountOwnership,
   getCoastlineWildlifePlacementPlan,
   isCoastlineCaveThreshold,
 } from '../coastline-wildlife-assets.js';
@@ -187,4 +187,14 @@ test('wildlife simulation is gated to the active world while preserving a mount 
   assert.match(source, /diagnostics\.lastUpdated\s*=\s*updated/);
   assert.match(source, /diagnostics\.skippedInactive\s*=\s*skippedInactive/);
   assert.match(source, /lastUpdated:\s*diagnostics\.lastUpdated/);
+});
+
+test('a ridden mount is transferred from the old world owner to the active island before the source unloads',()=>{
+ const oldRoot={name:'city'},nextRoot={name:'island'},mount={occupied:true,g:{parent:nextRoot},worldRoot:oldRoot,worldId:'city',x:510,z:520,homeX:0,homeZ:0};
+ const attached=new Map([[oldRoot,[mount,{id:'other'}]],[nextRoot,[]]]);
+ assert.equal(rehomeCoastlineMountOwnership(mount,{activeRoot:nextRoot,activeWorldId:'island',attached}),true);
+ assert.deepEqual(attached.get(oldRoot).map(x=>x.id||'mount'),['other']);
+ assert.deepEqual(attached.get(nextRoot),[mount]);
+ assert.equal(mount.worldRoot,nextRoot);assert.equal(mount.worldId,'island');assert.equal(mount.homeX,510);assert.equal(mount.homeZ,520);
+ assert.equal(rehomeCoastlineMountOwnership(mount,{activeRoot:nextRoot,activeWorldId:'island',attached}),false);
 });
