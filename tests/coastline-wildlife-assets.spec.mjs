@@ -199,3 +199,12 @@ test('a ridden mount is transferred from the old world owner to the active islan
  assert.equal(mount.worldRoot,nextRoot);assert.equal(mount.worldId,'island');assert.equal(mount.homeX,510);assert.equal(mount.homeZ,520);
  assert.equal(rehomeCoastlineMountOwnership(mount,{activeRoot:nextRoot,activeWorldId:'island',attached}),false);
 });
+
+test('unrigged ostrich asset is skipped in favor of a compact animated procedural model', async () => {
+  const loader = await read('coastline-wildlife-assets.js');
+  assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.proceduralFallback, true);
+  assert.match(loader, /config\.proceduralFallback/);
+  assert.match(loader, /new THREE\.InstancedMesh/);
+  assert.match(loader, /proceduralRig=\{legs,knees/);
+  assert.match(loader, /rig\.wings/);
+});
