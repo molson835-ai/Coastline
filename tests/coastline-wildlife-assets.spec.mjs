@@ -206,6 +206,8 @@ test('unrigged ostrich asset is skipped in favor of a compact animated procedura
   assert.doesNotMatch(packageBuilder, /assets\/animals\/ostrich\.glb/, 'do not ship the unused 17 MB unrigged ostrich model');
   assert.match(loader, /config\?\.proceduralFallback/);
   assert.match(loader, /template\?\.source === 'procedural-fallback'/, 'keep the live fallback instead of disposing a clone with shared resources');
+  assert.match(loader, /scene: null, animations: \[\], skeletonUtils: result\.skeletonUtils, source: 'procedural-fallback'/, 'do not allocate an unused second fallback template');
+  assert.doesNotMatch(loader, /const fallback = kind === 'horse' \? makeFallbackHorse\(THREE\) : makeFallbackOstrich\(THREE\)/);
   assert.match(loader, /ostrich-tail-feather-instances/);
   assert.match(loader, /new THREE\.InstancedMesh/);
   assert.match(loader, /function makeFallbackHorse\(THREE,variant=0\)/);

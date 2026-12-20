@@ -349,9 +349,10 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
         diagnostics.loaded[kind] = true;
         return templates[kind];
       }
-      const fallback = kind === 'horse' ? makeFallbackHorse(THREE) : makeFallbackOstrich(THREE);
-      templates[kind] = { ...fallback, skeletonUtils: result.skeletonUtils };
-      diagnostics.source[kind] = fallback.source;
+      // The instance already owns its procedural fallback. A second fallback
+      // template would duplicate all geometry/materials without ever being used.
+      templates[kind] = { scene: null, animations: [], skeletonUtils: result.skeletonUtils, source: 'procedural-fallback' };
+      diagnostics.source[kind] = 'procedural-fallback';
       return templates[kind];
     }
     return null;
