@@ -3,6 +3,9 @@ name: Coastline graphics quality guard
 on:
   push:
     branches: [main]
+    paths:
+      - 'game-v3.html'
+      - '.github/workflows/coastline-max-graphics.yml'
   pull_request:
     branches: [main]
     paths:
