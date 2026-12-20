@@ -198,7 +198,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   window.__coastlineBridgeSideBlocked=(x,z,radius=0)=>{
     const id=window.__coastlineActiveWorldId;
     const span=getCoastlineBridgeSpanAt(id,x,z,{lateralPadding:12});
-    if(!span)return false;
+    if(!span||span.t<0.015||span.t>0.985)return false;
     return !isCoastlineBridgeWalkable(id,x,z,{radius:Math.max(0,radius)+0.08,mode:'vehicle'});
   };
   // Keep the vehicle envelope on the visible deck instead of treating a rail
