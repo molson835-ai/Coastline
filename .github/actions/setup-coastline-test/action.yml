@@ -30,11 +30,7 @@ runs:
         key: coastline-playwright-${{ runner.os }}-node20-${{ hashFiles('package.json') }}
         restore-keys: |
           coastline-playwright-${{ runner.os }}-node20-
-    - name: Install Chromium and Linux dependencies
-      if: inputs.install-chromium == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+    - name: Ensure Chromium and Linux dependencies are installed
+      if: inputs.install-chromium == 'true'
       shell: bash
       run: npx playwright install --with-deps chromium
-    - name: Install Chromium system dependencies when browser is cached
-      if: inputs.install-chromium == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
-      shell: bash
-      run: npx playwright install-deps chromium
