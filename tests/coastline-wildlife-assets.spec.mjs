@@ -205,6 +205,8 @@ test('unrigged ostrich asset is skipped in favor of a compact animated procedura
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.proceduralFallback, true);
   assert.doesNotMatch(packageBuilder, /assets\/animals\/ostrich\.glb/, 'do not ship the unused 17 MB unrigged ostrich model');
   assert.match(loader, /config\?\.proceduralFallback/);
+  assert.match(loader, /template\?\.source === 'procedural-fallback'/, 'keep the live fallback instead of disposing a clone with shared resources');
+  assert.match(loader, /ostrich-tail-feather-instances/);
   assert.match(loader, /new THREE\.InstancedMesh/);
   assert.match(loader, /coastlineProceduralRig=\{legs,knees/);
   assert.match(loader, /rig\.wings/);

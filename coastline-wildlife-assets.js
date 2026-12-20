@@ -187,7 +187,9 @@ function makeFallbackOstrich(THREE) {
  for(let i=0;i<3;i++)add(head,'ostrich-crown-feather',new THREE.ConeGeometry(.027,.14,6),featherShade,[(i-1)*.045,.27,-.01],[1,1,1],[0,0,(i-1)*-.18]);
  const tail=new THREE.Group();tail.name='ostrich-tail';tail.position.set(0,1.27,-.47);g.add(tail);
  add(tail,'ostrich-tail-plume-base',new THREE.SphereGeometry(.16,10,8),white,[0,0,-.05],[.8,.55,1.1]);
- for(let i=0;i<7;i++)add(tail,'ostrich-tail-feather',plumeGeo,white,[(i-3)*.045,.03,-.16-Math.abs(i-3)*.018],[.8,1.1,.8],[Math.PI/2,0,(i-3)*.06]);
+ const tailPlumes=new THREE.InstancedMesh(plumeGeo,white,7);tailPlumes.name='ostrich-tail-feather-instances';
+ for(let i=0;i<7;i++){dummy.position.set((i-3)*.045,.03,-.16-Math.abs(i-3)*.018);dummy.rotation.set(Math.PI/2,0,(i-3)*.06);dummy.scale.set(.8,1.1,.8);dummy.updateMatrix();tailPlumes.setMatrixAt(i,dummy.matrix);}
+ tailPlumes.instanceMatrix.needsUpdate=true;tail.add(tailPlumes);
  const legs=[],knees=[];
  for(const x of [-.17,.17]){
    const leg=new THREE.Group();leg.name='ostrich-leg-'+(x<0?'left':'right');leg.position.set(x,.88,.02);g.add(leg);
@@ -494,7 +496,11 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
       for (const records of attached.values()) {
         for (const v of records) {
           const template = templates[v.kind];
-          if (template) installTemplate(v, template);
+          if (template?.source === 'procedural-fallback') {
+            // The fallback scene is already attached to this instance. Do not
+            // clone and dispose it: cloned groups share geometry/materials.
+            v.templateSource = 'procedural-fallback';
+          } else if (template) installTemplate(v, template);
         }
       }
       diagnostics.initialized = true;
