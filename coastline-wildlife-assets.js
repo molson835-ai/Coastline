@@ -31,18 +31,6 @@ export function shouldUpdateCoastlineWildlife(instanceWorldId, activeWorldId, mo
   return instanceWorldId === activeWorldId || mountedInActiveWorld === true;
 }
 
-export function rehomeCoastlineMountOwnership(v,{activeRoot,activeWorldId,attached}={}) {
-  if(!v?.occupied||!activeRoot||!activeWorldId||v.g?.parent!==activeRoot)return false;
-  if(v.worldRoot===activeRoot&&v.worldId===activeWorldId)return false;
-  const previous=attached?.get?.(v.worldRoot);
-  if(previous){const index=previous.indexOf(v);if(index>=0)previous.splice(index,1);}
-  const destination=attached?.get?.(activeRoot);
-  if(destination&&!destination.includes(v))destination.push(v);
-  v.worldRoot=activeRoot;v.worldId=activeWorldId;v.homeX=v.x;v.homeZ=v.z;
-  return true;
-}
-
-
 export function getCoastlineWildlifePlacementPlan(worldId) {
   if (worldId === 'city') {
     return [
@@ -373,8 +361,7 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
         else if (!v.animationActions.idle) v.animationActions.idle = action;
       }
       const firstAction=v.animationActions.idle||Object.values(v.animationActions)[0];
-      if(firstAction)v.animationActions.idle||=firstAction;
-      // Never alias an idle clip to walk/run: missing gait clips use the joint rig below.
+      if(firstAction){v.animationActions.idle||=firstAction;v.animationActions.walk||=firstAction;v.animationActions.run||=firstAction;}
       selectAnimation(v, 'idle');
     }
     v.templateSource = template.source;
@@ -460,7 +447,6 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
     const activeRoot = typeof window !== 'undefined' ? window.__coastlineActiveWorldRoot : null;
     let updated = 0, skippedInactive = 0;
     for (const v of wildlife) {
-      rehomeCoastlineMountOwnership(v,{activeRoot,activeWorldId,attached});
       const mountedInActiveWorld = Boolean(v.occupied && activeRoot && v.g?.parent === activeRoot);
       if (!shouldUpdateCoastlineWildlife(v.worldId, activeWorldId, mountedInActiveWorld)) { skippedInactive++; continue; }
       updated++;
@@ -487,14 +473,9 @@ export function createCoastlineWildlifeAssets({ THREE, vehicles, wildlife, world
   };
 
   const updateMountAnimation=(v,dt)=>{
-    if(!v)return;// Use each animal's own clips; procedural joint gait fills missing walk/run clips.
-    const gait=getCoastlineMountGait(v.kind,v.speed||0),state=gait?.state||'idle';
-    if(v.animationMixer){
-      if(v.animationActions[state]){selectAnimation(v,state);v.animationMixer.update(dt);return;}
-      const current=v.activeAction&&v.animationActions[v.activeAction];
-      if(current){current.fadeOut(.14);v.activeAction=null;}
-      v.animationMixer.update(dt);
-    }
+    if(!v)return;// Do not apply Warhorse clips to the ostrich: only its own compatible clips or its procedural gait are safe.
+    const gait=getCoastlineMountGait(v.kind,v.speed||0);
+    if(v.animationMixer){selectAnimation(v,gait?.state||'idle');v.animationMixer.update(dt);return;}
     const rig=v.proceduralRig;
     if(rig?.legs?.length){v.proceduralGaitPhase=(v.proceduralGaitPhase||0)+dt*(gait?.rate||1);const phase=v.proceduralGaitPhase,amp=gait?.amplitude||.02;
       rig.legs.forEach((leg,index)=>{const offset=v.kind==='horse'?(index===0||index===3?0:Math.PI):(index===0?0:Math.PI);leg.rotation.x=Math.sin(phase+offset)*amp;});
