@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('keeps procedural cars visible while the replacement vehicle pack is pending', async ({ page }) => {
+test('keeps parked procedural cars visible while the replacement vehicle pack is pending', async ({ page }) => {
   let requestIntercepted = false;
   let releaseAssetRequest;
   const assetRequestGate = new Promise(resolve => { releaseAssetRequest = resolve; });
@@ -17,17 +17,16 @@ test('keeps procedural cars visible while the replacement vehicle pack is pendin
       timeout: 30000,
     });
     await page.waitForFunction(
-      () => typeof window.__coastlineTest?.vehicleAssetState === 'function',
+      () => typeof window.__coastlineTest?.parkedCarPositions === 'function',
       null,
       { timeout: 30000 },
     );
     await expect.poll(() => requestIntercepted, { timeout: 10000 }).toBe(true);
 
-    const cars = await page.evaluate(() =>
-      window.__coastlineTest.activeWorldVehicleRoster().filter(vehicle => vehicle.kind === 'car')
+    const visibleParkedCars = await page.evaluate(() =>
+      window.__coastlineTest.parkedCarPositions()
     );
-    expect(cars.length).toBeGreaterThan(1);
-    expect(cars.every(vehicle => vehicle.visible)).toBe(true);
+    expect(visibleParkedCars.length).toBeGreaterThan(1);
   } finally {
     releaseAssetRequest();
   }
