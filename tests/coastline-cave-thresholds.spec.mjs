@@ -42,6 +42,30 @@ test('finds a doorway offset from the mountain bounding-box center without using
   assert.ok(result[2].x > 29 && result[2].x < 30);
 });
 
+test('finds authored doorways near either edge of a wide irregular mountain bound', () => {
+  const wideMountains = [
+    { id: 'left', bounds: { minX: 0, maxX: 20, minZ: 100, maxZ: 130 } },
+    { id: 'center', bounds: { minX: 30, maxX: 50, minZ: 101, maxZ: 131 } },
+    { id: 'right', bounds: { minX: 60, maxX: 80, minZ: 102, maxZ: 132 } },
+  ];
+  const doorways = [
+    { x: 2.2, z: 100 },
+    { x: 32.2, z: 101 },
+    { x: 62.2, z: 102 },
+  ];
+  const blocks = (x, z) => {
+    const index = x < 25 ? 0 : x < 55 ? 1 : 2;
+    const doorway = doorways[index];
+    return Math.abs(x - doorway.x) >= 1.6 || z < doorway.z || z > doorway.z + 4;
+  };
+  const result = deriveCaveEntranceThresholds({ mountains: wideMountains, blocks });
+  assert.deepEqual(result.map(item => item.id), ['left', 'center', 'right']);
+  result.forEach((item, index) => {
+    assert.ok(Math.abs(item.x - doorways[index].x) < 0.5);
+    assert.ok(Math.abs(item.z - doorways[index].z) < 0.5);
+  });
+});
+
 test('rejects authored mountain meshes that no longer appear left-to-right', () => {
   const reversed = mountains.map((item, index) => ({ ...item, bounds: mountains[2 - index].bounds }));
   assert.throws(() => deriveCaveEntranceThresholds({ mountains: reversed, blocks: () => false }), /not arranged left-to-right/);
