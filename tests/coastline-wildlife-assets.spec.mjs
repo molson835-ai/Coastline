@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   COASTLINE_WILDLIFE_ASSETS,
-  getCoastlineTargetScale,\n  rehomeCoastlineMountOwnership,
+  getCoastlineTargetScale,
+  rehomeCoastlineMountOwnership,
   getCoastlineWildlifePlacementPlan,
   isCoastlineCaveThreshold,
 } from '../coastline-wildlife-assets.js';
