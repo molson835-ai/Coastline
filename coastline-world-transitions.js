@@ -377,7 +377,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       const entryId=center?'waterfront-to-electric-dungeon':`waterfront-to-${entrance.id}-cave`;
       const returnId=center?'electric-dungeon-to-waterfront':`${entrance.id}-cave-to-waterfront`;
       manager.registerTransition({id:entryId,fromWorld:'waterfront',toWorld:'electric-lemonade-dungeon',trigger:'cave',spawn:'fixed',destinationSpawn:{x:entrance.x,y:floorY,z:entrance.z+3,rotationY:0},vehiclePolicy:'forbidden'});
-      manager.registerTransition({id:returnId,fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:entrance.x,y:floorY,z:entrance.z-4.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});
+      manager.registerTransition({id:returnId,fromWorld:'electric-lemonade-dungeon',toWorld:'waterfront',trigger:'cave',spawn:'fixed',destinationSpawn:{x:entrance.x,y:floorY,z:entrance.frontZ-4.5,rotationY:Math.PI},vehiclePolicy:'forbidden'});
     }
     caveTransitionsRegistered=true;
   };
@@ -579,7 +579,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       inwardDepth:3.0,
     });
     for(const entrance of caveEntrances){
-      if(surfaceCollision.blocks(entrance.x,entrance.z-4.5,0.45)){
+      if(surfaceCollision.blocks(entrance.x,entrance.frontZ-4.5,0.45)){
         throw new Error(`The return spawn for ${entrance.id} cave intersects visible stone`);
       }
     }

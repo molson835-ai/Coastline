@@ -25,21 +25,27 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     const centerX = (bounds.minX + bounds.maxX) / 2;
     const width = bounds.maxX - bounds.minX;
     const frontZ = bounds.minZ;
-    const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(8, (bounds.maxZ - frontZ) * 0.45));
+    const scanEnd = Math.min(bounds.maxZ, frontZ + Math.min(16, (bounds.maxZ - frontZ) * 0.65));
     const xStep = Math.max(0.25, Math.min(0.5, width / 24));
     const candidates = [];
+    let bestCandidate = null;
+    const totalSamples = (Math.floor(inwardDepth / sampleStep) + 1) * 3;
     const xCandidates = [centerX];
     for (let x = bounds.minX + width * 0.2; x <= bounds.maxX - width * 0.2 + 1e-8; x += xStep) xCandidates.push(x);
     xCandidates.sort((a, b) => Math.abs(a - centerX) - Math.abs(b - centerX));
     for (const x of xCandidates) {
       if (x - portalHalfExtent < bounds.minX || x + portalHalfExtent > bounds.maxX) continue;
       for (let candidate = frontZ; candidate <= scanEnd + 1e-8; candidate += sampleStep) {
-        let clear = true;
+        let clear = true, clearSamples = 0;
         for (let offset = 0; offset <= inwardDepth + 1e-8; offset += sampleStep) {
           for (const lateral of [-lateralClearance, 0, lateralClearance]) {
             if (blocks(x + lateral, candidate + offset, playerRadius)) { clear = false; break; }
+            clearSamples++;
           }
           if (!clear) break;
+        }
+        if (!bestCandidate || clearSamples > bestCandidate.clearSamples) {
+          bestCandidate = { x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), clearSamples };
         }
         if (clear) {
           candidates.push({ x: Number(x.toFixed(3)), z: Number(candidate.toFixed(3)), score: Math.abs(x - centerX) + (candidate - frontZ) * 0.1 });
@@ -49,8 +55,8 @@ export function deriveCaveEntranceThresholds({ mountains, blocks, radius = 2.25,
     }
     candidates.sort((a, b) => a.score - b.score);
     const selected = candidates[0];
-    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave`);
-    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, radius });
+    if (!selected) throw new Error(`No clear front-side doorway corridor found for ${id} cave (best ${bestCandidate?.clearSamples ?? 0}/${totalSamples} samples at x=${bestCandidate?.x ?? 'none'}, z=${bestCandidate?.z ?? 'none'}; scanned to z=${Number(scanEnd.toFixed(3))})`);
+    return Object.freeze({ id, label: mountain.label || `${id[0].toUpperCase()}${id.slice(1)} Cave`, x: selected.x, z: selected.z, frontZ: Number(frontZ.toFixed(3)), radius });
   });
   for (let index = 1; index < resolved.length; index++) {
     if (resolved[index].x <= resolved[index - 1].x) throw new Error('Approved cave mountain meshes are not arranged left-to-right');
