@@ -44,6 +44,7 @@ test('service worker precaches the complete transitive local import graph', asyn
     for (const dependency of imports) await visit(dependency);
   };
   await visit('game-v3.html');
+  for (const runtime of ['coastline-runtime-fix.js', 'coastline-stability-v8.js', 'car-customization.js', 'transition-manager-browser.js']) await visit(runtime);
   const core = worker.match(/const CORE=\[([\s\S]*?)\];/)?.[1] || '';
   const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
   const modules = [...visited].filter(path => path !== 'game-v3.html').map(path => './' + path);
