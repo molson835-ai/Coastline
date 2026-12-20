@@ -23,3 +23,12 @@ test('runtime scripts and styles refresh from network before using cached fallba
 test('non-runtime assets retain cache-first behavior for offline resilience', () => {
   assert.match(worker, /event\.respondWith\(caches\.match\(request\)\.then\(cached=>\{const network=fetch\(request\)/);
 });
+
+
+test('launcher never waits for service-worker control before opening the game', async () => {
+  const launcher = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(launcher, /addEventListener\(['"]controllerchange['"]/);
+  assert.doesNotMatch(launcher, /await new Promise/);
+  assert.match(launcher, /navigator\.serviceWorker\.register/);
+  assert.match(launcher, /location\.replace\(target\)/);
+});
