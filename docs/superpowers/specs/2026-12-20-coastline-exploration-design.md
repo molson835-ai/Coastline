@@ -109,6 +109,18 @@ Keep the browser-first Three.js runtime and selectively strengthen the shared wo
 - Every third-party asset/code license must be checked independently before adoption.
 - Automated checks must retain logs/screenshots/traces for failures where supported; visual art direction still requires a real-device review.
 
+
+## Cave asset audit (verified 2026-12-20)
+
+The current Waterfront GLB is titled **3 Evil Rock Mountains with Cave (Stylized)** and is licensed CC BY 4.0. Inspecting its actual GLB node/mesh metadata shows three mountain groups, but only one renderable mesh is named as a cave mesh (`CaveMountain1`); the other two renderable meshes are named with rock-mountain materials. Therefore, mountain count is not a valid proxy for cave-entrance count. The current three-entrance implementation incorrectly assigns one entrance to each mountain group, which explains why the side entrances have no genuine opening. The center entrance is also rejected by the current mesh-surface corridor probe, so its threshold/collision treatment still needs a real geometry and browser test rather than a guessed offset.
+
+- Existing asset source/license: https://sketchfab.com/3d-models/3-evil-rock-mountains-with-cave-stylized-c41cba36d5dd48b1a07241c353689709 — CC BY 4.0; the model page reports 149.8k triangles.
+- Candidate exterior: https://tevy.dev/models/cave-entrance — CC0 1.0; published LODs include 4,999-triangle and 1,296-triangle versions; its cave mouth is described as 6 m wide by 4 m high, with a passage that narrows and closes about 8 m in.
+- Candidate exterior: https://www.innerscene.com/tools/library/3d-parts/cave-entrance-rock-formation-598c765a — CC0; 2.7 MB GLB, 3.4 m wide by 2.7 m high cave mouth, 11.4 × 5.4 × 5.1 m overall.
+- Candidate modular interior kit: https://3dassets.dev/packs/cave-and-crystal-networks — CC0 1.0; 94 GLBs, 4.1 MB total, 76,614 triangles. It includes 2.9 m clear-width tunnels, T-junctions, chambers, and cave-mouth modules. All 94 assets are reported as AI-generated and use a pixel-textured style, so visual fit must be reviewed before adoption.
+
+No new asset has been copied into the repository or adopted. Treat these as candidates until geometry, visual fit, mobile cost, attribution, and local-cache behavior are independently verified. Prefer local vendoring over a new runtime CDN dependency when a supported binary-upload path is available.
+
 ## Implementation calls left to the builder
 
 - Keep current world coordinates and migrate one world consumer at a time.
