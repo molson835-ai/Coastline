@@ -22,6 +22,13 @@
 - Do not claim visual or real-device validation from headless tests.
 - Verify third-party code and asset licenses separately before reuse.
 
+## Verified implementation status — 2026-12-20
+
+- **Task 1: startup/cache reliability — partially complete.** PR #158 is merged. The launcher no longer waits for service-worker control, and the active local import graph is required in the versioned cache. Automated engine/system/browser checks passed at merge. The originally proposed persistent-context first-launch/update/failed-install matrix and real Android validation are not evidenced as complete; keep those as follow-up validation rather than marking the entire task done.
+- **Task 2: shared traversal — in progress.** PR #163 is merged and establishes a single authored bridge-span contract for the three rope bridges and their world-side approaches. PR #164 centralizes lateral vehicle clamping in that contract. Its first engine run exposed one stale source-regex assertion that expected the removed inline implementation; the assertion was updated on the PR branch and must pass on the corrected exact head before merge. Bridge CI is not a substitute for physical phone traversal validation.
+- **Cave investigation — blocked, PR #155 remains unmerged.** The latest verified browser run failed because the center cave had no clear corridor in the collision index (`tested=1419`, `blocked=722`; first reported obstruction near `x=520.689,z=540.897`, +Z). This does not prove the visible GLB has no opening; it proves the current bounds-based candidate search plus collision index cannot establish a traversable portal. Do not widen scan limits or hardcode a threshold to silence the failure. Next inspect the actual transformed GLB mesh topology and collision-sampling behavior; if the asset does not provide three suitable openings, use deliberately authored modular portal geometry/collision that matches the visible result. Each entrance, interior floor, and return spawn must be validated independently.
+- **Release evidence:** PR #158, #160, #161, and #163 are merged. PR #155 is still blocked. PR #164 is awaiting corrected-head CI. No production deployment or real-device cave playtest is claimed by this status update.
+
 ## Review Focus
 
 - **Stale persistent service-worker state:** a previous cache generation must not strand the game or erase unrelated app data; test installation failure and update recovery in a persistent browser context.
@@ -47,9 +54,9 @@
 
 - [ ] Add a persistent-context browser regression for first launch, repeat launch, worker update, and failed required asset installation.
 - [ ] Run it and confirm the test fails on the current main behavior.
-- [ ] Implement non-blocking launcher navigation and fail-safe versioned cache installation.
-- [ ] Run `npm run test:engine` and `npm run test:gameplay`.
-- [ ] Record remaining limits: preview deployment is not production; real Android profile validation is still required.
+- [x] Implement non-blocking launcher navigation and fail-safe versioned cache installation (PR #158 merged).
+- [x] Run automated engine/system/browser checks on the merged implementation (PR #158 CI passed).
+- [ ] Complete the full persistent-context first-launch/repeat-launch/update/required-install-failure matrix and real Android profile validation.
 
 ### Task 2: Shared traversal and world truth
 
@@ -67,10 +74,10 @@
 - Reuse `createWorldRootRegistry({ THREE, scene })` and `createCoastlineWorldTransitions(...)`.
 
 - [ ] Add failing tests for walkable corridors at all authored cave portals and both sides of each transition.
-- [ ] Add tests that visible bridge/path geometry, collision clearance, and return spawns agree.
-- [ ] Make the smallest world-data or collider correction that satisfies the tests.
-- [ ] Run `npm run test:engine` and the relevant Playwright cave/transition tests.
-- [ ] Confirm no existing building, road, bridge, or island collision regression.
+- [x] Add and merge shared bridge-span/walkability contracts with focused coverage for all three bridge spans and both world-side approaches (PR #163).
+- [ ] Centralize bridge vehicle clamping through the shared contract (PR #164; corrected-head CI pending).
+- [ ] Validate visible bridge/path geometry, collision clearance, and return spawns in browser scenarios and on a phone; do not infer physical traversal from unit tests alone.
+- [ ] Finish cave/transition parity and confirm no building, road, bridge, or island collision regression.
 
 ### Task 3: Secret progression as pure data
 
@@ -122,7 +129,8 @@
 - Derive portal dimensions and normals from transformed authored geometry when GLB geometry is the source.
 - Keep the collision contract and CTM spawn/return contract in the same tested world-space frame.
 
-- [ ] Inspect the authored GLB hierarchy and prove each proposed entrance has actual open geometry; do not equate mountain count with cave count.
+- [ ] Inspect the authored GLB hierarchy and prove each proposed entrance has actual open geometry; PR #155's ancestor-name resolution is not sufficient evidence of an open portal.
+- [ ] Explain and fix the center-entrance collision-index failure from the latest browser run before re-enabling any cave transition.
 - [ ] Decide whether to duplicate/author openings or adopt verified CC0 entrance assets; review the pixel-textured 3DAssets kit against Coastline's art direction before use.
 - [ ] Validate each of the three cave entrances independently with walkable approach corridors.
 - [ ] Validate each cave interior floor and every exit/return spawn.
