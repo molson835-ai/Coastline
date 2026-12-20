@@ -40,12 +40,12 @@ test('runtime keeps mount engine and road noise muted and synthesizes hoof/footf
   assert.ok(game.includes('getCoastlineAnimalAudioProfile'));
   assert.ok(game.includes('animalNoiseBuffer'));
   assert.ok(game.includes("filter.type='lowpass'"));
-  assert.ok(game.includes("vehicle?.isMount||getCoastlineMountProfile(vehicle.kind)"));
+  assert.ok(game.includes("vehicle&&(vehicle.isMount||getCoastlineMountProfile(vehicle.kind))"));
   assert.ok(wildlife.includes('updateMountAnimation(v,dt)'));
   assert.ok(wildlife.includes('getCoastlineMountGait'));
   assert.ok(!wildlife.includes('v.animationActions.walk||=firstAction'));
   assert.ok(!wildlife.includes('v.animationActions.run||=firstAction'));
-  assert.ok(wildlife.includes('hasRequestedClip'));
+  assert.ok(wildlife.includes('v.animationActions[state]'));
   assert.ok(wildlife.includes('proceduralGaitPhase'));
 });
 
