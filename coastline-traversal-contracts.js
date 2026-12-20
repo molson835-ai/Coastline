@@ -10,7 +10,7 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
     id: 'city-island',
     worlds: Object.freeze(['city', 'island']),
     axis: 'z',
-    center: 0,
+    center: Object.freeze({ city: 0, island: 500 }),
     start: -750,
     direction: -1,
     length: 100,
@@ -46,7 +46,9 @@ export function getCoastlineBridgeSpanAt(worldId, x, z, { lateralPadding = 0, lo
     const along = span.axis === 'x' ? x : z;
     const across = span.axis === 'x' ? z : x;
     const t = ((along - span.start) * span.direction) / span.length;
-    const lateral = across - span.center;
+    const center = typeof span.center === 'number' ? span.center : span.center[worldId];
+    if (!Number.isFinite(center)) continue;
+    const lateral = across - center;
     if (t < -longitudinalPadding / span.length || t > 1 + longitudinalPadding / span.length || Math.abs(lateral) > span.width / 2 + lateralPadding) continue;
     return Object.freeze({
       id: span.id,
