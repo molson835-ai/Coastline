@@ -6,11 +6,17 @@ on:
       - main
       - fix/ctm-directional-trigger-traffic-lanes
       - 'perf/**'
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches:
       - main
       - feat/ctm-world2-live-integration
       - 'perf/**'
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
   schedule:
     - cron: '17 */6 * * *'
@@ -29,11 +35,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install test dependencies
-        run: npm install
+      - uses: ./.github/actions/setup-coastline-test
       - name: Run engine, culling, and transition manager tests
         run: npm run test:engine
 
@@ -42,31 +44,25 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install test dependencies
-        run: npm install
+      - uses: ./.github/actions/setup-coastline-test
       - name: Run deterministic system tests
         run: npm run test:systems
 
   browser-smoke-test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - name: Set up cached browser test environment
+        uses: ./.github/actions/setup-coastline-test
         with:
-          node-version: 20
-
-      - name: Install test dependencies
-        run: npm install
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+          install-chromium: 'true'
 
       - name: Preinstall local web server
         run: npm install --global http-server@14.1.1
@@ -84,13 +80,13 @@ jobs:
       - name: Run gameplay browser tests
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
-        run: npm run test:gameplay
+        run: npm run test:gameplay -- --shard=${{ matrix.shard }}/2
 
       - name: Upload test report and traces
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coastline-gameplay-report
+          name: coastline-gameplay-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/

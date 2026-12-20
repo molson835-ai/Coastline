@@ -1,0 +1,36 @@
+name: Coastline test environment
+description: Set up Node, reuse npm and Playwright browser caches, and install test dependencies.
+inputs:
+  install-chromium:
+    description: Install Chromium and its Linux dependencies for browser tests.
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Restore npm download cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.npm
+        key: coastline-npm-${{ runner.os }}-node20-${{ hashFiles('package.json') }}
+        restore-keys: |
+          coastline-npm-${{ runner.os }}-node20-
+    - name: Install project dependencies
+      shell: bash
+      run: npm install --prefer-offline --no-audit --no-fund
+    - name: Restore Playwright Chromium cache
+      if: inputs.install-chromium == 'true'
+      id: playwright-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: coastline-playwright-${{ runner.os }}-node20-${{ hashFiles('package.json') }}
+        restore-keys: |
+          coastline-playwright-${{ runner.os }}-node20-
+    - name: Ensure Chromium and Linux dependencies are installed
+      if: inputs.install-chromium == 'true'
+      shell: bash
+      run: npx playwright install --with-deps chromium
