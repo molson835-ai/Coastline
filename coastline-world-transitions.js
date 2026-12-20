@@ -197,17 +197,9 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   // landings are intentionally excluded so transitions remain approachable.
   window.__coastlineBridgeSideBlocked=(x,z,radius=0)=>{
     const id=window.__coastlineActiveWorldId;
-    const half=COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth/2;
-    const inset=Math.max(0,radius)+0.08;
-    if(id==='city'&&Math.abs(x)<=12&&z>=CITY_BRIDGE_END_Z+1.5&&z<=CITY_BRIDGE_START_Z-1.5)
-      return Math.abs(x)>half-inset;
-    if(id==='island'&&Math.abs(x-ISLAND_CENTER.x)<=12&&z>=ISLAND_BRIDGE_END_Z+1.5&&z<=ISLAND_BRIDGE_START_Z-1.5)
-      return Math.abs(x-ISLAND_CENTER.x)>half-inset;
-    if((id==='island'||id==='waterfront')&&x>=611.5&&x<=708.5)
-      return Math.abs(z-500)>half-inset;
-    if((id==='waterfront'||id==='port')&&x>=291.5&&x<=388.5)
-      return Math.abs(z-500)>half-inset;
-    return false;
+    const span=getCoastlineBridgeSpanAt(id,x,z,{lateralPadding:12,longitudinalPadding:1.5});
+    if(!span)return false;
+    return !isCoastlineBridgeWalkable(id,x,z,{radius:Math.max(0,radius)+0.08,mode:'vehicle'});
   };
   // Keep the vehicle envelope on the visible deck instead of treating a rail
   // touch as a hard obstacle. The longitudinal coordinate is never clamped.
