@@ -39,7 +39,7 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
 ]);
 
 /** Return the authored bridge span and its local coordinates, or null off-deck. */
-export function getCoastlineBridgeSpanAt(worldId, x, z) {
+export function getCoastlineBridgeSpanAt(worldId, x, z, { lateralPadding = 0, longitudinalPadding = 0 } = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
   for (const span of COASTLINE_BRIDGE_SPANS) {
     if (!span.worlds.includes(worldId)) continue;
@@ -47,7 +47,7 @@ export function getCoastlineBridgeSpanAt(worldId, x, z) {
     const across = span.axis === 'x' ? z : x;
     const t = ((along - span.start) * span.direction) / span.length;
     const lateral = across - span.center;
-    if (t < 0 || t > 1 || Math.abs(lateral) > span.width / 2) continue;
+    if (t < -longitudinalPadding / span.length || t > 1 + longitudinalPadding / span.length || Math.abs(lateral) > span.width / 2 + lateralPadding) continue;
     return Object.freeze({
       id: span.id,
       axis: span.axis,
@@ -65,7 +65,7 @@ export function getCoastlineBridgeSpanAt(worldId, x, z) {
  * horizontal clearance; non-walking modes can be excluded by the caller.
  */
 export function isCoastlineBridgeWalkable(worldId, x, z, { radius = 0, mode = 'on-foot' } = {}) {
-  if (mode !== 'on-foot' || !Number.isFinite(radius) || radius < 0) return false;
+  if (!['on-foot', 'vehicle'].includes(mode) || !Number.isFinite(radius) || radius < 0) return false;
   const span = getCoastlineBridgeSpanAt(worldId, x, z);
   if (!span) return false;
   return Math.abs(span.lateral) + radius + 0.08 <= span.width / 2;
