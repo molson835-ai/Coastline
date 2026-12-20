@@ -23,3 +23,45 @@ test('runtime scripts and styles refresh from network before using cached fallba
 test('non-runtime assets retain cache-first behavior for offline resilience', () => {
   assert.match(worker, /event\.respondWith\(caches\.match\(request\)\.then\(cached=>\{const network=fetch\(request\)/);
 });
+
+
+test('launcher never waits for service-worker control before opening the game', async () => {
+  const launcher = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(launcher, /addEventListener\(['"]controllerchange['"]/);
+  assert.doesNotMatch(launcher, /await new Promise/);
+  assert.match(launcher, /navigator\.serviceWorker\.register/);
+  assert.match(launcher, /location\.replace\(target\)/);
+});
+
+
+test('service worker precaches the complete transitive local import graph', async () => {
+  const visited = new Set();
+  const visit = async path => {
+    if (visited.has(path)) return;
+    visited.add(path);
+    const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+    const imports = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*)['"]\.\/([^'"]+)['"]/g)].map(match => match[1]);
+    for (const dependency of imports) await visit(dependency);
+  };
+  await visit('game-v3.html');
+  for (const runtime of ['coastline-runtime-fix.js', 'coastline-stability-v8.js', 'car-customization.js', 'transition-manager-browser.js']) await visit(runtime);
+  const core = worker.match(/const CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const modules = [...visited].filter(path => path !== 'game-v3.html').map(path => './' + path);
+  const missingCore = modules.filter(path => !core.includes("'" + path + "'"));
+  const missingRequired = modules.filter(path => !required.includes("'" + path + "'"));
+  assert.deepEqual(missingCore, [], 'all transitive local modules must be included in the core cache');
+  assert.deepEqual(missingRequired, [], 'all transitive local modules must be required before a new cache generation activates');
+});
+
+
+test('service worker protects the active import graph and tolerates optional precache failures', async () => {
+  const game = await readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  const imports = [...game.matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)].map(match => './' + match[1]);
+  const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const missing = [...new Set(imports)].filter(path => !required.includes("'" + path + "'"));
+  assert.deepEqual(missing, [], 'every active local module import must be a required cached asset');
+  assert.match(worker, /Promise\.allSettled\(CORE\.filter\(url=>!REQUIRED_CORE\.includes\(url\)\)\.map\(url=>cache\.add\(url\)\)\)/);
+  assert.match(worker, /Promise\.all\(REQUIRED_CORE\.map\(url=>cache\.add\(url\)\)\)/);
+  assert.doesNotMatch(worker, /cache\.addAll\(CORE\)\.catch\(\(\)=>\{\}\)/);
+});
