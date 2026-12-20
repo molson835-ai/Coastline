@@ -32,3 +32,12 @@ test('launcher never waits for service-worker control before opening the game', 
   assert.match(launcher, /navigator\.serviceWorker\.register/);
   assert.match(launcher, /location\.replace\(target\)/);
 });
+
+
+test('service worker precaches every local module imported by the active game', async () => {
+  const game = await readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  const imports = [...game.matchAll(/\bfrom\s+['"]\.\/([^'"]+)['"]/g)].map(match => './' + match[1]);
+  const core = worker.match(/const CORE=\[([\s\S]*?)\];/)?.[1] || '';
+  const missing = [...new Set(imports)].filter(path => !core.includes("'" + path + "'"));
+  assert.deepEqual(missing, [], 'every local module in the active game import graph must be included in the offline core cache');
+});
