@@ -726,6 +726,15 @@ function createDiscoveryProp(site){
     addDiscoveryPart(group,discoveryGeometry.ring,discoveryMaterials.ink,0,.153,0,[.72,.72,.72]);
     addDiscoveryPart(group,discoveryGeometry.sphere,discoveryMaterials.paper,0,.155,0,[.035,.035,.012]);
   }else if(site.visual==='viewfinder'){
+    if(site.id==='forgotten-overlook'){
+      box(discoveryMaterials.wood,0,.12,0,4.2,.24,3.4);
+      for(const side of [-1,1]){
+        box(discoveryMaterials.wood,side*1.98,.62,0,.12,.8,3.25);
+        box(discoveryMaterials.wood,side*1.98,1.06,0,.18,.14,3.25);
+      }
+      box(discoveryMaterials.wood,0,.62,-1.58,4.0,.8,.12);
+      box(discoveryMaterials.brass,0,1.08,-1.48,1.3,.22,.08);
+    }
     pole(discoveryMaterials.wood,0,.43,0,.045,.84,.045);
     box(discoveryMaterials.dark,0,.84,0,.42,.07,.12);
     addDiscoveryPart(group,discoveryGeometry.lens,discoveryMaterials.brass,-.12,.86,.06,[1,1,1],[Math.PI/2,0,0]);
