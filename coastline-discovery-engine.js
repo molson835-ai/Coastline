@@ -4,13 +4,32 @@ const freezeEntry = entry => Object.freeze({
   ...entry,
   anchor: Object.freeze({ ...entry.anchor }),
   requires: Object.freeze([]),
+  secretStage: entry.secretStage ? Object.freeze({ ...entry.secretStage, action: Object.freeze({ ...entry.secretStage.action }) }) : null,
 });
 
 export const DISCOVERY_CATALOG = Object.freeze([
   freezeEntry({
+    id: 'creekside-light', title: 'The Creekside Glimmer', visual: 'glimmer', region: 'countryside',
+    anchor: { x: -550, z: 470 }, maxPlacementDrift: 24,
+    note: 'A cold blue light flickers beyond the last marked road. There is no engine, no building, and no obvious source — only a faint pulse between the trees.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'distant-glimmer', action: { type: 'observe', targetId: 'creekside-light' } },
+  }),
+  freezeEntry({
     id: 'creekside-radio', title: 'Creekside Radio', visual: 'radio', region: 'countryside',
     anchor: { x: -565, z: 545 },
     note: 'The radio still catches a fragment of a local broadcast. A calm voice reads a road number, then thanks someone for keeping the creek crossing clear.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'radio-fragment', action: { type: 'inspect', targetId: 'creekside-radio' } },
+  }),
+  freezeEntry({
+    id: 'old-access-road', title: 'The Old Access Road', visual: 'trail-marker', region: 'countryside',
+    anchor: { x: -350, z: 640 },
+    note: 'A weathered marker points toward a neglected access road. The track is easy to miss, but the view beyond the trees suggests someone once kept it open for a reason.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'old-access-road', action: { type: 'discover', targetId: 'old-access-road' } },
+  }),
+  freezeEntry({
+    id: 'creekside-overlook', title: 'The Overlook Above the Creek', visual: 'viewfinder', region: 'countryside',
+    anchor: { x: -288, z: 654 }, secretReward: true,
+    note: 'The old trail ends at a quiet timber platform above the creek valley. Scratched into the railing: “If you can still find this place, it means the path was worth keeping.” From here, the creek bends through the trees and the old road disappears beneath the ridge.',
   }),
   freezeEntry({
     id: 'brass-key', title: 'The Brass Key', visual: 'key', region: 'countryside',
@@ -73,11 +92,14 @@ export function chooseDiscoveryPlacements({
   const spokes = 24;
 
   for (const entry of DISCOVERY_CATALOG) {
+    if (entry.secretReward) continue;
     const rotation = seededUnit(seed, `${entry.id}:angle`) * Math.PI * 2;
     let accepted = null;
 
     for (let ring = 0; ring <= rings && !accepted; ring++) {
       const radius = ring * 12;
+      const maxDrift = Number.isFinite(entry.maxPlacementDrift) ? Math.max(0, entry.maxPlacementDrift) : rings * 12;
+      if (radius > maxDrift) continue;
       const count = ring === 0 ? 1 : spokes;
       for (let spoke = 0; spoke < count; spoke++) {
         const angle = rotation + (spoke / spokes) * Math.PI * 2;
