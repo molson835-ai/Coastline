@@ -61,6 +61,7 @@ export function chooseDiscoveryPlacements({
   worldModel,
   isBlocked,
   minSpacing = 64,
+  entries = DISCOVERY_CATALOG,
 } = {}) {
   if (!worldModel || typeof worldModel.inBounds !== 'function'
     || typeof worldModel.regionAt !== 'function'
@@ -72,7 +73,13 @@ export function chooseDiscoveryPlacements({
   const rings = 12;
   const spokes = 24;
 
-  for (const entry of DISCOVERY_CATALOG) {
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (!entry || typeof entry.id !== 'string' || !entry.id.trim()
+      || typeof entry.title !== 'string' || !entry.title.trim()
+      || typeof entry.visual !== 'string' || !entry.visual.trim()
+      || typeof entry.note !== 'string' || !entry.note.trim()
+      || typeof entry.region !== 'string' || !entry.region.trim() || !entry.anchor
+      || !Number.isFinite(entry.anchor.x) || !Number.isFinite(entry.anchor.z)) continue;
     const rotation = seededUnit(seed, `${entry.id}:angle`) * Math.PI * 2;
     let accepted = null;
 

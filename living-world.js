@@ -97,6 +97,7 @@ export function createLivingWorldReplayability({ seed = 'coastline', initialMemo
       return result;
     },
     completedSecretStageIds: secretId => secretGraph.completedStageIds(secretId),
+    secretStages: secretId => secretGraph.stages(secretId),
     snapshot: () => memory.snapshot(),
     rules: replayabilityRules,
   });

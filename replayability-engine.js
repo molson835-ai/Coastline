@@ -108,20 +108,20 @@ export function createEncounterDirector({ seed = 'coastline', templates = ENCOUN
 export const MYSTERY_SEEDS = Object.freeze([
   Object.freeze({ id: 'creekside-lights', title: 'Lights Beyond the Creek', stages: Object.freeze([
     Object.freeze({
-      id: 'distant-glimmer', clue: 'A light appears where no road is marked.', unlock: 'listen-at-night',
+      id: 'distant-glimmer', noteTitle: 'A Light Beyond the Creek', clue: 'A light appears where no road is marked.', unlock: 'listen-at-night',
       regions: Object.freeze(['countryside']), requires: Object.freeze([]), requiresFlags: Object.freeze([]),
       action: Object.freeze({ type: 'observe', targetId: 'creekside-light' }),
       unlockFlags: Object.freeze(['listen-at-night', 'creekside-light-observed']),
     }),
     Object.freeze({
-      id: 'radio-fragment', clue: 'A broken radio repeats a road number.', unlock: 'follow-road-number',
+      id: 'radio-fragment', noteTitle: 'A Voice on the Radio', clue: 'A broken radio repeats a road number.', unlock: 'follow-road-number',
       regions: Object.freeze(['countryside']), requires: Object.freeze(['distant-glimmer']),
       requiresFlags: Object.freeze(['creekside-light-observed']),
       action: Object.freeze({ type: 'inspect', targetId: 'creekside-radio' }),
       unlockFlags: Object.freeze(['follow-road-number', 'creekside-radio-decoded']),
     }),
     Object.freeze({
-      id: 'old-access-road', clue: 'A neglected access road hides behind the trees.', unlock: 'discover-hidden-place',
+      id: 'old-access-road', noteTitle: 'The Old Access Road', clue: 'A neglected access road hides behind the trees.', unlock: 'discover-hidden-place',
       regions: Object.freeze(['countryside']), requires: Object.freeze(['radio-fragment']),
       requiresFlags: Object.freeze(['creekside-radio-decoded']),
       action: Object.freeze({ type: 'discover', targetId: 'old-access-road' }),
