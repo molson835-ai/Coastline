@@ -30,6 +30,7 @@ const THREE = {
   RepeatWrapping: 'repeat',
   SRGBColorSpace: 'srgb',
   NearestMipmapNearestFilter: 'nearest-mipmap-nearest',
+  NearestMipmapLinearFilter: 'nearest-mipmap-linear',
 };
 
 test('retro-comic palette is a frozen set of readable Coastline color tokens', () => {
@@ -74,12 +75,12 @@ test('retro-comic surface textures use deterministic four-pixel blocks and neare
   assert.deepEqual(pixel(0, 0), pixel(3, 3));
   assert.notDeepEqual(pixel(0, 0), pixel(4, 0));
   assert.equal(texture.magFilter, THREE.NearestFilter);
-  assert.equal(texture.minFilter, THREE.NearestMipmapNearestFilter);
+  assert.equal(texture.minFilter, THREE.NearestMipmapLinearFilter);
   assert.equal(texture.generateMipmaps, true);
   assert.equal(texture.colorSpace, THREE.SRGBColorSpace);
   assert.equal(texture.wrapS, THREE.RepeatWrapping);
   assert.equal(texture.wrapT, THREE.RepeatWrapping);
   assert.equal(texture.userData.coastlinePixelBlockSize, 4);
-  assert.equal(texture.repeat.x, 72);
-  assert.equal(texture.repeat.y, 72);
+  assert.equal(texture.repeat.x, 32);
+  assert.equal(texture.repeat.y, 32);
 });
