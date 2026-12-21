@@ -77,6 +77,14 @@ test('throttles repeated culling passes and reports per-kind counts', () => {
   assert.equal(updated.byKind.pedestrian.hidden, 1);
 });
 
+test('city LOD keeps distant landmarks and trees in proxy range with frequent updates', async () => {
+  const fs = await import('node:fs/promises');
+  const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /detailDistance:440,renderDistance:1320,shadowDistance:210/);
+  assert.match(game, /detailDistance:340,renderDistance:1180,shadowDistance:150/);
+  assert.match(game, /intervalMs:75,hysteresis:32/);
+});
+
 test('limits detailed shadow casters by distance without hiding nearby geometry', () => {
   const building = entry('building-shadow', 20, 0, { detailDistance: 100, renderDistance: 100 });
   const wall = { castShadow: true };

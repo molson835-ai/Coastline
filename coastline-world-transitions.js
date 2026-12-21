@@ -37,14 +37,18 @@ export function coastlineRopeBridgeDeckY(baseY, t) {
   return baseY + 0.02 - Math.sin(Math.PI * along) * COASTLINE_ROPE_BRIDGE_CONFIG.deckSag;
 }
 
-function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100, name = 'coastal-link' }) {
+function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100, name = 'coastal-link', gradientMap = null }) {
   const width = COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth;
   const group = new THREE.Group();
   group.name = `coastline-bridge-rope-single-lane-${name}`;
   const alongZ = axis === 'z';
-  const plankMaterial = new THREE.MeshStandardMaterial({ color: 0x6e5139, roughness: 0.96 });
-  const ropeMaterial = new THREE.MeshStandardMaterial({ color: 0x4b3829, roughness: 0.98 });
-  const postMaterial = new THREE.MeshStandardMaterial({ color: 0x684a32, roughness: 0.94 });
+  const woodMaterial = (color) => gradientMap
+    ? new THREE.MeshToonMaterial({ color, gradientMap, flatShading: true })
+    : new THREE.MeshStandardMaterial({ color, roughness: 0.96 });
+  const plankMaterial = woodMaterial(0x9a7048);
+  const ropeMaterial = woodMaterial(0x44313a);
+  const postMaterial = woodMaterial(0x80583b);
+  const stringerMaterial = woodMaterial(0x302936);
   const waterMaterial = new THREE.MeshStandardMaterial({ color: 0x176b80, roughness: 0.34, metalness: 0.08 });
 
   // A small ocean patch also covers the outer end of the City approach bridge.
@@ -87,8 +91,39 @@ function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100
   planks.computeBoundingSphere();
   group.add(planks);
 
+  // Chunky dark side stringers give the narrow deck a readable pixel-art silhouette
+  // at mobile viewing distances, while following the same sag profile as the planks.
+  const stringers = new THREE.InstancedMesh(
+    alongZ ? new THREE.BoxGeometry(0.24, 0.34, plankLength) : new THREE.BoxGeometry(plankLength, 0.34, 0.24),
+    stringerMaterial,
+    plankCount * 2
+  );
+  stringers.name = `coastline-bridge-side-stringers-${name}`;
+  stringers.castShadow = true;
+  stringers.receiveShadow = true;
+  let stringerIndex = 0;
+  for (let i = 0; i < plankCount; i++) {
+    const t = (i + 0.5) / plankCount;
+    const along = direction * length * t;
+    const x = alongZ ? origin.x : origin.x + along;
+    const z = alongZ ? origin.z + along : origin.z;
+    for (const side of [-1, 1]) {
+      dummy.position.set(
+        x + (alongZ ? side * (width / 2 - 0.12) : 0),
+        y - 0.02 - sagAt(t),
+        z + (alongZ ? 0 : side * (width / 2 - 0.12))
+      );
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      stringers.setMatrixAt(stringerIndex++, dummy.matrix);
+    }
+  }
+  stringers.instanceMatrix.needsUpdate = true;
+  stringers.computeBoundingSphere();
+  group.add(stringers);
+
   const postCount = Math.ceil(length / COASTLINE_ROPE_BRIDGE_CONFIG.postSpacing) + 1;
-  const postGeometry = new THREE.BoxGeometry(0.2, 1.55, 0.2);
+  const postGeometry = new THREE.BoxGeometry(0.3, 1.9, 0.3);
   const posts = new THREE.InstancedMesh(postGeometry, postMaterial, postCount * 2);
   posts.name = `coastline-bridge-rope-posts-${name}`;
   posts.castShadow = true;
@@ -102,7 +137,7 @@ function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100
     for (const side of [-1, 1]) {
       dummy.position.set(
         x + (alongZ ? side * (width / 2 - 0.12) : 0),
-        deckY + 0.78,
+        deckY + 0.95,
         z + (alongZ ? 0 : side * (width / 2 - 0.12))
       );
       dummy.rotation.set(0, 0, 0);
@@ -127,7 +162,7 @@ function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100
       }
       const curve = new THREE.CatmullRomCurve3(points);
       const rope = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 64, COASTLINE_ROPE_BRIDGE_CONFIG.ropeRadius, 5, false),
+        new THREE.TubeGeometry(curve, 64, Math.max(COASTLINE_ROPE_BRIDGE_CONFIG.ropeRadius, 0.075), 5, false),
         ropeMaterial
       );
       rope.name = `coastline-bridge-rope-${name}-${side}-${rail.height}`;
@@ -161,21 +196,21 @@ function buildRopeBridge(THREE, root, { axis, origin, direction, y, length = 100
   return group;
 }
 
-function addBridge(THREE, root, { x, startZ, y, length = 100 }) {
+function addBridge(THREE, root, { x, startZ, y, length = 100, gradientMap = null }) {
   return buildRopeBridge(THREE, root, {
-    axis: 'z', origin: { x, z: startZ }, direction: -1, y, length, name: 'city-island',
+    axis: 'z', origin: { x, z: startZ }, direction: -1, y, length, name: 'city-island', gradientMap,
   });
 }
 
-function addSideBridge(THREE, root, { edgeX, z, y, length = 100, direction = 1, name = 'coastal-link' }) {
+function addSideBridge(THREE, root, { edgeX, z, y, length = 100, direction = 1, name = 'coastal-link', gradientMap = null }) {
   return buildRopeBridge(THREE, root, {
-    axis: 'x', origin: { x: edgeX, z }, direction, y, length, name,
+    axis: 'x', origin: { x: edgeX, z }, direction, y, length, name, gradientMap,
   });
 }
 
 function createRoundedSquareShape(THREE, halfExtent=110, cornerRadius=20) { const edge=halfExtent,inner=edge-cornerRadius,shape=new THREE.Shape(); shape.moveTo(-inner,-edge);shape.lineTo(inner,-edge);shape.quadraticCurveTo(edge,-edge,edge,-inner);shape.lineTo(edge,inner);shape.quadraticCurveTo(edge,edge,inner,edge);shape.lineTo(-inner,edge);shape.quadraticCurveTo(-edge,edge,-edge,inner);shape.lineTo(-edge,-inner);shape.quadraticCurveTo(-edge,-edge,-inner,-edge);return shape; }
 
-export function createCoastlineWorldTransitions({ THREE, scene, roots, player, vehicles, avatar, groundY }) {
+export function createCoastlineWorldTransitions({ THREE, scene, roots, player, vehicles, avatar, groundY, gradientMap = null }) {
   const ISLAND_CENTER=Object.freeze({x:500,z:500}), ISLAND_BOUNDS=Object.freeze({minX:390,maxX:610,minZ:390,maxZ:610,width:220,depth:220}), BRIDGE_LENGTH=100;
   const ISLAND_BRIDGE_START_Z=ISLAND_BOUNDS.minZ, ISLAND_BRIDGE_END_Z=ISLAND_BRIDGE_START_Z-BRIDGE_LENGTH;
   const CITY_MAP_EDGE_Z=-750, CITY_BRIDGE_START_Z=CITY_MAP_EDGE_Z, CITY_BRIDGE_END_Z=CITY_BRIDGE_START_Z-BRIDGE_LENGTH;
@@ -344,10 +379,10 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   );
   const moveActiveActor=root=>{const actor=activeActor();if(avatar&&avatar.parent!==root)root.add(avatar);const vehicleToMove=player.mode==='vehicle'&&player.vehicle?player.vehicle:(root?.name==='coastline-homey-garage-interior'?garageVehicle:null);if(vehicleToMove?.g&&vehicleToMove.g.parent!==root)root.add(vehicleToMove.g);if(actor&&actor.parent!==root)root.add(actor);if(vehicleToMove)makeVehicleRenderable(vehicleToMove);};
   const applySnapshot=(snapshot,root,spawn=null)=>{if(!snapshot)return;const state=snapshot.player?snapshot:{player:snapshot},playerState=state.player||{},position=playerState.position||{};player.mode=playerState.mode||player.mode;player.x=finiteOr(position.x,player.x);player.y=finiteOr(position.y,0);player.z=finiteOr(position.z,player.z);player.heading=finiteOr(playerState.rotationY,player.heading);if(Number.isInteger(state.vehicleIndex)&&state.vehicleIndex>=0&&vehicles[state.vehicleIndex])player.vehicle=vehicles[state.vehicleIndex];const vehicle=player.vehicle;if(vehicle&&state.vehicle&&(player.mode==='vehicle'||state.vehicleIndex>=0)){const vehicleState=state.vehicle;vehicle.x=finiteOr(vehicleState.position?.x,player.x);vehicle.z=finiteOr(vehicleState.position?.z,player.z);vehicle.heading=finiteOr(vehicleState.heading,finiteOr(vehicleState.rotationY,player.heading));vehicle.speed=finiteOr(vehicleState.speed);if(vehicle.g){vehicle.g.position.set(vehicle.x,finiteOr(vehicleState.position?.y,groundY(vehicle.x,vehicle.z)),vehicle.z);vehicle.g.rotation.y=vehicle.heading;if(vehicle.g.parent!==root)root.add(vehicle.g);makeVehicleRenderable(vehicle);}}else if(avatar&&avatar.parent!==root)root.add(avatar);if(spawn){const x=finiteOr(spawn.x,player.x),z=finiteOr(spawn.z,player.z),y=finiteOr(spawn.y,groundY(x,z));player.x=x;player.y=y;player.z=z;player.heading=finiteOr(spawn.rotationY,player.heading);if(player.mode==='vehicle'&&player.vehicle){const currentVehicle=player.vehicle;currentVehicle.x=x;currentVehicle.z=z;currentVehicle.heading=player.heading;currentVehicle.speed=0;if(currentVehicle.g){currentVehicle.g.position.set(x,y,z);currentVehicle.g.rotation.y=player.heading;if(currentVehicle.g.parent!==root)root.add(currentVehicle.g);makeVehicleRenderable(currentVehicle);}}else if(avatar){avatar.position.set(x,y,z);avatar.rotation.y=player.heading;if(avatar.parent!==root)root.add(avatar);}}else if(player.mode!=='vehicle'&&avatar){avatar.position.set(player.x,groundY(player.x,player.z),player.z);avatar.rotation.y=player.heading;if(avatar.parent!==root)root.add(avatar);}if(typeof window.__coastlineSetFacingHeading==='function')window.__coastlineSetFacingHeading(player.heading);};
-  const createNakedIslandRoot=()=>{const root=createCoastlineIslandRoot({THREE,region:getCoastlineIslandRegion('residential'),groundY:islandGroundY,addBridge,addSideBridge});window.__coastlineIslandRoot=root;window.__coastlineHomeyDrivewayLights=root.userData.coastlineHomeyDrivewayLights||[];return root;};
+  const createNakedIslandRoot=()=>{const root=createCoastlineIslandRoot({THREE,region:getCoastlineIslandRegion('residential'),groundY:islandGroundY,addBridge,addSideBridge,gradientMap});window.__coastlineIslandRoot=root;window.__coastlineHomeyDrivewayLights=root.userData.coastlineHomeyDrivewayLights||[];return root;};
   const createGarageRoot=()=>{const root=buildHomeyGarageInterior(THREE,{centerX:483,centerZ:500,floorY:islandGroundY(483,500)});root.userData.coastlineGarageFloorY=islandGroundY(483,500);window.__coastlineGarageProps=root.userData.coastlineGarageProps||[];return root;};
   const createHouseRoot=()=>buildHomeyHouseInterior(THREE,{centerX:483,centerZ:500,floorY:islandGroundY(483,500)});
-  const addCityBridgeAffordance=()=>addBridge(THREE,roots.world1Root,{x:0,startZ:CITY_BRIDGE_START_Z,y:finiteOr(groundY(0,CITY_BRIDGE_START_Z)),length:BRIDGE_LENGTH});
+  const addCityBridgeAffordance=()=>addBridge(THREE,roots.world1Root,{x:0,startZ:CITY_BRIDGE_START_Z,y:finiteOr(groundY(0,CITY_BRIDGE_START_Z)),length:BRIDGE_LENGTH,gradientMap});
   const cityWorld={id:'city',name:'Coastline City',load:async({context,destinationSpawn})=>{setIslandCollisionScope(false);window.__coastlineActiveWorldId='city';window.__coastlineActiveWorldRoot=roots.world1Root;window.__coastlineActiveWorldColliders=[];roots.world1Root.visible=true;moveActiveActor(roots.world1Root);if(destinationSpawn)applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},roots.world1Root,destinationSpawn);window.__coastlineWildlifeAssets?.attachWorld(roots.world1Root,'city');return{id:'city',root:roots.world1Root};},unload:async handle=>{handle.root.visible=false;},captureState:async({context})=>({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex}),restoreState:async(worldState,{handle,destinationSpawn})=>{setIslandCollisionScope(false);handle.root.visible=true;moveActiveActor(handle.root);applySnapshot(worldState,handle.root,destinationSpawn);}};
   const islandWorld={id:'island',name:'Coastline Island Start',load:async({context,destinationSpawn})=>{setIslandCollisionScope(true);window.__coastlineActiveWorldId='island';window.__coastlineActiveWorldColliders=[];pendingIslandRoot=createNakedIslandRoot();roots.addWorldRoot(pendingIslandRoot);pendingIslandRoot.visible=true;window.__coastlineWildlifeAssets?.attachWorld(pendingIslandRoot,'island');moveActiveActor(pendingIslandRoot);applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},pendingIslandRoot,destinationSpawn||ISLAND_START);if(failNextIslandLoad){failNextIslandLoad=false;throw new Error('injected island load failure');}return{id:'island',root:pendingIslandRoot};},unload:async handle=>{setIslandCollisionScope(false);window.__coastlineWildlifeAssets?.detachWorld(handle.root);disposeOutdoorFleet(handle.root);if(handle.root?.parent)roots.removeWorldRoot(handle.root);disposeRoot(handle.root);if(pendingIslandRoot===handle.root)pendingIslandRoot=null;},cleanupFailedLoad:async({context})=>{setIslandCollisionScope(false);window.__coastlineActiveWorldId='city';window.__coastlineActiveWorldRoot=roots.world1Root;window.__coastlineActiveWorldColliders=[];if(!pendingIslandRoot)return;roots.world1Root.visible=true;moveActiveActor(roots.world1Root);applySnapshot({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex},roots.world1Root);window.__coastlineWildlifeAssets?.detachWorld(pendingIslandRoot);disposeOutdoorFleet(pendingIslandRoot);roots.removeWorldRoot(pendingIslandRoot);disposeRoot(pendingIslandRoot);pendingIslandRoot=null;},captureState:async({context})=>({player:context.player,vehicle:context.vehicle,vehicleIndex:context.vehicleIndex}),restoreState:async(worldState,{handle,destinationSpawn})=>{setIslandCollisionScope(true);handle.root.visible=true;moveActiveActor(handle.root);applySnapshot(worldState,handle.root,destinationSpawn);}};
   const pendingRegionRoots=new Map();
@@ -357,7 +392,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     content:{density:'developed',actorAssets:'shared',renderReadiness:'required'},
     load:async({context,destinationSpawn})=>{
       setIslandCollisionScope(true);window.__coastlineActiveWorldId=worldId;window.__coastlineActiveWorldColliders=[];
-      const root=createCoastlineIslandRoot({THREE,region:getCoastlineIslandRegion(regionId),groundY:islandGroundY,addBridge,addSideBridge});
+      const root=createCoastlineIslandRoot({THREE,region:getCoastlineIslandRegion(regionId),groundY:islandGroundY,addBridge,addSideBridge,gradientMap});
       window.__coastlineWildlifeAssets?.attachWorld(root,worldId);
       window.__coastlineRegionRoot=root;
       if(regionId==='waterfront'){
