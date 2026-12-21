@@ -916,11 +916,35 @@ window.__coastlineElectricLemonade={
   refresh:()=>{electricLemonadeState.update();refreshElectricLemonadeEffects();},
 };
 setInterval(()=>{window.__coastlineElectricLemonade.refresh();updateTouchControls()},200);
-// Distance-based render LOD: detailed facades and trees stay intact nearby; distant silhouettes use cheap proxies.
+// Distance-based render LOD: detailed facades stay intact nearby; distant buildings keep a readable roofline.
+const distantRoofMaterial=M(0x4b3932,.94),distantCapMaterial=M(0xadb4b2,.8,.08);
 for(const b of buildings){
-  const body=b.group.children[0],proxy=new THREE.Mesh(body.geometry,body.material);
-  proxy.position.set(b.x,b.group.position.y+b.h/2,b.z);proxy.rotation.y=b.group.rotation.y;
-  proxy.castShadow=false;proxy.receiveShadow=false;proxy.visible=false;proxy.userData.coastlineRenderProxy=true;
+  const body=b.group.children[0],proxy=new THREE.Group();
+  proxy.name='coastline-building-silhouette-proxy';
+  const bodyProxy=new THREE.Mesh(body.geometry,body.material);
+  bodyProxy.position.y=b.h/2;
+  bodyProxy.castShadow=false;bodyProxy.receiveShadow=false;
+  proxy.add(bodyProxy);
+  let roofGeometry,roofMaterial,roofY;
+  if(b.style==='heritage'||(b.h<16&&(b.style==='brick'||b.style==='retail'))){
+    const span=Math.max(b.w,b.d);
+    roofGeometry=new THREE.ConeGeometry(span*.72,Math.min(5,b.h*.25+2),4);
+    roofGeometry.rotateY(Math.PI/4);
+    roofGeometry.scale(b.w/span,1,b.d/span);
+    roofMaterial=distantRoofMaterial;roofY=b.h+1.5;
+  }else if(b.style==='glass'||b.style==='industrial'){
+    roofGeometry=new THREE.BoxGeometry(b.w*.58,Math.max(2,b.h*.065),b.d*.58);
+    roofMaterial=distantCapMaterial;roofY=b.h+Math.max(1,b.h*.035);
+  }else{
+    roofGeometry=new THREE.BoxGeometry(b.w+.8,.3,b.d+.8);
+    roofMaterial=distantCapMaterial;roofY=b.h+.15;
+  }
+  const roofProxy=new THREE.Mesh(roofGeometry,roofMaterial);
+  roofProxy.name='coastline-building-roof-silhouette';
+  roofProxy.position.y=roofY;roofProxy.castShadow=false;roofProxy.receiveShadow=false;
+  proxy.add(roofProxy);
+  proxy.position.set(b.x,b.group.position.y,b.z);proxy.rotation.y=b.group.rotation.y;
+  proxy.visible=false;proxy.userData.coastlineRenderProxy=true;
   scene.add(proxy);b.lodProxy=proxy;
 }
 for(const t of treePositions){
