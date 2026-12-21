@@ -7,11 +7,23 @@ const worker = await readFile(new URL('../coastline-sw.js', import.meta.url), 'u
 test('service worker activates a fresh cache generation after deployment', () => {
   const cacheGeneration = worker.match(/const CACHE_NAME='coastline-static-v(\d+)'/);
   assert.ok(cacheGeneration, 'service worker declares a versioned static cache');
-  assert.ok(Number(cacheGeneration[1]) > 66, 'deployment cache generation must advance beyond the pre-wildlife v65 cache');
+  assert.ok(Number(cacheGeneration[1]) > 71, 'deployment cache generation must advance beyond the pre-wildlife v65 cache');
   assert.match(worker, /'\.\/coastline-homey-garage\.js'/);
   assert.match(worker, /'\.\/coastline-homey-house-interior\.js'/);
   assert.match(worker, /'\.\/coastline-vehicle-sizing\.js'/);
   assert.match(worker, /keys\.filter\(k=>k!==CACHE_NAME\)/);
+});
+
+const stability = await readFile(new URL('../coastline-stability-v8.js', import.meta.url), 'utf8');
+
+test('service-worker runtime preserves native controls and avoids the obsolete startup overlay', () => {
+  assert.match(worker, /coastline-static-v72/);
+  assert.match(worker, /id="coastline-stability-v8"/);
+  assert.doesNotMatch(worker, /id="coastline-runtime-v31" src="\.\/coastline-runtime-fix\.js"/);
+  assert.match(stability, /inputRemapping=false/);
+  assert.doesNotMatch(stability, /opposite\(k\)|normalizeTouch|steeringNormalized=true/);
+  assert.doesNotMatch(stability, /addEventListener\(['"]keydown['"]/);
+  assert.doesNotMatch(stability, /addEventListener\(['"]pointerdown['"]/);
 });
 
 test('runtime scripts and styles refresh from network before using cached fallback', () => {
