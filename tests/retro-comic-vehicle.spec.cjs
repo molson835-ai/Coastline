@@ -94,9 +94,9 @@ test('player character gets comic shading and a styled head without changing ped
 
   expect(style.actorPresent).toBe(true);
   expect(style.toonMeshCount).toBeGreaterThan(0);
-  expect(style.hairGroupCount).toBe(1);
-  expect(style.styleMetadata?.version).toBe('retro-comic-player-v1');
-  expect(style.styleMetadata?.hairAdded).toBe(true);
+  expect(style.hairGroupCount).toBe(0);
+  expect(style.styleMetadata?.version).toBe('retro-comic-player-v2');
+  expect(style.styleMetadata?.hairAdded).toBe(false);
   expect(style.pedestrianComicStyleCount).toBe(0);
   expect(pageErrors).toEqual([]);
 });
