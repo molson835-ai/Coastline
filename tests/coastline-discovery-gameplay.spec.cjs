@@ -104,3 +104,62 @@ test('discovery memory restores found objects after reload and is inactive outsi
   await page.locator('#fieldNotesButton').click();
   await expect(page.locator('#fieldNotesPanel')).toContainText(target.title);
 });
+
+test('creekside mystery requires observing the glimmer before inspecting the radio and restores through save memory', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    localStorage.removeItem('coastline-world-memory-v1');
+    sessionStorage.removeItem('coastline-discovery-test-seeded-v1');
+  });
+  await page.goto('/game-v3.html?beta=creekside-mystery', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
+
+  const initial = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(initial.secretClues).toHaveLength(1);
+  expect(initial.secretClues[0].visible).toBe(true);
+  expect(initial.secretCompleted).toEqual([]);
+  const radioBefore = initial.sites.find(site => site.id === 'creekside-radio');
+  expect(radioBefore.visible).toBe(false);
+
+  const afterGlimmer = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setWalkPosition(x, z, 0);
+    api.refreshActionPrompt();
+    const usable = api.actionButtonVisible();
+    api.interact();
+    return { usable, state: api.discoveryState() };
+  }, initial.secretClues[0]);
+  expect(afterGlimmer.usable).toBe(true);
+  expect(afterGlimmer.state.secretCompleted).toEqual(['distant-glimmer']);
+  expect(afterGlimmer.state.secretClues[0].visible).toBe(false);
+  expect(afterGlimmer.state.sites.find(site => site.id === 'creekside-radio').visible).toBe(true);
+
+  await page.locator('#fieldNotesButton').click();
+  await expect(page.locator('#fieldNotesPanel')).toContainText('A Light Beyond the Creek');
+  await page.locator('#closeFieldNotes').click();
+
+  const radio = afterGlimmer.state.sites.find(site => site.id === 'creekside-radio');
+  const afterRadio = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setWalkPosition(x, z, 0);
+    api.refreshActionPrompt();
+    const usable = api.actionButtonVisible();
+    api.interact();
+    return { usable, state: api.discoveryState() };
+  }, radio);
+  expect(afterRadio.usable).toBe(true);
+  expect(afterRadio.state.secretCompleted).toEqual(['distant-glimmer', 'radio-fragment']);
+  expect(afterRadio.state.found).toContain('creekside-radio');
+  expect(afterRadio.state.sites.find(site => site.id === 'creekside-radio').visible).toBe(false);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
+  const restored = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(restored.secretCompleted).toEqual(['distant-glimmer', 'radio-fragment']);
+  expect(restored.sites.find(site => site.id === 'creekside-radio').visible).toBe(false);
+  await page.locator('#fieldNotesButton').click();
+  await expect(page.locator('#fieldNotesPanel')).toContainText('A Light Beyond the Creek');
+  await expect(page.locator('#fieldNotesPanel')).toContainText('Creekside Radio');
+  expect(pageErrors).toEqual([]);
+});
