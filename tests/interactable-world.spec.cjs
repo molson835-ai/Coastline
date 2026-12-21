@@ -115,3 +115,26 @@ test('Creekside secret unfolds through three physical clues and persists in Fiel
   expect(runtimeErrors).toEqual([]);
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
+
+
+test('legacy Creekside Radio discoveries migrate into the new mystery without losing Field Notes', async ({ page }) => {
+  await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
+  await page.evaluate(() => {
+    localStorage.setItem('coastline-world-memory-v1', JSON.stringify({
+      discoveries: ['creekside-radio'],
+      flags: {},
+      relationships: {},
+      history: [{ type: 'discovery', id: 'creekside-radio' }]
+    }));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
+  const restored = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(restored.completedSecretStages).toEqual(['distant-glimmer', 'radio-fragment']);
+  expect(restored.secretStages).toEqual(['old-access-road']);
+  expect(restored.found).toContain('creekside-radio');
+  expect(restored.sites.find(site => site.id === 'creekside-light')?.visible).toBe(false);
+  expect(restored.sites.find(site => site.id === 'old-access-road')?.visible).toBe(true);
+  expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
+});
