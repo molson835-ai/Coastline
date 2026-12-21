@@ -34,6 +34,20 @@ test('island top surfaces use upward-facing geometry and city water sits below t
     'city waterline must sit below the lowest bridge plank');
 });
 
+test('island and City bridges use the shared comic ramp and readable side stringers', async () => {
+  const fs = await import('node:fs/promises');
+  const transitions = await fs.readFile(new URL('../coastline-world-transitions.js', import.meta.url), 'utf8');
+  const islands = await fs.readFile(new URL('../coastline-island-regions.js', import.meta.url), 'utf8');
+  const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(transitions, /gradientMap = null/);
+  assert.match(transitions, /new THREE\.MeshToonMaterial\(\{ color, gradientMap, flatShading: true \}\)/);
+  assert.match(transitions, /coastline-bridge-side-stringers-/);
+  assert.match(transitions, /new THREE\.BoxGeometry\(0\.3, 1\.9, 0\.3\)/);
+  assert.match(islands, /gradientMap && roughness >= 0\.72 && metalness <= 0\.08/);
+  assert.match(islands, /new THREE\.MeshToonMaterial\(\{ color, gradientMap, flatShading: true \}\)/);
+  assert.match(game, /gradientMap:retroComicRamp/);
+});
+
 test('vehicle bridge surface follows the same sag profile as the visible plank deck', () => {
   const base = 3.04;
   assert.ok(Math.abs(coastlineRopeBridgeDeckY(base, 0) - (base + .02)) < 1e-9);
