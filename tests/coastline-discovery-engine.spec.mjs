@@ -66,3 +66,28 @@ test('placement fails closed when every candidate is blocked', () => {
 test('placement fails closed when the world model is incomplete', () => {
   assert.deepEqual(chooseDiscoveryPlacements({ seed: 'no-world', worldModel: {}, isBlocked: () => false }), []);
 });
+
+test('custom clue placement uses the same world bounds, region, road and collision guards', () => {
+  const clue = {
+    id: 'creekside-light',
+    title: 'A light beyond the creek',
+    visual: 'light',
+    region: 'countryside',
+    anchor: { x: -565, z: 545 },
+    note: 'A light appears where no road is marked.',
+  };
+  const blocked = (x, z) => Math.hypot(x - clue.anchor.x, z - clue.anchor.z) < 10;
+  const placements = chooseDiscoveryPlacements({
+    entries: [clue],
+    seed: 'creekside-light-v1',
+    worldModel,
+    isBlocked: blocked,
+    minSpacing: 0,
+  });
+  assert.equal(placements.length, 1);
+  assert.equal(placements[0].id, clue.id);
+  assert.ok(worldModel.inBounds(placements[0].x, placements[0].z, 16));
+  assert.equal(worldModel.regionAt(placements[0].x, placements[0].z), 'countryside');
+  assert.equal(worldModel.isRoadCorridor(placements[0].x, placements[0].z, 12), false);
+  assert.equal(blocked(placements[0].x, placements[0].z), false);
+});
