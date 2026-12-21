@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('packaged itch.io root entry boots with local gameplay modules', async ({ page }) => {
+test('packaged itch.io root entry boots with local gameplay modules and retro-comic world rendering', async ({ page }) => {
   const pageErrors = [];
   const consoleErrors = [];
   const failedRequests = [];
@@ -40,5 +40,21 @@ test('packaged itch.io root entry boots with local gameplay modules', async ({ p
   expect(systems.reputation).toBeTruthy();
   expect(systems.socialRumors.people.length).toBe(16); // aligns the dormant rumor roster with the enforced pedestrian budget
   expect(systems.socialRumorRules.noGlobalOmniscience).toBe(true);
+
+  const retroComic = await page.evaluate(() => window.__coastlineTest.retroComicState?.() ?? null);
+  expect(retroComic, 'packaged game should expose retro-comic rendering state').not.toBeNull();
+  expect(retroComic.version).toBe('retro-comic-3d-v1');
+  expect(retroComic.enabled).toBe(true);
+  expect(retroComic.rampSteps).toBe(4);
+  expect(retroComic.terrainMaterial).toBe(true);
+  expect(retroComic.roadMaterial).toBe(true);
+  expect(retroComic.sharedRamp).toBe(true);
+  expect(retroComic.heroMaterialsPreserved).toBe(true);
+  expect(retroComic.environmentMaterialsStylized).toBe(true);
+  expect(retroComic.pixelTextureBlockSize).toBe(4);
+  expect(retroComic.pixelTextureSampling).toBe(true);
+  expect(await page.locator('.hud').evaluate(element => element instanceof HTMLElement && element.tagName !== 'CANVAS')).toBe(true);
+
   expect(pageErrors).toEqual([]);
+  expect(consoleErrors.filter(message => !/favicon|third-party cookie/i.test(message))).toEqual([]);
 });

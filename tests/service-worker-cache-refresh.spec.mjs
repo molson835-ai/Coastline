@@ -65,3 +65,11 @@ test('service worker protects the active import graph and tolerates optional pre
   assert.match(worker, /Promise\.all\(REQUIRED_CORE\.map\(url=>cache\.add\(url\)\)\)/);
   assert.doesNotMatch(worker, /cache\.addAll\(CORE\)\.catch\(\(\)=>\{\}\)/);
 });
+
+
+test('retro-comic renderer module is precached and required for offline startup', () => {
+  const core = worker.slice(worker.indexOf('const CORE='), worker.indexOf('const REQUIRED_CORE='));
+  const required = worker.slice(worker.indexOf('const REQUIRED_CORE='), worker.indexOf('const RUNTIME_PATCH='));
+  assert.ok(core.includes("'./coastline-retro-comic.js'"), 'retro-comic module belongs in the static cache');
+  assert.ok(required.includes("'./coastline-retro-comic.js'"), 'retro-comic module is required before cache activation');
+});
