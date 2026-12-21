@@ -75,7 +75,10 @@ export function chooseDiscoveryPlacements({
 
   for (const entry of Array.isArray(entries) ? entries : []) {
     if (!entry || typeof entry.id !== 'string' || !entry.id.trim()
-      || typeof entry.region !== 'string' || !entry.anchor
+      || typeof entry.title !== 'string' || !entry.title.trim()
+      || typeof entry.visual !== 'string' || !entry.visual.trim()
+      || typeof entry.note !== 'string' || !entry.note.trim()
+      || typeof entry.region !== 'string' || !entry.region.trim() || !entry.anchor
       || !Number.isFinite(entry.anchor.x) || !Number.isFinite(entry.anchor.z)) continue;
     const rotation = seededUnit(seed, `${entry.id}:angle`) * Math.PI * 2;
     let accepted = null;
