@@ -32,7 +32,7 @@ test('hero car gets one restrained comic silhouette while retaining its source m
       outlineDoesNotWriteDepth: outlineMaterial?.depthWrite === false,
       outlineDoesNotUseToneMapping: outlineMaterial?.toneMapped === false,
       outlineSharesBodyGeometry: outline?.geometry === body?.geometry,
-      outlineSlightlyExpanded: Boolean(outline && body && outline.scale.x > body.scale.x),
+      outlineSlightlyExpanded: Boolean(outline && body && Math.abs(outline.scale.x) > Math.abs(body.scale.x)),
       outlineIsSiblingOfBody: outline?.parent === body?.parent,
       outlineHasNoShadowCost: Boolean(outline && !outline.castShadow && !outline.receiveShadow),
       sourceMaterialIsNotReplaced: Boolean(sourceMaterial && sourceMaterial.type !== 'MeshBasicMaterial'),
