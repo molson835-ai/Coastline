@@ -163,3 +163,19 @@ test('creekside mystery requires observing the glimmer before inspecting the rad
   await expect(page.locator('#fieldNotesPanel')).toContainText('Creekside Radio');
   expect(pageErrors).toEqual([]);
 });
+
+test('legacy radio discovery is migrated into completed mystery stages instead of being hidden as unfinished', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('coastline-world-memory-v1', JSON.stringify({
+      discoveries: ['creekside-radio'],
+      flags: { 'discovery:creekside-radio': true },
+    }));
+  });
+  await page.goto('/game-v3.html?beta=creekside-mystery-legacy', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
+  const state = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(state.secretCompleted).toEqual(['distant-glimmer', 'radio-fragment']);
+  expect(state.found).toContain('creekside-radio');
+  expect(state.sites.find(site => site.id === 'creekside-radio').visible).toBe(false);
+  expect(state.secretClues).toHaveLength(0);
+});
