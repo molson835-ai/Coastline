@@ -208,7 +208,15 @@ function addHeroComicOutline(THREE, vehicle, visual) {
     ? body.material.map(() => createInk())
     : createInk();
   outline.name = (body.name || 'hero-vehicle-body') + '-coastline-comic-outline';
-  outline.scale.multiplyScalar(1.018);
+  const expansion = 1.018;
+  if (!body.geometry.boundingBox) body.geometry.computeBoundingBox();
+  const localCenter = body.geometry.boundingBox?.getCenter(new THREE.Vector3()) || new THREE.Vector3();
+  outline.scale.multiplyScalar(expansion);
+  const centerCorrection = localCenter.clone()
+    .multiply(body.scale)
+    .multiplyScalar(1 - expansion)
+    .applyQuaternion(body.quaternion);
+  outline.position.copy(body.position).add(centerCorrection);
   outline.renderOrder = Math.min(body.renderOrder - 1, -1);
   outline.castShadow = false;
   outline.receiveShadow = false;
