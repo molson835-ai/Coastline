@@ -82,3 +82,21 @@ test('legacy Creekside Radio save migrates without losing its Field Note', async
   expect(restored.overlookVisible).toBe(false);
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
+
+test('new sessions start on foot in Countryside beside the parked starter car', async ({ page }) => {
+  await page.goto('/game-v3.html?beta=creekside-start', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
+
+  const start = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    const state = api.advanceTestFrame(1 / 60, 1).state;
+    const car = api.parkedCarPositions().find(vehicle => Math.hypot(vehicle.x - state.x, vehicle.z - state.z) < 60);
+    return { state, region: api.audioState().region, car };
+  });
+  expect(start.state.mode).toBe('walk');
+  expect(start.region).toBe('countryside');
+  expect(start.car).toBeTruthy();
+  expect(start.state.vehicleSpeed).toBeNull();
+  expect(Math.hypot(start.state.x + 550, start.state.z - 470)).toBeLessThan(100);
+});
+
