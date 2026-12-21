@@ -74,6 +74,9 @@ export function chooseDiscoveryPlacements({
   const spokes = 24;
 
   for (const entry of Array.isArray(entries) ? entries : []) {
+    if (!entry || typeof entry.id !== 'string' || !entry.id.trim()
+      || typeof entry.region !== 'string' || !entry.anchor
+      || !Number.isFinite(entry.anchor.x) || !Number.isFinite(entry.anchor.z)) continue;
     const rotation = seededUnit(seed, `${entry.id}:angle`) * Math.PI * 2;
     let accepted = null;
 
