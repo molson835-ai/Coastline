@@ -12,10 +12,10 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
   const initial = await page.evaluate(() => window.__coastlineTest.discoveryState());
-  expect(initial.catalogueCount).toBe(6);
-  expect(initial.sites).toHaveLength(6);
+  expect(initial.catalogueCount).toBe(9);
+  expect(initial.sites).toHaveLength(8);
   expect(initial.found).toEqual([]);
-  expect(initial.sites.every(site => site.visible && !site.discovered)).toBe(true);
+  expect(initial.sites.every(site => !site.discovered && (site.secretId ? site.visible === (site.stageId === 'distant-glimmer') : site.visible))).toBe(true);
 
   await page.locator('#fieldNotesButton').click();
   const emptyNotes = await page.locator('#fieldNotesPanel').textContent();
@@ -23,7 +23,7 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   for (const site of initial.sites) expect(emptyNotes).not.toContain(site.title);
   await page.locator('#closeFieldNotes').click();
 
-  const target = initial.sites[0];
+  const target = initial.sites.find(site => !site.secretId);
   const result = await page.evaluate(({ x, z }) => {
     const api = window.__coastlineTest;
     api.setWalkPosition(x, z, 0);
@@ -56,7 +56,7 @@ test('discovery memory restores found objects after reload and is inactive outsi
   await page.goto('/game-v3.html?beta=discovery-persistence', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
-  const target = await page.evaluate(() => window.__coastlineTest.discoveryState().sites[0]);
+  const target = await page.evaluate(() => window.__coastlineTest.discoveryState().sites.find(site => !site.secretId));
   const whileDriving = await page.evaluate(({ x, z }) => {
     const api = window.__coastlineTest;
     api.setVehiclePosition(x, z, 0);
