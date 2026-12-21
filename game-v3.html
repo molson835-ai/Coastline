@@ -53,7 +53,7 @@ import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examp
 import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js';
-import { applyRgsdevFleet, loadCozyCharacterAsset, createCozyCharacterInstance, setCozyCharacterAnimation, neutralCharacterPlaceholder } from './coastline-asset-swap.js';
+import { applyRgsdevFleet, loadCozyCharacterAsset, createCozyCharacterInstance, createCozyPlayerCharacterInstance, setCozyCharacterAnimation, neutralCharacterPlaceholder } from './coastline-asset-swap.js';
 import { COASTLINE_ISLAND_ELEVATION, COASTLINE_WORLD_POPULATION_LIMITS, isCoastlineIslandPointInside, isCoastlineShallowWaterPath } from './coastline-island-regions.js';
 // Opt-in build/debug mode: keep world visuals and player controls, but pause ambient AI simulation.
 const staticWorldDevMode = new URLSearchParams(location.search).get('devStaticWorld') === '1';
@@ -610,7 +610,7 @@ function attachNeutralCharacter(group,preserve=[]){clearCharacterModel(group,pre
 attachNeutralCharacter(avatar);
 for(const p of pedestrians)attachNeutralCharacter(p.g,[p.phone,p.cup,p.backpack,p.hat]);
 loadCozyCharacterAsset().then(asset=>{
-  const playerActor=createCozyCharacterInstance(THREE,asset,1.95);
+  const playerActor=createCozyPlayerCharacterInstance(THREE,asset,1.95,retroComicRamp);
   attachCozyCharacter(avatar,playerActor);
   for(const p of pedestrians){p.cozyActor=createCozyCharacterInstance(THREE,asset,2.2);attachCozyCharacter(p.g,p.cozyActor,[p.phone,p.cup,p.backpack,p.hat]);}
   window.__coastlineAvatar=avatar;
