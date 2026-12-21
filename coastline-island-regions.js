@@ -224,7 +224,7 @@ function createIslandShape(THREE, region, scale = 1) {
  * activation, collision, transition gates and disposal; this factory only
  * creates the region's renderable root and never starts background simulation.
  */
-export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, addBridge, addSideBridge }) {
+export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, addBridge, addSideBridge, gradientMap = null }) {
   if (!THREE || !region) throw new Error('THREE and an island region are required');
   const center = { x: 500, z: 500 };
   const half = region.bounds.halfWidth;
@@ -237,7 +237,9 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
   root.userData.coastlineColliders = colliders;
 
   const material = (color, roughness = 0.9, metalness = 0) =>
-    new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    gradientMap && roughness >= 0.72 && metalness <= 0.08
+      ? new THREE.MeshToonMaterial({ color, gradientMap, flatShading: true })
+      : new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const landMat = material(region.theme === 'working-harbor' ? 0x777b70 : 0x55785b, 0.96);
   const sandMat = material(0xc2b28b, 0.9);
   const roadMat = material(0x343c3d, 0.9);
@@ -741,10 +743,10 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
       rocks.castShadow = false; rocks.receiveShadow = true; root.add(rocks);
     }
   }
-  if (region.id === 'residential' && typeof addBridge === 'function') addBridge(THREE, root, { x: center.x, startZ: center.z - half, y: edgeY, length: 100 });
+  if (region.id === 'residential' && typeof addBridge === 'function') addBridge(THREE, root, { x: center.x, startZ: center.z - half, y: edgeY, length: 100, gradientMap });
   if (typeof addSideBridge === 'function') {
     if (region.id === 'waterfront' || region.id === 'port') {
-      addSideBridge(THREE, root, { edgeX: center.x - half, z: center.z, y: edgeY, length: 100, direction: -1, name: `${region.id}-west` });
+      addSideBridge(THREE, root, { edgeX: center.x - half, z: center.z, y: edgeY, length: 100, direction: -1, name: `${region.id}-west`, gradientMap });
       // Sparse regions still need physical collision metadata for their bridge
       // guardrails; their low scenery density must not mean an empty collider set.
       colliders.push(
@@ -753,7 +755,7 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
       );
     }
     if (region.id === 'residential' || region.id === 'waterfront') {
-      addSideBridge(THREE, root, { edgeX: center.x + half, z: center.z, y: edgeY, length: 100, direction: 1, name: `${region.id}-east` });
+      addSideBridge(THREE, root, { edgeX: center.x + half, z: center.z, y: edgeY, length: 100, direction: 1, name: `${region.id}-east`, gradientMap });
       if (region.id === 'waterfront') colliders.push(
         { name: `${region.id}-east-bridge-north-rail`, x: center.x + half + 50, z: center.z + 2.48, w: 100, d: 0.2 },
         { name: `${region.id}-east-bridge-south-rail`, x: center.x + half + 50, z: center.z - 2.48, w: 100, d: 0.2 }
