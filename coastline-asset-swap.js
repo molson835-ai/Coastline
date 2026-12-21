@@ -182,7 +182,7 @@ function applyVehicleMaterialRoles(THREE, vehicle, visual) {
   const sourceMaterial = Array.isArray(bodyMaterial) ? bodyMaterial.find(Boolean) : bodyMaterial;
   vehicle.basePaint = sourceMaterial?.color?.clone?.() || null;
 }
-function addHeroComicOutline(THREE, vehicle, visual) {
+function addHeroComicOutline(THREE, vehicle) {
   const bodyCandidates = (vehicle.materialRoles?.body || []).filter(mesh => mesh?.isMesh);
   const body = bodyCandidates
     .map(mesh => {
@@ -309,7 +309,9 @@ export async function applyRgsdevFleet(THREE, vehicles, onStatus = () => {}) {
       vehicle.g.visible = true;
       vehicle.g.userData.coastlineAssetPending = false;
       vehicle.rgsdevModelName = name;
-      bindDamageParts(THREE,vehicle,visual);\n      if (hero) addHeroComicOutline(THREE, vehicle, visual);\n      replaced++;
+      bindDamageParts(THREE,vehicle,visual);
+      if (hero) addHeroComicOutline(THREE, vehicle);
+      replaced++;
     }
     onStatus({ok:true,replaced,disabled,models:[...pack.models.keys()],ready:true});
     return {ok:true,replaced,disabled,models:[...pack.models.keys()],ready:true};
