@@ -1,3 +1,5 @@
+import { MYSTERY_SEEDS } from './replayability-engine.js';
+
 // Coastline's pure, validated secret progression graph.
 // This module owns progression rules only; world interactions and persistence are adapters.
 
@@ -14,41 +16,15 @@ function freezeStage(stage) {
   });
 }
 
-export const COASTLINE_SECRET_GRAPHS = Object.freeze([
-  Object.freeze({
-    id: 'creekside-lights',
-    title: 'Lights Beyond the Creek',
-    stages: Object.freeze([
-      freezeStage({
-        id: 'distant-glimmer',
-        clue: 'A light appears beyond the creek where no road is marked.',
-        regions: ['countryside'],
-        requires: [],
-        requiresFlags: [],
-        action: { type: 'observe', targetId: 'creekside-light' },
-        unlockFlags: ['creekside-light-observed'],
-      }),
-      freezeStage({
-        id: 'radio-fragment',
-        clue: 'A broken radio repeats a road number, then falls silent.',
-        regions: ['countryside'],
-        requires: ['distant-glimmer'],
-        requiresFlags: ['creekside-light-observed'],
-        action: { type: 'inspect', targetId: 'creekside-radio' },
-        unlockFlags: ['creekside-radio-decoded'],
-      }),
-      freezeStage({
-        id: 'old-access-road',
-        clue: 'The road number leads to a neglected access road hidden behind the trees.',
-        regions: ['countryside'],
-        requires: ['radio-fragment'],
-        requiresFlags: ['creekside-radio-decoded'],
-        action: { type: 'discover', targetId: 'old-access-road' },
-        unlockFlags: ['creekside-shortcut-open', 'creekside-overlook-revealed'],
-      }),
-    ]),
-  }),
-]);
+export const COASTLINE_SECRET_GRAPHS = Object.freeze(
+  MYSTERY_SEEDS
+    .filter(secret => secret.stages.every(stage => stage.action))
+    .map(secret => Object.freeze({
+      id: secret.id,
+      title: secret.title,
+      stages: Object.freeze(secret.stages.map(freezeStage)),
+    }))
+);
 
 function validateDefinitions(definitions) {
   if (!Array.isArray(definitions) || definitions.length === 0) {
