@@ -615,7 +615,7 @@ loadCozyCharacterAsset().then(asset=>{
   for(const p of pedestrians){p.cozyActor=createCozyCharacterInstance(THREE,asset,2.2);attachCozyCharacter(p.g,p.cozyActor,[p.phone,p.cup,p.backpack,p.hat]);}
   window.__coastlineAvatar=avatar;
   window.__coastlineHomeWardrobe?.applySaved?.();
-  window.__coastlineCharacterAssetSwapStatus={ok:true,animations:(asset.animations||[]).map(clip=>clip.name),pedestrians:pedestrians.length,at:Date.now()};
+  window.__coastlineCharacterAssetSwapStatus={ok:true,animations:(asset.animations||[]).map(clip=>clip.name),pedestrians:pedestrians.length,playerStyle:playerActor.comicStyle,pedestrianComicStyleCount:pedestrians.filter(p=>p.cozyActor?.comicStyle).length,at:Date.now()};
   diagEvent('Cozy character asset swap loaded');
 }).catch(error=>{
   console.error('[Coastline] Cozy character failed to load; replacing old character art with neutral placeholders.',error);
