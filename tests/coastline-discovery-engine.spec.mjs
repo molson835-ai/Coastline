@@ -62,6 +62,23 @@ test('every accepted placement is in bounds, countryside, off-road, unblocked, a
   }
 });
 
+test('Creekside Glimmer stays beside the mapped creek and cannot drift off-map', () => {
+  const placements = chooseDiscoveryPlacements({ seed: 'coastline-discoveries-v1', worldModel, isBlocked: () => false, minSpacing: 72 });
+  const glimmer = placements.find(site => site.id === 'creekside-light');
+  assert.ok(glimmer, 'the creekside glimmer should have a valid placement');
+  assert.ok(Math.hypot(glimmer.x - glimmer.anchor.x, glimmer.z - glimmer.anchor.z) <= 24);
+
+  const creek = [[-700,520],[-600,445],[-520,365],[-455,275],[-405,190],[-350,115],[-290,70],[-220,48],[-150,42],[-90,20]];
+  const distanceToSegment = (point, a, b) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const lengthSquared = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((point.x - a[0]) * dx + (point.z - a[1]) * dz) / lengthSquared));
+    return Math.hypot(point.x - (a[0] + t * dx), point.z - (a[1] + t * dz));
+  };
+  const creekDistance = Math.min(...creek.slice(1).map((point, index) => distanceToSegment(glimmer, creek[index], point)));
+  assert.ok(creekDistance < 80, `glimmer is ${creekDistance.toFixed(1)} units from Monocacy Creek`);
+});
+
 test('placement fails closed when every candidate is blocked', () => {
   const placements = chooseDiscoveryPlacements({ seed: 'blocked-world', worldModel, isBlocked: () => true });
   assert.deepEqual(placements, []);
