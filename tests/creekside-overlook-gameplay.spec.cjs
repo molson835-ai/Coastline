@@ -83,7 +83,7 @@ test('legacy Creekside Radio save migrates without losing its Field Note', async
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
 
-test('new sessions start on foot in Countryside beside the parked starter car', async ({ page }) => {
+test('game starts on foot in Countryside beside the parked starter car', async ({ page }) => {
   await page.goto('/game-v3.html?beta=creekside-start', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
