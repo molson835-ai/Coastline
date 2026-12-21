@@ -15,9 +15,13 @@ const worldModel = {
   },
 };
 
-test('catalogue contains six unique, complete, independent discoveries', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 6);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 6);
+test('catalogue contains eight unique, complete discoveries including a three-stage secret chain', () => {
+  assert.equal(DISCOVERY_CATALOG.length, 8);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 8);
+  const secretStages = DISCOVERY_CATALOG.filter(item => item.secretStage);
+  assert.deepEqual(secretStages.map(item => item.secretStage.stageId), ['radio-fragment', 'distant-glimmer', 'old-access-road'].sort((a,b) => ['distant-glimmer','radio-fragment','old-access-road'].indexOf(a) - ['distant-glimmer','radio-fragment','old-access-road'].indexOf(b)));
+  assert.ok(secretStages.every(item => item.secretStage.secretId === 'creekside-lights'));
+  assert.ok(secretStages.every(item => Object.isFrozen(item.secretStage) && Object.isFrozen(item.secretStage.action)));
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
     assert.equal(item.region, 'countryside');
