@@ -76,7 +76,7 @@ export function createRetroComicSurfaceTexture(THREE, {
   anisotropy = 1,
 } = {}) {
   if (!THREE?.DataTexture || !THREE?.RGBAFormat || !THREE?.UnsignedByteType ||
-      !THREE?.NearestFilter || !THREE?.NearestMipmapNearestFilter ||
+      !THREE?.NearestFilter || !THREE?.NearestMipmapLinearFilter ||
       !THREE?.RepeatWrapping || !THREE?.SRGBColorSpace) {
     throw new TypeError('Retro-comic surface texture requires Three.js DataTexture, format, filtering, wrapping and color-space constants');
   }
@@ -120,11 +120,11 @@ export function createRetroComicSurfaceTexture(THREE, {
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestMipmapNearestFilter;
+  texture.minFilter = THREE.NearestMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.anisotropy = Math.max(1, Math.floor(anisotropy || 1));
   texture.userData.coastlinePixelBlockSize = blockSize;
-  const repeat = kind === 'asphalt' ? 5 : 72;
+  const repeat = kind === 'asphalt' ? 5 : 32;
   texture.repeat.set(repeat, repeat);
   texture.needsUpdate = true;
   return texture;
