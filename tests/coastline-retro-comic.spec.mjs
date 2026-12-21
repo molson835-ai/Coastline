@@ -55,6 +55,7 @@ test('toon material forwards shared ramp and surface texture without taking owne
   assert.ok(material instanceof MeshToonMaterial);
   assert.deepEqual(material.options, {
     color: 0x789abc, map, vertexColors: true, gradientMap,
+    flatShading: true,
   });
   assert.equal(map.marker, 'caller-owned-texture');
 });
