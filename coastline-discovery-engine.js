@@ -32,6 +32,24 @@ export const DISCOVERY_CATALOG = Object.freeze([
     note: 'The old trail ends at a quiet timber platform above the creek valley. Scratched into the railing: “If you can still find this place, it means the path was worth keeping.” From here, the creek bends through the trees and the old road disappears beneath the ridge.',
   }),
   freezeEntry({
+    id: 'odd-mile-marker', title: 'The New Mile Marker', visual: 'trail-marker', region: 'countryside',
+    anchor: { x: 560, z: -360 },
+    note: 'The marker is newer than the cracked pavement around it. Its number has been carefully scratched away, but a faint outline remains beneath the paint.',
+    secretStage: { secretId: 'missing-mile-marker', stageId: 'odd-marker', action: { type: 'inspect', targetId: 'odd-mile-marker' } },
+  }),
+  freezeEntry({
+    id: 'handwritten-map', title: 'The Folded Road Map', visual: 'postcard', region: 'countryside',
+    anchor: { x: 300, z: -560 },
+    note: 'A pencil line leaves the old highway and runs toward a place with no printed name. Someone circled the end point twice.',
+    secretStage: { secretId: 'missing-mile-marker', stageId: 'handwritten-map', action: { type: 'inspect', targetId: 'handwritten-map' } },
+  }),
+  freezeEntry({
+    id: 'forgotten-overlook', title: 'The Forgotten Overlook', visual: 'viewfinder', region: 'countryside',
+    anchor: { x: 140, z: -650 },
+    note: 'The viewfinder is still aimed toward the coast. A brass plate reads: “The road was never the destination.” The view opens across the old highway and the distant water.',
+    secretStage: { secretId: 'missing-mile-marker', stageId: 'forgotten-overlook', action: { type: 'discover', targetId: 'forgotten-overlook' } },
+  }),
+  freezeEntry({
     id: 'brass-key', title: 'The Brass Key', visual: 'key', region: 'countryside',
     anchor: { x: -435, z: 275 },
     note: 'A small tag is tied to the key: “For the door by the old steps.” The steps are still here. The door is not.',
