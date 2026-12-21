@@ -56,3 +56,47 @@ test('hero car gets one restrained comic silhouette while retaining its source m
   expect(style.sourceModel).toBeTruthy();
   expect(pageErrors).toEqual([]);
 });
+
+
+test('player character gets comic shading and a styled head without changing pedestrian instances', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(
+    () => window.__coastlineCharacterAssetSwapStatus?.ok === true,
+    null,
+    { timeout: 30000 }
+  );
+
+  const style = await page.evaluate(() => {
+    const status = window.__coastlineCharacterAssetSwapStatus;
+    const avatar = window.__coastlineAvatar;
+    const actor = avatar?.userData?.cozyActor;
+    const hair = [];
+    actor?.root?.traverse(node => {
+      if (node.userData?.coastlinePlayerHair) hair.push(node);
+    });
+    const toonMeshes = [];
+    actor?.root?.traverse(node => {
+      if (!node.isMesh) return;
+      const materials = Array.isArray(node.material) ? node.material : [node.material];
+      if (materials.some(material => material?.userData?.coastlinePlayerComicMaterial)) toonMeshes.push(node);
+    });
+    return {
+      status,
+      actorPresent: Boolean(actor?.root),
+      hairGroupCount: hair.length,
+      toonMeshCount: toonMeshes.length,
+      styleMetadata: actor?.comicStyle || null,
+      pedestrianComicStyleCount: status.pedestrianComicStyleCount
+    };
+  });
+
+  expect(style.actorPresent).toBe(true);
+  expect(style.toonMeshCount).toBeGreaterThan(0);
+  expect(style.hairGroupCount).toBe(1);
+  expect(style.styleMetadata?.version).toBe('retro-comic-player-v1');
+  expect(style.styleMetadata?.hairAdded).toBe(true);
+  expect(style.pedestrianComicStyleCount).toBe(0);
+  expect(pageErrors).toEqual([]);
+});
