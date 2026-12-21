@@ -6,6 +6,22 @@ R.stabilityTag=TAG;
 R.contextLossCount=R.contextLossCount||0;
 R.inputRemapping=false;
 
+// Release only the renderer/context that Coastline created. Do not call getContext()
+// during cleanup: doing so can allocate a fresh WebGL context on an otherwise empty canvas.
+function releaseGraphics(){
+  try{
+    const renderer=window.__coastlineRuntime?.renderer;
+    if(renderer){
+      try{renderer.setAnimationLoop?.(null)}catch{}
+      try{renderer.renderLists?.dispose?.()}catch{}
+      try{renderer.dispose?.()}catch{}
+      try{renderer.forceContextLoss?.()}catch{}
+    }
+  }catch{}
+}
+window.addEventListener('pagehide',releaseGraphics,{capture:true});
+window.addEventListener('beforeunload',releaseGraphics,{capture:true});
+
 window.addEventListener('error',e=>{
   if(String(e.message||'').includes('Error creating WebGL context')){
     R.contextLossCount=(R.contextLossCount||0)+1;
