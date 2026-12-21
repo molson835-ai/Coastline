@@ -54,3 +54,64 @@ test('buildings, benches, low walls and on-foot movement remain interactable', a
   expect(runtimeErrors).toEqual([]);
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
+
+
+test('Creekside secret unfolds through three physical clues and persists in Field Notes', async ({ page }) => {
+  const runtimeErrors = [];
+  page.on('pageerror', error => runtimeErrors.push(error.message));
+  await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
+
+  const initial = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    api.exitVehicle();
+    api.setWalkPosition(0, 0, 0);
+    return api.discoveryState();
+  });
+  expect(initial.secretStages).toEqual(['distant-glimmer']);
+  const glimmer = initial.sites.find(site => site.id === 'creekside-light');
+  const radio = initial.sites.find(site => site.id === 'creekside-radio');
+  const accessRoad = initial.sites.find(site => site.id === 'old-access-road');
+  expect(glimmer?.visible).toBe(true);
+  expect(radio?.visible).toBe(false);
+  expect(accessRoad?.visible).toBe(false);
+
+  const afterGlimmer = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setWalkPosition(x, z, 0);
+    api.interact();
+    return api.discoveryState();
+  }, glimmer);
+  expect(afterGlimmer.completedSecretStages).toEqual(['distant-glimmer']);
+  expect(afterGlimmer.secretStages).toEqual(['radio-fragment']);
+  expect(afterGlimmer.sites.find(site => site.id === 'creekside-radio')?.visible).toBe(true);
+
+  const radioSite = afterGlimmer.sites.find(site => site.id === 'creekside-radio');
+  const afterRadio = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setWalkPosition(x, z, 0);
+    api.interact();
+    return api.discoveryState();
+  }, radioSite);
+  expect(afterRadio.completedSecretStages).toEqual(['distant-glimmer', 'radio-fragment']);
+  expect(afterRadio.secretStages).toEqual(['old-access-road']);
+
+  const roadSite = afterRadio.sites.find(site => site.id === 'old-access-road');
+  const completed = await page.evaluate(({ x, z }) => {
+    const api = window.__coastlineTest;
+    api.setWalkPosition(x, z, 0);
+    api.interact();
+    return api.discoveryState();
+  }, roadSite);
+  expect(completed.completedSecretStages).toEqual(['distant-glimmer', 'radio-fragment', 'old-access-road']);
+  expect(completed.secretStages).toEqual([]);
+  expect(completed.found).toEqual(expect.arrayContaining(['creekside-light', 'creekside-radio', 'old-access-road']));
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
+  const restored = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(restored.completedSecretStages).toEqual(['distant-glimmer', 'radio-fragment', 'old-access-road']);
+  expect(restored.secretStages).toEqual([]);
+  expect(runtimeErrors).toEqual([]);
+  expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
+});
