@@ -83,6 +83,9 @@ test('city LOD keeps distant landmarks and trees in proxy range with frequent up
   assert.match(game, /detailDistance:440,renderDistance:1320,shadowDistance:210/);
   assert.match(game, /detailDistance:340,renderDistance:1180,shadowDistance:150/);
   assert.match(game, /intervalMs:75,hysteresis:32/);
+  assert.match(game, /coastline-building-silhouette-proxy/);
+  assert.match(game, /coastline-building-roof-silhouette/);
+  assert.match(game, /proxy\.add\(roofProxy\)/);
 });
 
 test('limits detailed shadow casters by distance without hiding nearby geometry', () => {
