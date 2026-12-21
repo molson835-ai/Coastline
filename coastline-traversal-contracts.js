@@ -11,7 +11,7 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
     worlds: Object.freeze(['city', 'island']),
     axis: 'z',
     center: Object.freeze({ city: 0, island: 500 }),
-    start: Object.freeze({ city: -710, island: 390 }),
+    start: Object.freeze({ city: -750, island: 390 }),
     direction: -1,
     length: 100,
     width: 5.2,
