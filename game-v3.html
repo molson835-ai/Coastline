@@ -269,12 +269,12 @@ function buildRegionalRoads(){
   const curve=regionalCurve(roadDef.points,3.13),isHighway=roadDef.kind==='highway'||roadDef.kind==='bypass',surface=new THREE.Mesh(ribbonGeometry(curve,roadDef.width+3,100,.025,true),shoulderMat),asphalt=new THREE.Mesh(ribbonGeometry(curve,roadDef.width,100,.085,true),isHighway?highwayMat:localMat);
   surface.receiveShadow=true;asphalt.receiveShadow=true;surface.userData.coastlineRoadLayer=true;surface.userData.coastlineAlwaysVisible=true;asphalt.userData.coastlineRoadLayer=true;asphalt.userData.coastlineAlwaysVisible=true;surface.renderOrder=8;asphalt.renderOrder=9;scene.add(surface,asphalt);
   const edgeOffset=roadDef.width/2-.45,curvePoints=curve.getPoints(100);
-  for(const side of [-1,1]){const edgeCurve=new THREE.CatmullRomCurve3(curvePoints.map((p,i)=>{const tan=curve.getTangent(i/100),len=Math.hypot(tan.x,tan.z)||1;return new THREE.Vector3(p.x+(-tan.z/len)*edgeOffset*side,3.2,p.z+(tan.x/len)*edgeOffset*side)}));scene.add(protectRoadLayer(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,100,.075,4,false),markMat)))}
+  for(const side of [-1,1]){const edgeCurve=new THREE.CatmullRomCurve3(curvePoints.map((p,i)=>{const tan=curve.getTangent(i/100),len=Math.hypot(tan.x,tan.z)||1;const x=p.x+(-tan.z/len)*edgeOffset*side,z=p.z+(tan.x/len)*edgeOffset*side;return new THREE.Vector3(x,groundY(x,z)+.17,z)}));scene.add(protectRoadLayer(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,100,.075,4,false),markMat)))}
   if(isHighway){
-   for(let i=3;i<curvePoints.length-3;i+=5){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,Math.max(2,a.distanceTo(b)*.7)),markMat);dash.position.set((a.x+b.x)/2,3.205,(a.z+b.z)/2);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(protectRoadLayer(dash))}
-   scene.add(protectRoadLayer(new THREE.Mesh(ribbonGeometry(curve,1.1,100,.07),medianMat)));
+   for(let i=3;i<curvePoints.length-3;i+=5){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,Math.max(2,a.distanceTo(b)*.7)),markMat);const dx=(a.x+b.x)/2,dz=(a.z+b.z)/2;dash.position.set(dx,groundY(dx,dz)+.2,dz);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(protectRoadLayer(dash))}
+   scene.add(protectRoadLayer(new THREE.Mesh(ribbonGeometry(curve,1.1,100,.16,true),medianMat)));
   }else{
-   for(let i=2;i<curvePoints.length-2;i+=8){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,Math.max(1.5,a.distanceTo(b)*.45),),markMat);dash.position.set((a.x+b.x)/2,3.2,(a.z+b.z)/2);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(dash)}
+   for(let i=2;i<curvePoints.length-2;i+=8){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,Math.max(1.5,a.distanceTo(b)*.45),),markMat);const dx=(a.x+b.x)/2,dz=(a.z+b.z)/2;dash.position.set(dx,groundY(dx,dz)+.19,dz);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(dash)}
   }
  }
  const railCurve=regionalCurve(DOUGLASSVILLE_LAYOUT.rail.points,3.02),railPoints=railCurve.getPoints(90),railMat=M(0x373b3b,.65,.48),tieMat=M(0x554536,.98);
