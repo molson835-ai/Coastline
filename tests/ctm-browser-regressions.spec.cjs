@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 async function openGame(page) {
   await page.goto('/game-v3.html?beta=ctm-browser-regression', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTransitionTest), null, { timeout: 30000 });
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
 }
 
 test('City-first startup keeps the active vehicle visible and movable after CTM activation', async ({ page }) => {
