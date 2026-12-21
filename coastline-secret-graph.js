@@ -176,6 +176,24 @@ export function createSecretGraph({ definitions = COASTLINE_SECRET_GRAPHS, initi
         completedStageIds: Object.freeze(completedStageIds(secretId)),
       });
     },
+    stages(secretId) {
+      const secret = secretById.get(secretId);
+      if (!secret) return Object.freeze([]);
+      const state = completed.get(secretId);
+      return Object.freeze(secret.stages.map(stage => Object.freeze({
+        secretId: secret.id,
+        title: secret.title,
+        stageId: stage.id,
+        noteTitle: stage.noteTitle || secret.title,
+        clue: stage.clue,
+        action: stage.action,
+        regions: stage.regions,
+        requires: stage.requires,
+        requiresFlags: stage.requiresFlags,
+        unlockFlags: stage.unlockFlags,
+        completed: state.has(stage.id),
+      })));
+    },
     completedStageIds,
     getFlag(id, fallback = false) {
       return flags.has(id) ? flags.get(id) : fallback;
