@@ -4,13 +4,27 @@ const freezeEntry = entry => Object.freeze({
   ...entry,
   anchor: Object.freeze({ ...entry.anchor }),
   requires: Object.freeze([]),
+  secretStage: entry.secretStage ? Object.freeze({ ...entry.secretStage, action: Object.freeze({ ...entry.secretStage.action }) }) : null,
 });
 
 export const DISCOVERY_CATALOG = Object.freeze([
   freezeEntry({
+    id: 'creekside-light', title: 'The Creekside Glimmer', visual: 'glimmer', region: 'countryside',
+    anchor: { x: -650, z: 545 },
+    note: 'A cold blue light flickers beyond the last marked road. There is no engine, no building, and no obvious source — only a faint pulse between the trees.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'distant-glimmer', action: { type: 'observe', targetId: 'creekside-light' } },
+  }),
+  freezeEntry({
     id: 'creekside-radio', title: 'Creekside Radio', visual: 'radio', region: 'countryside',
     anchor: { x: -565, z: 545 },
     note: 'The radio still catches a fragment of a local broadcast. A calm voice reads a road number, then thanks someone for keeping the creek crossing clear.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'radio-fragment', action: { type: 'inspect', targetId: 'creekside-radio' } },
+  }),
+  freezeEntry({
+    id: 'old-access-road', title: 'The Old Access Road', visual: 'trail-marker', region: 'countryside',
+    anchor: { x: -350, z: 640 },
+    note: 'A weathered marker points toward a neglected access road. The track is easy to miss, but the view beyond the trees suggests someone once kept it open for a reason.',
+    secretStage: { secretId: 'creekside-lights', stageId: 'old-access-road', action: { type: 'discover', targetId: 'old-access-road' } },
   }),
   freezeEntry({
     id: 'brass-key', title: 'The Brass Key', visual: 'key', region: 'countryside',
