@@ -122,7 +122,7 @@
 - Derive portal dimensions and normals from transformed authored geometry when GLB geometry is the source.
 - Keep the collision contract and CTM spawn/return contract in the same tested world-space frame.
 
-- [ ] Inspect the authored GLB hierarchy and prove each proposed entrance has actual open geometry; do not equate mountain count with cave count.
+- [x] Inspect the GLB hierarchy and identify one cave-named render mesh plus two rock-only render meshes; do not equate mountain count with cave count. Geometry-slice results remain diagnostic, not playability proof.
 - [ ] Decide whether to duplicate/author openings or adopt verified CC0 entrance assets; review the pixel-textured 3DAssets kit against Coastline's art direction before use.
 - [ ] Validate each of the three cave entrances independently with walkable approach corridors.
 - [ ] Validate each cave interior floor and every exit/return spawn.
