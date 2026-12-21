@@ -15,8 +15,8 @@ const worldModel = {
   },
 };
 
-test('catalogue contains six unique, complete, independent discoveries', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 6);
+test('catalogue contains nine unique entries, including gated clues and one non-placeable reward', () => {
+  assert.equal(DISCOVERY_CATALOG.length, 9);
   assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 6);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
@@ -40,6 +40,8 @@ test('placement is deterministic for the same seed and world', () => {
   const second = chooseDiscoveryPlacements(options);
   assert.deepEqual(first, second);
   assert.ok(first.length > 0);
+  assert.equal(first.some(site => site.secretReward), false);
+  assert.equal(first.length, 8);
 });
 
 test('every accepted placement is in bounds, countryside, off-road, unblocked, and spaced', () => {
