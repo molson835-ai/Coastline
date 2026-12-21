@@ -738,7 +738,7 @@ function createDiscoveryProp(site){
   group.visible=!replayability.memory.hasDiscovered(site.id)&&stageAvailable;
   group.userData.coastlineDiscoveryId=site.id;
   scene.add(group);
-  return {id:site.id,title:site.title,clue:site.note,note:site.note,x:site.x,z:site.z,requires:[],secretStage:site.secretStage||null,mesh:group,discovered:!group.visible};
+  return {id:site.id,title:site.title,clue:site.note,note:site.note,x:site.x,z:site.z,requires:[],secretStage:site.secretStage||null,mesh:group,discovered:replayability.memory.hasDiscovered(site.id)};
 }
 const discoveryPlacements=chooseDiscoveryPlacements({
   seed:'coastline-discoveries-v1',
