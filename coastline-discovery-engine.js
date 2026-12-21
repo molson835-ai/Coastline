@@ -10,7 +10,8 @@ const freezeEntry = entry => Object.freeze({
 export const DISCOVERY_CATALOG = Object.freeze([
   freezeEntry({
     id: 'creekside-light', title: 'The Creekside Glimmer', visual: 'glimmer', region: 'countryside',
-    anchor: { x: -650, z: 545 },
+    anchor: { x: -550, z: 470 },
+    maxPlacementDrift: 24,
     note: 'A cold blue light flickers beyond the last marked road. There is no engine, no building, and no obvious source — only a faint pulse between the trees.',
     secretStage: { secretId: 'creekside-lights', stageId: 'distant-glimmer', action: { type: 'observe', targetId: 'creekside-light' } },
   }),
@@ -92,6 +93,8 @@ export function chooseDiscoveryPlacements({
 
     for (let ring = 0; ring <= rings && !accepted; ring++) {
       const radius = ring * 12;
+      const maxDrift = Number.isFinite(entry.maxPlacementDrift) ? Math.max(0, entry.maxPlacementDrift) : rings * 12;
+      if (radius > maxDrift) continue;
       const count = ring === 0 ? 1 : spokes;
       for (let spoke = 0; spoke < count; spoke++) {
         const angle = rotation + (spoke / spokes) * Math.PI * 2;
