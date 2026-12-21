@@ -17,7 +17,7 @@ const worldModel = {
 
 test('catalogue contains nine unique entries, including gated clues and one non-placeable reward', () => {
   assert.equal(DISCOVERY_CATALOG.length, 9);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 6);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 9);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
     assert.equal(item.region, 'countryside');
