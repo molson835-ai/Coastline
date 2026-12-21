@@ -91,3 +91,11 @@ test('custom clue placement uses the same world bounds, region, road and collisi
   assert.equal(worldModel.isRoadCorridor(placements[0].x, placements[0].z, 12), false);
   assert.equal(blocked(placements[0].x, placements[0].z), false);
 });
+
+test('malformed caller-supplied clue entries fail closed', () => {
+  assert.deepEqual(chooseDiscoveryPlacements({
+    entries: [{ id: 'broken', region: 'countryside', anchor: null }],
+    worldModel,
+    isBlocked: () => false,
+  }), []);
+});
