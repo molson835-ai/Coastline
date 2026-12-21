@@ -60,7 +60,7 @@ test('later stages remain locked until their explicit prerequisites are complete
     action: action('discover', 'old-access-road'), region: 'countryside',
   });
   assert.equal(result.status, 'completed');
-  assert.deepEqual(result.unlockedFlags, ['creekside-shortcut-open', 'creekside-overlook-revealed']);
+  assert.deepEqual(result.unlockedFlags, ['discover-hidden-place', 'creekside-shortcut-open', 'creekside-overlook-revealed']);
 });
 
 test('duplicate actions are idempotent and never grant unlocks twice', () => {
