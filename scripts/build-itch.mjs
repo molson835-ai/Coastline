@@ -10,7 +10,7 @@ const files = [
   'car-customization.js', 'world-model.js', 'world-engine.js', 'living-world.js', 'coastline-wildlife-assets.js',
   'douglassville-layout.js', 'realism-library.js', 'presentation-runtime.js',
   'cinematic-visual-library.js', 'cinematic-animation-library.js',
-  'cinematic-environment-library.js', 'replayability-engine.js', 'coastline-secret-graph.js', 'coastline-discovery-engine.js',
+  'cinematic-environment-library.js', 'replayability-engine.js', 'coastline-secret-graph.js', 'coastline-discovery-engine.js', 'creekside-overlook.js',
   'npc-agency-engine.js', 'npc-world-slice.js', 'social-rumor-engine.js',
   'player-reputation-engine.js', 'coastline-runtime-fix.js',
   'coastline-stability-v8.js', 'transition-manager.js', 'transition-manager-browser.js',
