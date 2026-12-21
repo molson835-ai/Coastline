@@ -369,10 +369,14 @@ export function createCozyPlayerCharacterInstance(THREE, asset, targetHeight = 1
   const overall = new THREE.Box3().setFromObject(root);
   const height = Math.max(0.001, overall.max.y - overall.min.y);
   const namedHead = meshes.filter(mesh => /head|face|skull|hair/i.test(String(mesh.name || '')));
-  const headCandidates = namedHead.length ? namedHead : meshes.filter(mesh => {
+  const upperMeshes = meshes.filter(mesh => {
     const box = new THREE.Box3().setFromObject(mesh);
     return box.getCenter(new THREE.Vector3()).y > overall.min.y + height * 0.7;
   });
+  const headCandidates = namedHead.length ? namedHead : upperMeshes.length ? upperMeshes : meshes.slice().sort((a, b) =>
+    new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()).y -
+    new THREE.Box3().setFromObject(a).getCenter(new THREE.Vector3()).y
+  ).slice(0, 1);
   const head = headCandidates
     .map(mesh => ({ mesh, box: new THREE.Box3().setFromObject(mesh) }))
     .sort((a, b) => {
