@@ -134,3 +134,16 @@ test('re-enables nearby shadows when an object returns inside the hysteresis ban
   assert.equal(trunk.castShadow, true);
   assert.equal(tree.detailRoot.visible, true);
 });
+
+test('ground-cover shrubs are sampled across the full map instead of exhausting their budget in one corner', async () => {
+  const fs = await import('node:fs/promises');
+  const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  const start = game.indexOf('const bushCandidates=[];');
+  const end = game.indexOf('groundCoverStats.bushes=bi;', start);
+  assert.ok(start >= 0 && end > start, 'distributed bush candidate selection is present');
+  const shrubBuilder = game.slice(start, end);
+  assert.match(shrubBuilder, /for\(let x=-690;x<=690;x\+=35\)for\(let z=-690;z<=690;z\+=35\)/);
+  assert.match(shrubBuilder, /Math\.floor\(i\*bushCandidates\.length\/bushCount\)/);
+  assert.match(shrubBuilder, /scale=\.55\+worldModel\.hash\(z,x,57\)\*\.65/);
+  assert.doesNotMatch(shrubBuilder, /&&bi<480/);
+});
