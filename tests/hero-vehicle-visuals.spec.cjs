@@ -4,11 +4,9 @@ test('hero vehicle uses the replacement RGSDev model and keeps damage/material h
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(
-    () => window.__coastlinePlayer?.vehicle?.g && window.__coastlineVehicleAssetSwapStatus?.ok === true,
-    null,
-    { timeout: 30000 }
-  );
+  await page.waitForFunction(() => Boolean(window.__coastlineTest && window.__coastlineVehicleAssetSwapStatus?.ok === true), null, { timeout: 30000 });
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
+  await page.waitForFunction(() => Boolean(window.__coastlinePlayer?.vehicle?.g), null, { timeout: 5000 });
 
   const snapshot = await page.evaluate(() => {
     const vehicle = window.__coastlinePlayer.vehicle;
