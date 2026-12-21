@@ -54,13 +54,13 @@
 - `createRetroComicRamp(THREE)` returns one 4-step `THREE.DataTexture` with nearest-neighbor sampling, no generated mipmaps, and explicit texture color-space handling.
 - `createRetroComicMaterial(THREE, options)` returns a `THREE.MeshToonMaterial` using the shared ramp, preserving caller-provided `color`, `map`, and `vertexColors` options. It does not mutate or dispose the caller's map.
 
-- [ ] **Step 1: Write failing unit tests** for the palette values/immutability, four-step ramp configuration, and material option forwarding using a minimal Three-compatible test double.
-- [ ] **Step 2: Run the targeted unit test** with `node --test tests/coastline-retro-comic.spec.mjs`.
+- [x] **Step 1: Write failing unit tests** for the palette values/immutability, four-step ramp configuration, and material option forwarding using a minimal Three-compatible test double.
+- [x] **Step 2: Run the targeted unit test** with `node --test tests/coastline-retro-comic.spec.mjs`.
   Expected: FAIL because the module and exports do not exist.
-- [ ] **Step 3: Implement the smallest helper module** with explicit ownership: the caller owns and disposes the shared ramp; returned materials reference but do not dispose it.
-- [ ] **Step 4: Run targeted and engine unit tests**.
+- [x] **Step 3: Implement the smallest helper module** with explicit ownership: the caller owns and disposes the shared ramp; returned materials reference but do not dispose it.
+- [x] **Step 4: Run targeted and engine unit tests**.
   Expected: both pass without new warnings.
-- [ ] **Step 5: Commit** the helper, test, and package script update.
+- [x] **Step 5: Commit** the helper, test, and package script update.
 
 ### Task 2: Apply the style to terrain and roads
 
@@ -74,13 +74,13 @@
 - The toon ramp is constructed once and shared between the terrain and road materials.
 - Terrain keeps its existing vertex colors and terrain texture. Road keeps its existing asphalt texture. Other materials remain unchanged.
 
-- [ ] **Step 1: Write the browser regression test** asserting the diagnostic reports the style enabled, four ramp steps, toon terrain/road materials, unchanged MeshStandard/MeshPhysical hero materials, existing bloom, and no page errors; assert a visible HUD element remains a DOM element outside the canvas.
-- [ ] **Step 2: Run the targeted Playwright test**.
+- [x] **Step 1: Write the browser regression test** asserting the diagnostic reports the style enabled, four ramp steps, toon terrain/road materials, unchanged MeshStandard/MeshPhysical hero materials, existing bloom, and no page errors; assert a visible HUD element remains a DOM element outside the canvas.
+- [x] **Step 2: Run the targeted Playwright test**.
   Expected: FAIL because the style diagnostic and toon materials do not exist.
-- [ ] **Step 3: Integrate the helper** into `game-v3.html`; apply it only to terrain and road material construction, preserve current renderer settings and composer passes, and add the read-only diagnostic.
-- [ ] **Step 4: Run targeted browser, graphics-quality, cinematic-rendering, and mobile viewport tests**.
+- [x] **Step 3: Integrate the helper** into `game-v3.html`; apply it only to terrain and road material construction, preserve current renderer settings and composer passes, and add the read-only diagnostic.
+- [x] **Step 4: Run targeted browser, graphics-quality, cinematic-rendering, and mobile viewport tests**.
   Expected: PASS; existing graphics quality and cinematic assertions remain true, no page errors.
-- [ ] **Step 5: Commit** the runtime integration and browser test.
+- [x] **Step 5: Commit** the runtime integration and browser test.
 
 ### Task 3: Preserve offline startup and run full verification
 
@@ -93,13 +93,13 @@
 - Add `./coastline-retro-comic.js` to both `CORE` and `REQUIRED_CORE`.
 - Do not remove or reorder unrelated cache entries or change the runtime patching mechanism.
 
-- [ ] **Step 1: Write the failing service-worker test** asserting the new module is in both precache lists and the cache generation advances.
-- [ ] **Step 2: Run the targeted Node test**.
+- [x] **Step 1: Write the failing service-worker test** asserting the new module is in both precache lists and the cache generation advances.
+- [x] **Step 2: Run the targeted Node test**.
   Expected: FAIL because the module is not yet listed.
-- [ ] **Step 3: Add the module to CORE and REQUIRED_CORE** and advance the static cache generation by one.
-- [ ] **Step 4: Run the complete repository test command** `npm test` plus `npm run package:itch`.
+- [x] **Step 3: Add the module to CORE and REQUIRED_CORE** and advance the static cache generation by one.
+- [x] **Step 4: Run the complete repository test command** `npm test` plus `npm run package:itch`.
   Expected: PASS with zero test failures and a successful HTML5 package build.
-- [ ] **Step 5: Commit** the offline-cache change.
+- [x] **Step 5: Commit** the offline-cache change.
 
 ### Task 4: Extend comic shading and pixel texture across matte environment materials
 
@@ -116,24 +116,24 @@
 - Extend the local `M(color, roughness, metalness)` material factory so matte, non-metallic environment materials use the shared toon ramp while glossy and metallic materials retain their original PBR class.
 - Extend `retroComicState()` with environment-material coverage and pixel-texture diagnostics.
 
-- [ ] **Step 1: Write failing unit tests** for deterministic block patterns, sampling filters, color-space, repeat settings, and metadata.
-- [ ] **Step 2: Write failing browser/package assertions** for toon-treated vegetation/building materials and unchanged metallic/glass/water materials.
-- [ ] **Step 3: Run the targeted engine and packaged-browser checks**.
+- [x] **Step 1: Write failing unit tests** for deterministic block patterns, sampling filters, color-space, repeat settings, and metadata.
+- [x] **Step 2: Write failing browser/package assertions** for toon-treated vegetation/building materials and unchanged metallic/glass/water materials.
+- [x] **Step 3: Run the targeted engine and packaged-browser checks**.
   Expected: FAIL because the pixel-texture helper and environment material conversion do not exist.
-- [ ] **Step 4: Implement the deterministic DataTexture helper** and convert only matte, non-metallic materials through the shared material factory.
-- [ ] **Step 5: Run unit, packaged Chromium, graphics-quality, and full gameplay browser checks**.
+- [x] **Step 4: Implement the deterministic DataTexture helper** and convert only matte, non-metallic materials through the shared material factory.
+- [x] **Step 5: Run unit, packaged Chromium, graphics-quality, and full gameplay browser checks**.
   Expected: PASS without changing texture dimensions, renderer resolution, extra post-processing passes, or hero PBR materials.
-- [ ] **Step 6: Commit** the material and texture rollout.
+- [x] **Step 6: Commit** the material and texture rollout.
 
 ## Acceptance checklist
 
-- [ ] The style helper is unit-tested and has explicit shared-resource ownership.
-- [ ] Terrain and roads use the same four-step cel-shading ramp.
-- [ ] Existing PBR hero materials, water, bloom, shadows, renderer settings, and UI are preserved.
-- [ ] The new runtime module is precached and required by the service worker.
-- [ ] Targeted browser tests and the full repository suite pass.
+- [x] The style helper is unit-tested and has explicit shared-resource ownership.
+- [x] Terrain and roads use the same four-step cel-shading ramp.
+- [x] Existing PBR hero materials, water, bloom, shadows, renderer settings, and UI are preserved.
+- [x] The new runtime module is precached and required by the service worker.
+- [x] Targeted browser tests and the full repository suite pass.
 - [ ] A same-scene desktop/mobile screenshot comparison is reviewed before extending the style to other asset families.
-- [ ] No merge or production deployment occurs without owner approval.
+- [x] No merge or production deployment occurs without owner approval.
 
 ## Deferred to follow-on slices
 
