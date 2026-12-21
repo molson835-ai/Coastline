@@ -67,10 +67,19 @@
 - Reuse `createWorldRootRegistry({ THREE, scene })` and `createCoastlineWorldTransitions(...)`.
 
 - [ ] Add failing tests for walkable corridors at all authored cave portals and both sides of each transition.
-- [ ] Add tests that visible bridge/path geometry, collision clearance, and return spawns agree.
-- [ ] Make the smallest world-data or collider correction that satisfies the tests.
-- [ ] Run `npm run test:engine` and the relevant Playwright cave/transition tests.
-- [ ] Confirm no existing building, road, bridge, or island collision regression.
+- [x] Add and merge shared bridge-span/walkability contracts for all three rope bridges and both world-side approaches (PR #163).
+- [x] Centralize bridge vehicle clamping through the shared contract (PR #164; corrected-head engine, system, both browser shards, and HTML5 package checks passed).
+- [ ] Validate visible bridge/path geometry, collision clearance, and return spawns in browser scenarios and on a phone; unit tests do not prove physical traversal.
+- [ ] Finish cave/transition parity and confirm no building, road, bridge, or island collision regression.
+
+## Verified implementation and investigation status — 2026-12-20
+
+- **Startup/cache:** PR #158 is merged. The launcher no longer waits for service-worker control, and the required local runtime import graph is cached atomically. The broader persistent-context first-launch/update/failure matrix and real Android validation remain open.
+- **Shared bridge traversal:** PR #163 and PR #164 are merged. PR #164 centralizes lateral vehicle clamping with the same authored bridge-span contract used by grounding and side-collision checks. Corrected-head engine, system, both browser shards, and HTML5 package CI all passed. This is automated evidence, not a physical phone traversal test.
+- **Cave asset:** The repository GLB was inspected directly (asset blob SHA-1 `2ced018ab53f74334cbb0afbfdf77eff67381b19`). It has three mountain parent groups, but only one child render mesh is cave-named; the other two are rock-only meshes. A separate ladder node is present. Mountain count is not evidence of three cave entrances.
+- **Cave collision diagnostic:** A geometry-slice reconstruction using the runtime's five vertical sample levels found candidate corridors on some faces of the left and right formations, but none on the center formation. This is an offline diagnostic, not proof of visible openings or playable portals. The previous browser failure remains valid evidence that the current center entrance has no clear corridor in the collision index. PR #155 remains unmerged.
+- **Cave direction:** Validate the actual cave-named opening first. Prefer one substantial cave with multiple chambers, environmental clues, and a multi-stage mystery over three unsupported entrances. If extra entrances are later desired, author visible modular cutouts with matching collision, interiors, and return spawns. Do not widen search bounds or hardcode a threshold to suppress the failure.
+- **Release:** No production deployment or real-device cave playtest is claimed.
 
 ### Task 3: Secret progression as pure data
 
