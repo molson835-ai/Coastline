@@ -24,6 +24,33 @@ test('clues are scoped to their authored region and prerequisites', () => {
   assert.deepEqual(graph.availableStages({ secretId: 'creekside-lights', region: 'countryside' }).map(stage => stage.stageId), ['radio-fragment']);
 });
 
+test('Missing Mile Marker progresses only through its three matching actions', () => {
+  const graph = createSecretGraph();
+  const context = { secretId: 'missing-mile-marker', region: 'countryside' };
+  const action = (type, targetId) => ({ type, targetId });
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['odd-marker']);
+  assert.equal(graph.completeStage({
+    secretId: 'missing-mile-marker', stageId: 'handwritten-map',
+    action: action('inspect', 'handwritten-map'), region: 'countryside',
+  }).status, 'locked');
+  assert.equal(graph.completeStage({
+    secretId: 'missing-mile-marker', stageId: 'odd-marker',
+    action: action('inspect', 'odd-mile-marker'), region: 'countryside',
+  }).status, 'completed');
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['handwritten-map']);
+  assert.equal(graph.completeStage({
+    secretId: 'missing-mile-marker', stageId: 'handwritten-map',
+    action: action('inspect', 'handwritten-map'), region: 'countryside',
+  }).status, 'completed');
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['forgotten-overlook']);
+  assert.equal(graph.completeStage({
+    secretId: 'missing-mile-marker', stageId: 'forgotten-overlook',
+    action: action('discover', 'forgotten-overlook'), region: 'countryside',
+  }).status, 'completed');
+  assert.deepEqual(graph.completedStageIds('missing-mile-marker'), ['odd-marker', 'handwritten-map', 'forgotten-overlook']);
+  assert.deepEqual(graph.availableStages(context), []);
+});
+
 test('wrong actions and wrong targets fail without changing progression', () => {
   const graph = createSecretGraph();
   assert.equal(graph.completeStage({
