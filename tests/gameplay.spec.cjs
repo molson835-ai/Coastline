@@ -22,6 +22,7 @@ test('Coastline boots, exits a vehicle, shows the avatar, and supports walking t
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
   try { await expect(page.locator('canvas').first()).toBeAttached({ timeout: 12000 }); }
   catch (error) { throw new Error(`Coastline did not create a canvas. pageErrors=${JSON.stringify(pageErrors)} consoleErrors=${JSON.stringify(consoleErrors)} failedRequests=${JSON.stringify(failedRequests)}; original=${error.message}`); }
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
   await expect(page.locator('#mode')).toHaveText('DRIVING');
   await page.waitForTimeout(5000);
   expect(pageErrors, 'uncaught JavaScript errors during startup').toEqual([]);
