@@ -8,7 +8,6 @@ test('mobile D-pad controls steer in the perceived direction and remain usable',
   await expect(page.locator('canvas').first()).toBeAttached({timeout:30000});
   await page.waitForFunction(()=>Boolean(window.__coastlineTest&&window.__coastlineTransitionTest),null,{timeout:30000});
   await page.waitForFunction(()=>window.__coastlineVehicleAssetSwapStatus?.ok===true,null,{timeout:45000});
-  await expect(page.locator('#coastlineWorldLoader'),'legacy injected startup overlay must not cover the world').toHaveCount(0);
 
   // Re-run under the installed service worker: production patches game-v3.html
   // only after a service-worker-controlled navigation.
@@ -28,6 +27,7 @@ test('mobile D-pad controls steer in the perceived direction and remain usable',
   await expect(page.locator('canvas').first()).toBeAttached({timeout:30000});
   await page.waitForFunction(()=>Boolean(window.__coastlineTest&&window.__coastlineTransitionTest),null,{timeout:30000});
   await page.waitForFunction(()=>window.__coastlineVehicleAssetSwapStatus?.ok===true,null,{timeout:45000});
+  await expect(page.locator('#coastlineWorldLoader'),'legacy injected startup overlay must not cover the world').toHaveCount(0);
 
   const forward=page.locator('.left-controls button[data-k="w"]');
   const reverse=page.locator('.left-controls button[data-k="s"]');
