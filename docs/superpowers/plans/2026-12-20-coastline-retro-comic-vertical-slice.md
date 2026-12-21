@@ -101,6 +101,30 @@
   Expected: PASS with zero test failures and a successful HTML5 package build.
 - [ ] **Step 5: Commit** the offline-cache change.
 
+### Task 4: Extend comic shading and pixel texture across matte environment materials
+
+**Files:**
+- Modify: `coastline-retro-comic.js`
+- Modify: `game-v3.html`
+- Modify: `tests/coastline-retro-comic.spec.mjs`
+- Modify: `tests/retro-comic-rendering.spec.cjs`
+- Modify: `tests/itch-package.spec.cjs`
+
+**Interfaces:**
+- Add `createRetroComicSurfaceTexture(THREE, options)` to generate deterministic, palette-limited, block-textured terrain/asphalt maps.
+- Keep the existing terrain/asphalt texture dimensions and repeat behavior; use four-pixel blocks, nearest magnification, and mipmapped nearest minification.
+- Extend the local `M(color, roughness, metalness)` material factory so matte, non-metallic environment materials use the shared toon ramp while glossy and metallic materials retain their original PBR class.
+- Extend `retroComicState()` with environment-material coverage and pixel-texture diagnostics.
+
+- [ ] **Step 1: Write failing unit tests** for deterministic block patterns, sampling filters, color-space, repeat settings, and metadata.
+- [ ] **Step 2: Write failing browser/package assertions** for toon-treated vegetation/building materials and unchanged metallic/glass/water materials.
+- [ ] **Step 3: Run the targeted engine and packaged-browser checks**.
+  Expected: FAIL because the pixel-texture helper and environment material conversion do not exist.
+- [ ] **Step 4: Implement the deterministic DataTexture helper** and convert only matte, non-metallic materials through the shared material factory.
+- [ ] **Step 5: Run unit, packaged Chromium, graphics-quality, and full gameplay browser checks**.
+  Expected: PASS without changing texture dimensions, renderer resolution, extra post-processing passes, or hero PBR materials.
+- [ ] **Step 6: Commit** the material and texture rollout.
+
 ## Acceptance checklist
 
 - [ ] The style helper is unit-tested and has explicit shared-resource ownership.
