@@ -9,6 +9,25 @@ test('mobile D-pad controls steer in the perceived direction and remain usable',
   await page.waitForFunction(()=>Boolean(window.__coastlineTest&&window.__coastlineTransitionTest),null,{timeout:30000});
   await page.waitForFunction(()=>window.__coastlineVehicleAssetSwapStatus?.ok===true,null,{timeout:45000});
 
+  // Re-run under the installed service worker: production patches game-v3.html
+  // only after a service-worker-controlled navigation.
+  const controlled=await page.evaluate(async()=>{
+    await navigator.serviceWorker.ready;
+    if(!navigator.serviceWorker.controller){
+      await new Promise(resolve=>{
+        const finish=()=>resolve();
+        navigator.serviceWorker.addEventListener('controllerchange',finish,{once:true});
+        if(navigator.serviceWorker.controller)finish();
+      });
+    }
+    return Boolean(navigator.serviceWorker.controller);
+  });
+  expect(controlled,'the regression must exercise the service-worker-controlled production path').toBe(true);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('canvas').first()).toBeAttached({timeout:30000});
+  await page.waitForFunction(()=>Boolean(window.__coastlineTest&&window.__coastlineTransitionTest),null,{timeout:30000});
+  await page.waitForFunction(()=>window.__coastlineVehicleAssetSwapStatus?.ok===true,null,{timeout:45000});
+
   const forward=page.locator('.left-controls button[data-k="w"]');
   const reverse=page.locator('.left-controls button[data-k="s"]');
   const left=page.locator('.right-controls button[data-k="a"]');
@@ -59,5 +78,22 @@ test('mobile D-pad controls steer in the perceived direction and remain usable',
   await expect(page.locator('#mode')).toHaveText('ON FOOT');
   await expect(action).toHaveText('USE');
   expect((await page.evaluate(()=>window.__coastlineTest.state())).avatarVisible).toBe(true);
+
+  // Walking uses the same physical left/right contract as vehicle steering.
+  await page.evaluate(()=>window.__coastlineTest.setWalkPosition(0,0,0));
+  const walkLeftBefore=(await page.evaluate(()=>window.__coastlineTest.state())).heading;
+  const walkLeftBox=await left.boundingBox();
+  await page.mouse.move(walkLeftBox.x+walkLeftBox.width/2,walkLeftBox.y+walkLeftBox.height/2);
+  await page.mouse.down();
+  try{await page.evaluate(()=>window.__coastlineTest.advanceTestFrame(1/60,30));}finally{await page.mouse.up();}
+  const walkLeftAfter=(await page.evaluate(()=>window.__coastlineTest.state())).heading;
+  expect(walkLeftAfter-walkLeftBefore,'screen-left D-pad must turn the on-foot player left').toBeGreaterThan(.01);
+
+  const walkRightBefore=walkLeftAfter,walkRightBox=await right.boundingBox();
+  await page.mouse.move(walkRightBox.x+walkRightBox.width/2,walkRightBox.y+walkRightBox.height/2);
+  await page.mouse.down();
+  try{await page.evaluate(()=>window.__coastlineTest.advanceTestFrame(1/60,30));}finally{await page.mouse.up();}
+  const walkRightAfter=(await page.evaluate(()=>window.__coastlineTest.state())).heading;
+  expect(walkRightAfter-walkRightBefore,'screen-right D-pad must turn the on-foot player right').toBeLessThan(-.01);
   expect(pageErrors).toEqual([]);
 });
