@@ -258,15 +258,15 @@ buildStreetDetails();
 // Douglassville-inspired regional geography: curved highways, named local roads,
 // a rail corridor, and a river edge break up the generic grid.
 function regionalCurve(points,y=3.18){return new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,y,z)),false,'catmullrom',.12)}
-function ribbonGeometry(curve,width,segments=100,yOffset=0){
+function ribbonGeometry(curve,width,segments=100,yOffset=0,followTerrain=false){
  const positions=[],indices=[];
- for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPoint(t),tan=curve.getTangent(t);const len=Math.hypot(tan.x,tan.z)||1,nx=-tan.z/len,nz=tan.x/len;positions.push(p.x+nx*width/2,p.y+yOffset,p.z+nz*width/2,p.x-nx*width/2,p.y+yOffset,p.z-nz*width/2);if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d)}}
+ for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPoint(t),tan=curve.getTangent(t);const len=Math.hypot(tan.x,tan.z)||1,nx=-tan.z/len,nz=tan.x/len;const lx=p.x+nx*width/2,lz=p.z+nz*width/2,rx=p.x-nx*width/2,rz=p.z-nz*width/2;const ly=followTerrain?groundY(lx,lz)+yOffset:p.y+yOffset,ry=followTerrain?groundY(rx,rz)+yOffset:p.y+yOffset;positions.push(lx,ly,lz,rx,ry,rz);if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d)}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
 function buildRegionalRoads(){
  const shoulderMat=M(0x777a70,.98),highwayMat=M(0x30383a,.96),localMat=M(0x454b4a,.97),markMat=M(0xe9e4cf,.75),medianMat=M(0x777d70,.95);
  for(const roadDef of DOUGLASSVILLE_LAYOUT.roads){
-  const curve=regionalCurve(roadDef.points,3.13),isHighway=roadDef.kind==='highway'||roadDef.kind==='bypass',surface=new THREE.Mesh(ribbonGeometry(curve,roadDef.width+3,100,-.055),shoulderMat),asphalt=new THREE.Mesh(ribbonGeometry(curve,roadDef.width,100,.005),isHighway?highwayMat:localMat);
+  const curve=regionalCurve(roadDef.points,3.13),isHighway=roadDef.kind==='highway'||roadDef.kind==='bypass',surface=new THREE.Mesh(ribbonGeometry(curve,roadDef.width+3,100,.025,true),shoulderMat),asphalt=new THREE.Mesh(ribbonGeometry(curve,roadDef.width,100,.085,true),isHighway?highwayMat:localMat);
   surface.receiveShadow=true;asphalt.receiveShadow=true;surface.userData.coastlineRoadLayer=true;surface.userData.coastlineAlwaysVisible=true;asphalt.userData.coastlineRoadLayer=true;asphalt.userData.coastlineAlwaysVisible=true;surface.renderOrder=8;asphalt.renderOrder=9;scene.add(surface,asphalt);
   const edgeOffset=roadDef.width/2-.45,curvePoints=curve.getPoints(100);
   for(const side of [-1,1]){const edgeCurve=new THREE.CatmullRomCurve3(curvePoints.map((p,i)=>{const tan=curve.getTangent(i/100),len=Math.hypot(tan.x,tan.z)||1;return new THREE.Vector3(p.x+(-tan.z/len)*edgeOffset*side,3.2,p.z+(tan.x/len)*edgeOffset*side)}));scene.add(protectRoadLayer(new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,100,.075,4,false),markMat)))}
