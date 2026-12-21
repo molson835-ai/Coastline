@@ -105,3 +105,40 @@ test('game starts on foot in Countryside beside the parked starter car', async (
   expect(Math.hypot(start.state.x + 550, start.state.z - 470)).toBeLessThan(100);
 });
 
+test('Missing Mile Marker is a complete three-stage countryside mystery', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('coastline-world-memory-v1'));
+  await page.goto('/game-v3.html?beta=missing-mile-marker', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
+
+  const initial = await page.evaluate(() => window.__coastlineTest.discoveryState());
+  expect(initial.missingMileStages).toEqual(['odd-marker']);
+  const completeClue = async id => {
+    const site = await page.evaluate(id => window.__coastlineTest.discoveryState().sites.find(item => item.id === id), id);
+    expect(site).toBeTruthy();
+    expect(site.visible).toBe(true);
+    return page.evaluate(({ x, z }) => {
+      const api = window.__coastlineTest;
+      api.setWalkPosition(x, z, 0);
+      api.interact();
+      return api.discoveryState();
+    }, site);
+  };
+
+  const marker = await completeClue('odd-mile-marker');
+  expect(marker.completedMissingMileStages).toEqual(['odd-marker']);
+  expect(marker.missingMileStages).toEqual(['handwritten-map']);
+
+  const map = await completeClue('handwritten-map');
+  expect(map.completedMissingMileStages).toEqual(['odd-marker', 'handwritten-map']);
+  expect(map.missingMileStages).toEqual(['forgotten-overlook']);
+
+  const overlook = await completeClue('forgotten-overlook');
+  expect(overlook.completedMissingMileStages).toEqual(['odd-marker', 'handwritten-map', 'forgotten-overlook']);
+  expect(overlook.missingMileStages).toEqual([]);
+  expect(overlook.found).toContain('forgotten-overlook');
+
+  await page.locator('#fieldNotesButton').click();
+  await expect(page.locator('#fieldNotesEntries')).toContainText('The Forgotten Overlook');
+  expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
+});
+
