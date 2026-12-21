@@ -21,7 +21,7 @@ test('packaged itch.io root entry boots with local gameplay modules and retro-co
   try { await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 }); }
   catch (error) { throw new Error(`Packaged Coastline failed to boot. pageErrors=${JSON.stringify(pageErrors)} consoleErrors=${JSON.stringify(consoleErrors)} failedRequests=${JSON.stringify(failedRequests)} windowErrors=${JSON.stringify(await page.evaluate(() => window.__coastlineBootErrors || []))} original=${error.message}`); }
   await expect(page.locator('canvas').first()).toBeAttached();
-  await expect(page.locator('#mode')).toHaveText('DRIVING');
+  await expect(page.locator('#mode')).toHaveText('ON FOOT');
 
   const systems = await page.evaluate(() => {
     const api = window.__coastlineTest;
@@ -35,6 +35,7 @@ test('packaged itch.io root entry boots with local gameplay modules and retro-co
     };
   });
   expect(systems.state.errors).toEqual([]);
+  expect(systems.state.mode).toBe('walk');
   expect(systems.livingWorld.rules).toBeTruthy();
   expect(systems.npcSlice).toBeTruthy();
   expect(systems.reputation).toBeTruthy();
