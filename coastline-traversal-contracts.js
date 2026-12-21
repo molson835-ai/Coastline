@@ -74,3 +74,14 @@ export function isCoastlineBridgeWalkable(worldId, x, z, { radius = 0, mode = 'o
   if (!span) return false;
   return Math.abs(span.lateral) + radius + 0.08 <= span.width / 2;
 }
+/** Clamp an actor's lateral position to the authored deck envelope. */
+export function clampCoastlineBridgePosition(worldId, x, z, radius = 0) {
+  if (![x, z, radius].every(Number.isFinite) || radius < 0) return { x, z };
+  const span = getCoastlineBridgeSpanAt(worldId, x, z, { lateralPadding: 12 });
+  if (!span) return { x, z };
+  const lane = Math.max(0.35, span.width / 2 - radius - 0.12);
+  const across = span.axis === 'x' ? z : x;
+  const center = across - span.lateral;
+  const clamped = center + Math.max(-lane, Math.min(lane, span.lateral));
+  return span.axis === 'x' ? { x, z: clamped } : { x: clamped, z };
+}

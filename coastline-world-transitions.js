@@ -1,5 +1,5 @@
 import { createTransitionManager } from './transition-manager.js';
-import { getCoastlineBridgeSpanAt, isCoastlineBridgeWalkable } from './coastline-traversal-contracts.js';
+import { clampCoastlineBridgePosition, getCoastlineBridgeSpanAt, isCoastlineBridgeWalkable } from './coastline-traversal-contracts.js';
 import { COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP, createCoastlineIslandRoot, getCoastlineIslandRegion } from './coastline-island-regions.js';
 import { buildHomeyGarageInterior, openGarageVehicleChooser, didCrossGarageThreshold, didCrossHouseDoorThreshold, canUseGarageKeyBoard } from './coastline-homey-garage.js';
 import { buildHomeyHouseInterior } from './coastline-homey-house-interior.js';
@@ -203,15 +203,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   };
   // Keep the vehicle envelope on the visible deck instead of treating a rail
   // touch as a hard obstacle. The longitudinal coordinate is never clamped.
-  window.__coastlineClampBridgePosition=(x,z,radius=0)=>{
-    const id=window.__coastlineActiveWorldId,half=COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth/2;
-    const lane=Math.max(.35,half-Math.max(0,radius)-.12);
-    if(id==='city'&&Math.abs(x)<=12&&z>=CITY_BRIDGE_END_Z&&z<=CITY_BRIDGE_START_Z)return{x:THREE.MathUtils.clamp(x,-lane,lane),z};
-    if(id==='island'&&Math.abs(x-ISLAND_CENTER.x)<=12&&z>=ISLAND_BRIDGE_END_Z&&z<=ISLAND_BRIDGE_START_Z)return{x:THREE.MathUtils.clamp(x,ISLAND_CENTER.x-lane,ISLAND_CENTER.x+lane),z};
-    if((id==='island'||id==='waterfront')&&x>=610&&x<=710)return{x,z:THREE.MathUtils.clamp(z,ISLAND_CENTER.z-lane,ISLAND_CENTER.z+lane)};
-    if((id==='waterfront'||id==='port')&&x>=290&&x<=390)return{x,z:THREE.MathUtils.clamp(z,ISLAND_CENTER.z-lane,ISLAND_CENTER.z+lane)};
-    return{x,z};
-  };
+  window.__coastlineClampBridgePosition=(x,z,radius=0)=>clampCoastlineBridgePosition(window.__coastlineActiveWorldId,x,z,Math.max(0,radius));
   const addCityBoundaryScenery=()=>{
     if(roots.world1Root.getObjectByName('coastline-city-map-edge-boundary'))return;
     const boundary=new THREE.Group();boundary.name='coastline-city-map-edge-boundary';

@@ -34,7 +34,6 @@ test('island top surfaces use upward-facing geometry and city water sits below t
     'city waterline must sit below the lowest bridge plank');
 });
 
-
 test('vehicle bridge surface follows the same sag profile as the visible plank deck', () => {
   const base = 3.04;
   assert.ok(Math.abs(coastlineRopeBridgeDeckY(base, 0) - (base + .02)) < 1e-9);
@@ -60,9 +59,8 @@ test('bridge edge contact clamps only the lateral coordinate and preserves forwa
   const transitions = await fs.readFile(new URL('../coastline-world-transitions.js', import.meta.url), 'utf8');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.match(transitions, /window\.__coastlineClampBridgePosition=/);
-  assert.match(transitions, /THREE\.MathUtils\.clamp\(x,-lane,lane\),z/);
-  assert.match(transitions, /THREE\.MathUtils\.clamp\(z,ISLAND_CENTER\.z-lane,ISLAND_CENTER\.z\+lane\)/);
+  assert.match(transitions, /clampCoastlineBridgePosition\(window\.__coastlineActiveWorldId,x,z,Math\.max\(0,radius\)\)/);
   assert.match(game, /bridgeClamped=window\.__coastlineClampBridgePosition\?\.\(rawNX,rawNZ,bridgeRadius\)/);
   assert.match(game, /const radius=bridgeRadius/);
-  assert.match(game, /player\.mode==='walk'&&window\.__coastlineBridgeSideBlocked\?\.\(x,z,Math\.min\(r,\.55\)\)/);
+  assert.ok(game.includes("player.mode==='walk'&&window.__coastlineBridgeSideBlocked?.(x,z,Math.min(r,.55))"));
 });
