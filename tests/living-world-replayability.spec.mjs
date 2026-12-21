@@ -66,6 +66,9 @@ test('secret stage catalogue exposes authored clue text and action metadata with
   assert.deepEqual(stages[1].action, { type: 'inspect', targetId: 'creekside-radio' });
   assert.equal(stages[2].title, 'Lights Beyond the Creek');
   assert.equal(stages[2].completed, false);
+  assert.deepEqual(stages[0].regions, ['countryside']);
+  assert.deepEqual(runtime.secretStages('missing'), []);
   assert.equal(Object.isFrozen(stages), true);
   assert.equal(Object.isFrozen(stages[0]), true);
+  assert.equal(Object.isFrozen(stages[1].action), true);
 });
