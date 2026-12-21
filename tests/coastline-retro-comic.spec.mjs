@@ -5,6 +5,7 @@ import {
   RETRO_COMIC_STYLE_VERSION,
   createRetroComicRamp,
   createRetroComicMaterial,
+  createRetroComicSurfaceTexture,
 } from '../coastline-retro-comic.js';
 
 class DataTexture {
@@ -12,6 +13,8 @@ class DataTexture {
     this.image = { data, width, height };
     this.format = format;
     this.type = type;
+    this.repeat = { set: (x, y) => { this.repeat.x = x; this.repeat.y = y; } };
+    this.userData = {};
   }
 }
 class MeshToonMaterial {
@@ -24,6 +27,9 @@ const THREE = {
   UnsignedByteType: 'unsigned-byte',
   NearestFilter: 'nearest',
   NoColorSpace: '',
+  RepeatWrapping: 'repeat',
+  SRGBColorSpace: 'srgb',
+  NearestMipmapNearestFilter: 'nearest-mipmap-nearest',
 };
 
 test('retro-comic palette is a frozen set of readable Coastline color tokens', () => {
@@ -58,4 +64,22 @@ test('toon material forwards shared ramp and surface texture without taking owne
     flatShading: true,
   });
   assert.equal(map.marker, 'caller-owned-texture');
+});
+
+test('retro-comic surface textures use deterministic four-pixel blocks and nearest sampling', () => {
+  const texture = createRetroComicSurfaceTexture(THREE, { kind: 'terrain', size: 8, blockSize: 4 });
+  const pixel = (x, y) => Array.from(texture.image.data.slice((y * 8 + x) * 4, (y * 8 + x) * 4 + 4));
+  assert.equal(texture.image.width, 8);
+  assert.equal(texture.image.height, 8);
+  assert.deepEqual(pixel(0, 0), pixel(3, 3));
+  assert.notDeepEqual(pixel(0, 0), pixel(4, 0));
+  assert.equal(texture.magFilter, THREE.NearestFilter);
+  assert.equal(texture.minFilter, THREE.NearestMipmapNearestFilter);
+  assert.equal(texture.generateMipmaps, true);
+  assert.equal(texture.colorSpace, THREE.SRGBColorSpace);
+  assert.equal(texture.wrapS, THREE.RepeatWrapping);
+  assert.equal(texture.wrapT, THREE.RepeatWrapping);
+  assert.equal(texture.userData.coastlinePixelBlockSize, 4);
+  assert.equal(texture.repeat.x, 72);
+  assert.equal(texture.repeat.y, 72);
 });
