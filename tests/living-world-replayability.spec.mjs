@@ -61,6 +61,7 @@ test('secret stage catalogue exposes authored clue text and action metadata with
   const runtime = createLivingWorldReplayability();
   const stages = runtime.secretStages('creekside-lights');
   assert.deepEqual(stages.map(stage => stage.stageId), ['distant-glimmer', 'radio-fragment', 'old-access-road']);
+  assert.equal(stages[0].noteTitle, 'A Light Beyond the Creek');
   assert.equal(stages[0].clue, 'A light appears where no road is marked.');
   assert.deepEqual(stages[1].action, { type: 'inspect', targetId: 'creekside-radio' });
   assert.equal(stages[2].title, 'Lights Beyond the Creek');
