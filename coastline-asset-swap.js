@@ -376,6 +376,7 @@ export function createCozyPlayerCharacterInstance(THREE, asset, targetHeight = 1
       if (material?.color?.set) material.color.set(0x51466f);
     }
   }
+  root.updateMatrixWorld(true);
   const head = meshes
     .filter(mesh => /head|face|skull/i.test(String(mesh.name || '')))
     .sort((a, b) => {
