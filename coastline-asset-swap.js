@@ -364,91 +364,32 @@ export function createCozyPlayerCharacterInstance(THREE, asset, targetHeight = 1
     node.material = Array.isArray(node.material) ? styled : styled[0];
   });
 
-  // Find the head by semantic name first, then by its position in the character bounds.
-  root.updateMatrixWorld(true);
-  const overall = new THREE.Box3().setFromObject(root);
-  const height = Math.max(0.001, overall.max.y - overall.min.y);
-  const namedHead = meshes.filter(mesh => /head|face|skull|hair/i.test(String(mesh.name || '')));
-  const upperMeshes = meshes.filter(mesh => {
-    const box = new THREE.Box3().setFromObject(mesh);
-    return box.getCenter(new THREE.Vector3()).y > overall.min.y + height * 0.7;
-  });
-  const headCandidates = namedHead.length ? namedHead : upperMeshes.length ? upperMeshes : meshes.slice().sort((a, b) =>
-    new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()).y -
-    new THREE.Box3().setFromObject(a).getCenter(new THREE.Vector3()).y
-  ).slice(0, 1);
-  const head = headCandidates
-    .map(mesh => ({ mesh, box: new THREE.Box3().setFromObject(mesh) }))
-    .sort((a, b) => {
-      const av = a.box.getSize(new THREE.Vector3());
-      const bv = b.box.getSize(new THREE.Vector3());
-      return bv.x * bv.y * bv.z - av.x * av.y * av.z;
-    })[0];
-
-  let hairAdded = false;
-  if (head) {
-    const worldBox = head.box;
-    const localBox = new THREE.Box3();
-    for (const x of [worldBox.min.x, worldBox.max.x]) {
-      for (const y of [worldBox.min.y, worldBox.max.y]) {
-        for (const z of [worldBox.min.z, worldBox.max.z]) {
-          localBox.expandByPoint(root.worldToLocal(new THREE.Vector3(x, y, z)));
-        }
-      }
-    }
-    const size = localBox.getSize(new THREE.Vector3());
-    const center = localBox.getCenter(new THREE.Vector3());
-    if (size.x > 0.04 && size.y > 0.04 && size.z > 0.04) {
-      const hair = new THREE.Group();
-      hair.name = 'coastline-player-comic-hair';
-      hair.position.set(center.x, localBox.max.y - size.y * 0.16, center.z);
-      const capGeometry = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.62);
-      const hairMaterial = new THREE.MeshToonMaterial({
-        color: 0x202b43,
-        gradientMap: gradientMap || null,
-        flatShading: true,
-        roughness: 1
-      });
-      const cap = new THREE.Mesh(capGeometry, hairMaterial);
-      cap.name = 'coastline-player-hair-cap';
-      cap.scale.set(size.x * 0.61, size.y * 0.43, size.z * 0.7);
-      cap.position.y = size.y * 0.02;
-      cap.castShadow = true;
-      cap.receiveShadow = true;
-      const outline = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({
-        color: 0x101016,
-        side: THREE.BackSide,
-        depthTest: true,
-        depthWrite: false,
-        toneMapped: false
-      }));
-      outline.name = 'coastline-player-hair-outline';
-      outline.scale.copy(cap.scale).multiplyScalar(1.075);
-      outline.position.copy(cap.position);
-      outline.castShadow = false;
-      outline.receiveShadow = false;
-      outline.userData.coastlineComicOutline = true;
-      hair.add(outline, cap);
-      const tuftGeometry = new THREE.ConeGeometry(Math.max(0.025, size.x * 0.085), Math.max(0.07, size.y * 0.2), 5);
-      for (const [index, offset] of [-0.28, 0, 0.28].entries()) {
-        const tuft = new THREE.Mesh(tuftGeometry, hairMaterial);
-        tuft.name = 'coastline-player-hair-tuft-' + index;
-        tuft.position.set(size.x * offset, size.y * 0.19, size.z * 0.06);
-        tuft.rotation.z = offset * -0.45;
-        tuft.castShadow = true;
-        hair.add(tuft);
-      }
-      hair.userData.coastlinePlayerHair = true;
-      root.add(hair);
-      hairAdded = true;
+  // Keep the supplied character silhouette intact. The previous generated sphere cap
+  // was sized from broad head/hair bounds and could become an oversized black dome.
+  // Style only the asset's own explicitly named hair meshes; never add unrigged geometry.
+  const hairMeshes = meshes.filter(mesh =>
+    /hair|bang|fringe|ponytail|pigtail|bun/i.test(String(mesh.name || ''))
+  );
+  for (const mesh of hairMeshes) {
+    const hairMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of hairMaterials) {
+      if (material?.color?.set) material.color.set(0x51466f);
     }
   }
+  const head = meshes
+    .filter(mesh => /head|face|skull/i.test(String(mesh.name || '')))
+    .sort((a, b) => {
+      const boxA = new THREE.Box3().setFromObject(a);
+      const boxB = new THREE.Box3().setFromObject(b);
+      return boxB.getSize(new THREE.Vector3()).length() - boxA.getSize(new THREE.Vector3()).length();
+    })[0] || null;
 
   root.userData.coastlinePlayerComicStyle = {
-    version: 'retro-comic-player-v1',
+    version: 'retro-comic-player-v2',
     toonMaterialCount: materials.length,
-    hairAdded,
-    headMesh: head?.mesh?.name || null
+    hairAdded: false,
+    hairMeshCount: hairMeshes.length,
+    headMesh: head?.name || null
   };
   actor.comicStyle = root.userData.coastlinePlayerComicStyle;
   return actor;
