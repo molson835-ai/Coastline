@@ -6,6 +6,7 @@ import './presentation-runtime.js';
 import {
   createEncounterDirector, createWorldMemory, advanceMystery, chooseRumor, replayabilityRules,
 } from './replayability-engine.js';
+import { createSecretGraph } from './coastline-secret-graph.js';
 import { createNpcAgency, NPC_ROLES, NPC_STORY_ARCS } from './npc-agency-engine.js';
 
 function stableInt(value) {
@@ -70,11 +71,32 @@ export function separationSteering({ x = 0, z = 0, neighbors = [], radius = 2.2,
 export function createLivingWorldReplayability({ seed = 'coastline', initialMemory = {} } = {}) {
   const memory = createWorldMemory(initialMemory);
   const encounters = createEncounterDirector({ seed });
+  const secretGraph = createSecretGraph({
+    initialState: memory.getFlag('coastline-secret-graph-v1', {}),
+  });
+  const secretGraphFlag = 'coastline-secret-graph-v1';
   return Object.freeze({
     memory,
     encounters,
     nextRumor: options => chooseRumor({ seed, ...options }),
     nextMysteryStage: (mystery, completed) => advanceMystery(mystery, completed),
+    availableSecretStages: context => secretGraph.availableStages({
+      ...context,
+      flags: context?.flags && typeof context.flags === 'object' ? context.flags : {},
+    }),
+    completeSecretStage(input = {}) {
+      const result = secretGraph.completeStage(input);
+      if (result.status === 'completed') {
+        memory.setFlag(secretGraphFlag, secretGraph.snapshot());
+        memory.record('secret-stage-completed', {
+          secretId: result.secretId,
+          stageId: result.stageId,
+          unlockedFlags: [...result.unlockedFlags],
+        });
+      }
+      return result;
+    },
+    completedSecretStageIds: secretId => secretGraph.completedStageIds(secretId),
     snapshot: () => memory.snapshot(),
     rules: replayabilityRules,
   });
