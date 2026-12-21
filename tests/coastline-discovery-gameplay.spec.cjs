@@ -15,7 +15,8 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   expect(initial.catalogueCount).toBe(6);
   expect(initial.sites).toHaveLength(6);
   expect(initial.found).toEqual([]);
-  expect(initial.sites.every(site => site.visible && !site.discovered)).toBe(true);
+  expect(initial.sites.filter(site => site.id !== 'creekside-radio').every(site => site.visible && !site.discovered)).toBe(true);
+  expect(initial.sites.find(site => site.id === 'creekside-radio').visible).toBe(false);
 
   await page.locator('#fieldNotesButton').click();
   const emptyNotes = await page.locator('#fieldNotesPanel').textContent();
@@ -23,7 +24,7 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   for (const site of initial.sites) expect(emptyNotes).not.toContain(site.title);
   await page.locator('#closeFieldNotes').click();
 
-  const target = initial.sites[0];
+  const target = initial.sites.find(site => site.id !== 'creekside-radio');
   const result = await page.evaluate(({ x, z }) => {
     const api = window.__coastlineTest;
     api.setWalkPosition(x, z, 0);
@@ -56,7 +57,7 @@ test('discovery memory restores found objects after reload and is inactive outsi
   await page.goto('/game-v3.html?beta=discovery-persistence', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
-  const target = await page.evaluate(() => window.__coastlineTest.discoveryState().sites[0]);
+  const target = await page.evaluate(() => window.__coastlineTest.discoveryState().sites.find(site => site.id !== 'creekside-radio'));
   const whileDriving = await page.evaluate(({ x, z }) => {
     const api = window.__coastlineTest;
     api.setVehiclePosition(x, z, 0);
