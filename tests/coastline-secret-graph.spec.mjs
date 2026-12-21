@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COASTLINE_SECRET_GRAPHS, createSecretGraph } from '../coastline-secret-graph.js';
+
+const action = (type, targetId) => ({ type, targetId });
+
+test('signature mystery exposes only the first clue and does not progress merely by being offered', () => {
+  const graph = createSecretGraph();
+  const available = graph.availableStages({ secretId: 'creekside-lights', region: 'countryside' });
+  assert.deepEqual(available.map(stage => stage.stageId), ['distant-glimmer']);
+  assert.equal(available[0].clue, COASTLINE_SECRET_GRAPHS[0].stages[0].clue);
+  assert.deepEqual(graph.completedStageIds('creekside-lights'), []);
+});
+
+test('clues are scoped to their authored region and prerequisites', () => {
+  const graph = createSecretGraph();
+  assert.deepEqual(graph.availableStages({ secretId: 'creekside-lights', region: 'city' }), []);
+  assert.deepEqual(graph.availableStages({ secretId: 'creekside-lights', region: 'countryside' }).map(stage => stage.stageId), ['distant-glimmer']);
+  const result = graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('observe', 'creekside-light'), region: 'countryside',
+  });
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(graph.availableStages({ secretId: 'creekside-lights', region: 'countryside' }).map(stage => stage.stageId), ['radio-fragment']);
+});
+
+test('wrong actions and wrong targets fail without changing progression', () => {
+  const graph = createSecretGraph();
+  assert.equal(graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('interact', 'creekside-light'), region: 'countryside',
+  }).status, 'invalid-action');
+  assert.equal(graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('observe', 'some-other-light'), region: 'countryside',
+  }).status, 'invalid-action');
+  assert.deepEqual(graph.completedStageIds('creekside-lights'), []);
+});
+
+test('later stages remain locked until their explicit prerequisites are completed', () => {
+  const graph = createSecretGraph();
+  assert.equal(graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'old-access-road',
+    action: action('discover', 'old-access-road'), region: 'countryside',
+  }).status, 'locked');
+  graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('observe', 'creekside-light'), region: 'countryside',
+  });
+  assert.equal(graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'old-access-road',
+    action: action('discover', 'old-access-road'), region: 'countryside',
+  }).status, 'locked');
+  graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'radio-fragment',
+    action: action('inspect', 'creekside-radio'), region: 'countryside',
+  });
+  const result = graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'old-access-road',
+    action: action('discover', 'old-access-road'), region: 'countryside',
+  });
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(result.unlockedFlags, ['creekside-shortcut-open', 'creekside-overlook-revealed']);
+});
+
+test('duplicate actions are idempotent and never grant unlocks twice', () => {
+  const graph = createSecretGraph();
+  const input = {
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('observe', 'creekside-light'), region: 'countryside',
+  };
+  assert.equal(graph.completeStage(input).status, 'completed');
+  assert.equal(graph.completeStage(input).status, 'duplicate');
+  assert.deepEqual(graph.completedStageIds('creekside-lights'), ['distant-glimmer']);
+});
+
+test('snapshot and restore preserve deterministic stage IDs, completion, and flags', () => {
+  const first = createSecretGraph();
+  first.completeStage({
+    secretId: 'creekside-lights', stageId: 'distant-glimmer',
+    action: action('observe', 'creekside-light'), region: 'countryside',
+  });
+  first.completeStage({
+    secretId: 'creekside-lights', stageId: 'radio-fragment',
+    action: action('inspect', 'creekside-radio'), region: 'countryside',
+  });
+  const saved = first.snapshot();
+  const restored = createSecretGraph({ initialState: saved });
+  assert.deepEqual(restored.snapshot(), saved);
+  assert.deepEqual(restored.completedStageIds('creekside-lights'), ['distant-glimmer', 'radio-fragment']);
+  assert.deepEqual(restored.availableStages({ secretId: 'creekside-lights', region: 'countryside' }).map(stage => stage.stageId), ['old-access-road']);
+  assert.equal(restored.getFlag('creekside-radio-decoded'), true);
+});
+
+test('unknown stages and unknown mysteries fail closed', () => {
+  const graph = createSecretGraph();
+  assert.deepEqual(graph.availableStages({ secretId: 'missing', region: 'countryside' }), []);
+  assert.equal(graph.completeStage({
+    secretId: 'creekside-lights', stageId: 'not-a-stage',
+    action: action('observe', 'not-a-stage'), region: 'countryside',
+  }).status, 'unknown-stage');
+});
+
+test('invalid definitions, duplicate stage IDs, and prerequisite cycles are rejected', () => {
+  assert.throws(() => createSecretGraph({ definitions: [{ id: 'bad', stages: [] }] }), /stages/);
+  assert.throws(() => createSecretGraph({ definitions: [{
+    id: 'duplicate', stages: [
+      { id: 'same', action: action('observe', 'a') },
+      { id: 'same', action: action('observe', 'b') },
+    ],
+  }] }), /duplicate stage/);
+  assert.throws(() => createSecretGraph({ definitions: [{
+    id: 'cycle', stages: [
+      { id: 'a', requires: ['b'], action: action('observe', 'a') },
+      { id: 'b', requires: ['a'], action: action('observe', 'b') },
+    ],
+  }] }), /cycle/);
+});
