@@ -50,6 +50,9 @@ test('packaged itch.io root entry boots with local gameplay modules and retro-co
   expect(retroComic.roadMaterial).toBe(true);
   expect(retroComic.sharedRamp).toBe(true);
   expect(retroComic.heroMaterialsPreserved).toBe(true);
+  expect(retroComic.environmentMaterialsStylized).toBe(true);
+  expect(retroComic.pixelTextureBlockSize).toBe(4);
+  expect(retroComic.pixelTextureSampling).toBe(true);
   expect(await page.locator('.hud').evaluate(element => element instanceof HTMLElement && element.tagName !== 'CANVAS')).toBe(true);
 
   expect(pageErrors).toEqual([]);
