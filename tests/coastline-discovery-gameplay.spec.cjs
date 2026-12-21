@@ -109,8 +109,9 @@ test('creekside mystery requires observing the glimmer before inspecting the rad
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
+    if (sessionStorage.getItem('coastline-creekside-test-seeded-v1')) return;
     localStorage.removeItem('coastline-world-memory-v1');
-    sessionStorage.removeItem('coastline-discovery-test-seeded-v1');
+    sessionStorage.setItem('coastline-creekside-test-seeded-v1', '1');
   });
   await page.goto('/game-v3.html?beta=creekside-mystery', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
