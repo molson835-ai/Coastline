@@ -340,5 +340,119 @@ export async function applyRgsdevFleet(THREE, vehicles, onStatus = () => {}) {
 
 export async function loadCozyCharacterAsset() { if (!cozyCharacterPromise) cozyCharacterPromise = new GLTFLoader().loadAsync(COZY_CHARACTER_URL); return cozyCharacterPromise; }
 export function createCozyCharacterInstance(THREE, asset, targetHeight=1.95) { const root = SkeletonUtils.clone(asset.scene); root.name='coastline-cozy-character'; const bounds=getBounds(THREE,root), size=new THREE.Vector3(); bounds.getSize(size); if (!Number.isFinite(size.y) || size.y <= 0) throw new Error('Cozy character has invalid height'); const scale=targetHeight/size.y; root.scale.multiplyScalar(scale); root.position.y-=bounds.min.y*scale; const mixer=new THREE.AnimationMixer(root), actions=new Map(); for (const clip of asset.animations || []) actions.set(String(clip.name||'').toLowerCase(),mixer.clipAction(clip)); const actor={root,mixer,actions,currentAction:null}; setCozyCharacterAnimation(actor,'idle'); return actor; }
+
+// Player-only art pass. Pedestrians continue using the untouched shared Cozy asset path.
+export function createCozyPlayerCharacterInstance(THREE, asset, targetHeight = 1.95, gradientMap = null) {
+  const actor = createCozyCharacterInstance(THREE, asset, targetHeight);
+  const root = actor.root;
+  const materials = [];
+  const meshes = [];
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    meshes.push(node);
+    const sourceMaterials = Array.isArray(node.material) ? node.material : [node.material];
+    const styled = sourceMaterials.map(source => {
+      if (!source || !(source.isMeshStandardMaterial || source.isMeshPhysicalMaterial ||
+          source.isMeshLambertMaterial || source.isMeshPhongMaterial)) return source;
+      const toon = new THREE.MeshToonMaterial().copy(source);
+      if (gradientMap) toon.gradientMap = gradientMap;
+      toon.flatShading = true;
+      toon.userData.coastlinePlayerComicMaterial = true;
+      materials.push(toon);
+      return toon;
+    });
+    node.material = Array.isArray(node.material) ? styled : styled[0];
+  });
+
+  // Find the head by semantic name first, then by its position in the character bounds.
+  root.updateMatrixWorld(true);
+  const overall = new THREE.Box3().setFromObject(root);
+  const height = Math.max(0.001, overall.max.y - overall.min.y);
+  const namedHead = meshes.filter(mesh => /head|face|skull|hair/i.test(String(mesh.name || '')));
+  const upperMeshes = meshes.filter(mesh => {
+    const box = new THREE.Box3().setFromObject(mesh);
+    return box.getCenter(new THREE.Vector3()).y > overall.min.y + height * 0.7;
+  });
+  const headCandidates = namedHead.length ? namedHead : upperMeshes.length ? upperMeshes : meshes.slice().sort((a, b) =>
+    new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()).y -
+    new THREE.Box3().setFromObject(a).getCenter(new THREE.Vector3()).y
+  ).slice(0, 1);
+  const head = headCandidates
+    .map(mesh => ({ mesh, box: new THREE.Box3().setFromObject(mesh) }))
+    .sort((a, b) => {
+      const av = a.box.getSize(new THREE.Vector3());
+      const bv = b.box.getSize(new THREE.Vector3());
+      return bv.x * bv.y * bv.z - av.x * av.y * av.z;
+    })[0];
+
+  let hairAdded = false;
+  if (head) {
+    const worldBox = head.box;
+    const localBox = new THREE.Box3();
+    for (const x of [worldBox.min.x, worldBox.max.x]) {
+      for (const y of [worldBox.min.y, worldBox.max.y]) {
+        for (const z of [worldBox.min.z, worldBox.max.z]) {
+          localBox.expandByPoint(root.worldToLocal(new THREE.Vector3(x, y, z)));
+        }
+      }
+    }
+    const size = localBox.getSize(new THREE.Vector3());
+    const center = localBox.getCenter(new THREE.Vector3());
+    if (size.x > 0.04 && size.y > 0.04 && size.z > 0.04) {
+      const hair = new THREE.Group();
+      hair.name = 'coastline-player-comic-hair';
+      hair.position.set(center.x, localBox.max.y - size.y * 0.16, center.z);
+      const capGeometry = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.62);
+      const hairMaterial = new THREE.MeshToonMaterial({
+        color: 0x202b43,
+        gradientMap: gradientMap || null,
+        flatShading: true,
+        roughness: 1
+      });
+      const cap = new THREE.Mesh(capGeometry, hairMaterial);
+      cap.name = 'coastline-player-hair-cap';
+      cap.scale.set(size.x * 0.61, size.y * 0.43, size.z * 0.7);
+      cap.position.y = size.y * 0.02;
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      const outline = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({
+        color: 0x101016,
+        side: THREE.BackSide,
+        depthTest: true,
+        depthWrite: false,
+        toneMapped: false
+      }));
+      outline.name = 'coastline-player-hair-outline';
+      outline.scale.copy(cap.scale).multiplyScalar(1.075);
+      outline.position.copy(cap.position);
+      outline.castShadow = false;
+      outline.receiveShadow = false;
+      outline.userData.coastlineComicOutline = true;
+      hair.add(outline, cap);
+      const tuftGeometry = new THREE.ConeGeometry(Math.max(0.025, size.x * 0.085), Math.max(0.07, size.y * 0.2), 5);
+      for (const [index, offset] of [-0.28, 0, 0.28].entries()) {
+        const tuft = new THREE.Mesh(tuftGeometry, hairMaterial);
+        tuft.name = 'coastline-player-hair-tuft-' + index;
+        tuft.position.set(size.x * offset, size.y * 0.19, size.z * 0.06);
+        tuft.rotation.z = offset * -0.45;
+        tuft.castShadow = true;
+        hair.add(tuft);
+      }
+      hair.userData.coastlinePlayerHair = true;
+      root.add(hair);
+      hairAdded = true;
+    }
+  }
+
+  root.userData.coastlinePlayerComicStyle = {
+    version: 'retro-comic-player-v1',
+    toonMaterialCount: materials.length,
+    hairAdded,
+    headMesh: head?.mesh?.name || null
+  };
+  actor.comicStyle = root.userData.coastlinePlayerComicStyle;
+  return actor;
+}
+
 export function setCozyCharacterAnimation(actor, name) { if (!actor?.actions) return; const key=String(name||'idle').toLowerCase(), next=actor.actions.get(key)||actor.actions.get('idle')||actor.actions.values().next().value; if (!next || actor.currentAction===next) return; const previous=actor.currentAction; next.reset().fadeIn(.16).play(); previous?.fadeOut(.16); actor.currentAction=next; }
 export function neutralCharacterPlaceholder(THREE) { const root=new THREE.Group(), material=new THREE.MeshStandardMaterial({color:0x879096,roughness:.9}), body=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.72,4,8),material), head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),material); body.position.y=1.0; body.userData.coastlineOwnedMaterial=true; root.add(body); head.position.y=1.63; head.userData.coastlineOwnedMaterial=true; root.add(head); root.userData.coastlineNeutralFallback=true; return root; }
