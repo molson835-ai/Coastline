@@ -15,6 +15,9 @@ test('retro-comic vertical slice cel-shades terrain and roads without changing h
   expect(style.roadMaterial).toBe(true);
   expect(style.sharedRamp).toBe(true);
   expect(style.heroMaterialsPreserved).toBe(true);
+  expect(style.environmentMaterialsStylized).toBe(true);
+  expect(style.pixelTextureBlockSize).toBe(4);
+  expect(style.pixelTextureSampling).toBe(true);
 
   const hudRemainsDom = await page.locator('.hud').evaluate(element =>
     element instanceof HTMLElement && element.tagName !== 'CANVAS'
