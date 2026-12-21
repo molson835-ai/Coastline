@@ -182,6 +182,59 @@ function applyVehicleMaterialRoles(THREE, vehicle, visual) {
   const sourceMaterial = Array.isArray(bodyMaterial) ? bodyMaterial.find(Boolean) : bodyMaterial;
   vehicle.basePaint = sourceMaterial?.color?.clone?.() || null;
 }
+function addHeroComicOutline(THREE, vehicle) {
+  const bodyCandidates = (vehicle.materialRoles?.body || []).filter(mesh => mesh?.isMesh);
+  const body = bodyCandidates
+    .map(mesh => {
+      const bounds = new THREE.Box3().setFromObject(mesh);
+      const size = bounds.getSize(new THREE.Vector3());
+      return { mesh, volume: size.x * size.y * size.z };
+    })
+    .sort((a, b) => b.volume - a.volume)[0]?.mesh
+    || vehicle.damageParts?.body;
+  if (!body?.isMesh || !body.parent) return null;
+
+  // One expanded back-face shell gives the player car a clean inked silhouette.
+  // It shares the source geometry and never replaces the supplied vehicle material.
+  const outline = body.clone(false);
+  const createInk = () => new THREE.MeshBasicMaterial({
+    color: 0x101016,
+    side: THREE.BackSide,
+    depthTest: true,
+    depthWrite: false,
+    toneMapped: false
+  });
+  outline.material = Array.isArray(body.material)
+    ? body.material.map(() => createInk())
+    : createInk();
+  outline.name = (body.name || 'hero-vehicle-body') + '-coastline-comic-outline';
+  const expansion = 1.018;
+  if (!body.geometry.boundingBox) body.geometry.computeBoundingBox();
+  const localCenter = body.geometry.boundingBox?.getCenter(new THREE.Vector3()) || new THREE.Vector3();
+  outline.scale.multiplyScalar(expansion);
+  const centerCorrection = localCenter.clone()
+    .multiply(body.scale)
+    .multiplyScalar(1 - expansion)
+    .applyQuaternion(body.quaternion);
+  outline.position.copy(body.position).add(centerCorrection);
+  outline.renderOrder = Math.min(body.renderOrder - 1, -1);
+  outline.castShadow = false;
+  outline.receiveShadow = false;
+  outline.frustumCulled = body.frustumCulled;
+  outline.userData.coastlineComicOutline = true;
+  outline.userData.coastlineOwnedMaterial = true;
+  outline.userData.coastlineSharedGeometry = true;
+  outline.userData.coastlineSourceBodyName = body.name || '';
+  body.parent.add(outline);
+
+  vehicle.g.userData.coastlineComicVehicleOutline = {
+    version: 1,
+    meshCount: 1,
+    expansion: 1.018,
+    treatment: 'single-backface-silhouette'
+  };
+  return outline;
+}
 function bindDamageParts(THREE, vehicle, visual) {
   const meshes=[]; visual.traverse(node=>{ if(node.isMesh) meshes.push(node); });
   const named=(pattern)=>meshes.find(mesh=>pattern.test(String(mesh.name||'')));
@@ -256,7 +309,9 @@ export async function applyRgsdevFleet(THREE, vehicles, onStatus = () => {}) {
       vehicle.g.visible = true;
       vehicle.g.userData.coastlineAssetPending = false;
       vehicle.rgsdevModelName = name;
-      bindDamageParts(THREE,vehicle,visual); replaced++;
+      bindDamageParts(THREE,vehicle,visual);
+      if (hero) addHeroComicOutline(THREE, vehicle);
+      replaced++;
     }
     onStatus({ok:true,replaced,disabled,models:[...pack.models.keys()],ready:true});
     return {ok:true,replaced,disabled,models:[...pack.models.keys()],ready:true};
