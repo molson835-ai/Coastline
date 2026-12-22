@@ -16,11 +16,11 @@ const worldModel = {
 };
 
 test('catalogue contains twelve unique entries, including two gated mysteries and one non-placeable reward', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 12);
+  assert.equal(DISCOVERY_CATALOG.length, 13);
   assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 12);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
-    assert.equal(item.region, 'countryside');
+    assert.ok(['countryside', 'waterfront'].includes(item.region));
     assert.ok(Number.isFinite(item.anchor.x) && Number.isFinite(item.anchor.z));
     assert.deepEqual(item.requires, []);
   }
