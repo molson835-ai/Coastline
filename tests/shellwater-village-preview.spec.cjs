@@ -44,3 +44,15 @@ test('mobile layout retains touch walking controls and inspection action', async
   await expect(page.locator('[data-dir=up]')).toBeVisible();
   await expect(page.locator('#inspect-button')).toBeVisible();
 });
+
+test('keyboard movement explores on foot without activating vehicle mode', async ({ page }) => {
+  await page.goto('/shellwater-village-preview.html');
+  await page.waitForFunction(() => window.__shellwaterTest?.ready === true);
+  const start = await page.evaluate(() => window.__shellwaterTest.getState());
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => window.__shellwaterTest.getState().z < -71);
+  await page.keyboard.up('ArrowUp');
+  const finish = await page.evaluate(() => window.__shellwaterTest.getState());
+  expect(finish.z).toBeLessThan(start.z);
+  expect(finish.inside).toBe(null);
+});
