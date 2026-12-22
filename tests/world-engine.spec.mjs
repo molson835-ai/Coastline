@@ -145,3 +145,16 @@ test('world regions, roads and terrain are deterministic for a fixed seed', () =
     assert.equal(a.isRoadCorridor(x, z), b.isRoadCorridor(x, z));
   }
 });
+
+
+test('purpose-built city road coordinates create only the authored connected grid', () => {
+  const coordinates = [-400, -200, 0, 200, 400];
+  const model = createWorldModel({ citySize: 1500, roadSpacing: 200, roadCoordinates: coordinates, roadExtent: 490, roadWidth: 15, roadSurfaceY: 3, seed: 41 });
+  assert.equal(model.roadNodes().length, 25);
+  assert.equal(model.isRoadCorridor(400, 0), true);
+  assert.equal(model.isRoadCorridor(0, 400), true);
+  assert.equal(model.isRoadCorridor(600, 0), false);
+  assert.equal(model.isRoadCorridor(400, 600), false);
+  assert.equal(model.groundY(400, 0), 3);
+  assert.notEqual(model.groundY(600, 0), 3);
+});
