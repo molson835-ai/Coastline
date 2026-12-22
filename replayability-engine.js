@@ -149,6 +149,29 @@ export const MYSTERY_SEEDS = Object.freeze([
     }),
   ]) }),
 
+  Object.freeze({ id: 'shellwater-whispers', title: 'Whispers of Shellwater', stages: Object.freeze([
+    Object.freeze({
+      id: 'blue-door-bell', clue: 'A tiny bell rings in a pattern above a faded blue door.', unlock: 'follow-the-ringing',
+      regions: Object.freeze(['city']), requires: Object.freeze([]), requiresFlags: Object.freeze([]),
+      action: Object.freeze({ type: 'observe', targetId: 'shellwater-bell' }),
+      unlockFlags: Object.freeze(['shellwater-bell-heard']),
+    }),
+    Object.freeze({
+      id: 'three-shell-mosaic', clue: 'Three shells set into the pavement point toward a narrow lane.', unlock: 'follow-the-shells',
+      regions: Object.freeze(['city']), requires: Object.freeze(['blue-door-bell']),
+      requiresFlags: Object.freeze(['shellwater-bell-heard']),
+      action: Object.freeze({ type: 'inspect', targetId: 'shellwater-mosaic' }),
+      unlockFlags: Object.freeze(['shellwater-mosaic-decoded']),
+    }),
+    Object.freeze({
+      id: 'hidden-courtyard', clue: 'The shell-marked lane leads to a courtyard hidden behind the tide wall.', unlock: 'find-the-courtyard',
+      regions: Object.freeze(['city']), requires: Object.freeze(['three-shell-mosaic']),
+      requiresFlags: Object.freeze(['shellwater-mosaic-decoded']),
+      action: Object.freeze({ type: 'discover', targetId: 'shellwater-courtyard' }),
+      unlockFlags: Object.freeze(['shellwater-courtyard-found']),
+    }),
+  ]) }),
+
   Object.freeze({ id: 'waterfront-cave', title: 'The Watercourse Behind the Stone', stages: Object.freeze([
     Object.freeze({
       id: 'mineral-seam', clue: 'A pale mineral seam catches the light where the cave wall should be solid.', unlock: 'trace-the-watercourse',
