@@ -143,3 +143,35 @@ test('invalid definitions, duplicate stage IDs, and prerequisite cycles are reje
     ],
   }] }), /cycle/);
 });
+
+test('Waterfront cave exposes its mineral seam first and gates the hidden watercourse', () => {
+  const graph = createSecretGraph();
+  const context = { secretId: 'waterfront-cave', region: 'waterfront' };
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['mineral-seam']);
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'hidden-watercourse',
+    action: action('discover', 'waterfront-hidden-watercourse'), region: 'waterfront',
+  }).status, 'locked');
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'mineral-seam',
+    action: action('observe', 'waterfront-mineral-seam'), region: 'city',
+  }).status, 'wrong-region');
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'mineral-seam',
+    action: action('observe', 'wrong-target'), region: 'waterfront',
+  }).status, 'invalid-action');
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'mineral-seam',
+    action: action('observe', 'waterfront-mineral-seam'), region: 'waterfront',
+  }).status, 'completed');
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['hidden-watercourse']);
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'hidden-watercourse',
+    action: action('discover', 'waterfront-hidden-watercourse'), region: 'waterfront',
+  }).status, 'completed');
+  assert.equal(graph.completeStage({
+    secretId: 'waterfront-cave', stageId: 'hidden-watercourse',
+    action: action('discover', 'waterfront-hidden-watercourse'), region: 'waterfront',
+  }).status, 'duplicate');
+  assert.deepEqual(graph.completedStageIds('waterfront-cave'), ['mineral-seam', 'hidden-watercourse']);
+});
