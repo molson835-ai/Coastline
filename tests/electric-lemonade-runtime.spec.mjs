@@ -69,9 +69,11 @@ test('Waterfront cave side loop is traversable and its discovery is free without
       divider: test.buildingBlocked(526, 560, .45),
     };
     test.setWalkPosition(526, 552, 0);
+    test.refreshActionPrompt();
     document.getElementById('actionButton').click();
     const afterSeam = test.waterfrontCaveState();
     test.setWalkPosition(531, 565, 0);
+    test.refreshActionPrompt();
     document.getElementById('actionButton').click();
     const afterDiscovery = test.waterfrontCaveState();
     return { route, afterSeam, afterDiscovery, balance: test.state().cashBalance, glow: window.__coastlineElectricLemonade.state().glowActive };
