@@ -931,11 +931,33 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
       pillar.receiveShadow = true;
       cave.add(pillar);
     }
-    const entranceArch = new THREE.Mesh(new THREE.TorusGeometry(2.35, .4, 8, 24, Math.PI), rockLight);
+    // Build the arch as a true stone ring around the portal rather than a
+    // torus sitting in front of it. Its inner contour exactly matches the
+    // mountain's cut-out; the rear face terminates on the same portal plane.
+    const archShape = new THREE.Shape();
+    archShape.moveTo(-2.35, 0);
+    archShape.lineTo(-2.35, 2.28);
+    archShape.quadraticCurveTo(-2.35, 4.63, 0, 4.63);
+    archShape.quadraticCurveTo(2.35, 4.63, 2.35, 2.28);
+    archShape.lineTo(2.35, 0);
+    archShape.closePath();
+    const archOpening = new THREE.Path();
+    archOpening.moveTo(-1.95, 0);
+    archOpening.lineTo(-1.95, 2.28);
+    archOpening.quadraticCurveTo(-1.95, 4.23, 0, 4.23);
+    archOpening.quadraticCurveTo(1.95, 4.23, 1.95, 2.28);
+    archOpening.lineTo(1.95, 0);
+    archOpening.closePath();
+    archShape.holes.push(archOpening);
+    const entranceArch = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(archShape, { depth: .22, bevelEnabled: false, curveSegments: 18 }),
+      rockLight
+    );
     entranceArch.name = 'coastline-waterfront-cave-entrance-arch';
-    entranceArch.position.set(caveX, edgeY + 2.28, cavePortalZ - .4);
+    entranceArch.position.set(caveX, edgeY, cavePortalZ - .22);
     entranceArch.castShadow = true;
     entranceArch.receiveShadow = true;
+    entranceArch.userData.coastlineCavePortalPlaneZ = cavePortalZ;
     cave.add(entranceArch);
     const darkness = new THREE.Mesh(
       new THREE.PlaneGeometry(3.9, 4.23),
