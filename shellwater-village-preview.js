@@ -170,12 +170,11 @@ pixel(6,7,4,1,'#ff9fbd'); pixel(3,9,10,7,'#73cbd0'); pixel(2,10,2,5,'#49364f'); 
 pixel(4,16,3,6,'#49364f'); pixel(9,16,3,6,'#49364f'); pixel(3,21,4,2,'#ffe6a6'); pixel(9,21,4,2,'#ffe6a6');
 const playerTexture = new THREE.CanvasTexture(playerCanvas); playerTexture.magFilter = THREE.NearestFilter; playerTexture.minFilter = THREE.NearestFilter; playerTexture.colorSpace = THREE.SRGBColorSpace;
 const player = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.2), new THREE.MeshBasicMaterial({ map: playerTexture, transparent: true, side: THREE.DoubleSide }));
-player.position.set(0, 1.6, -70); outdoorRoot.add(player);
+player.position.set(0, 1.6, -70); scene.add(player);
 const playerState = { x: 0, z: -70, speed: 12, discovered: [], inside: null, returnPosition: null };
 const keys = new Set();
 const directions = new Set();
 const toast = document.getElementById('toast');
-const modal = document.getElementById('interior-modal');
 const hint = document.getElementById('hint');
 let toastUntil = 0;
 function announce(message) { toast.textContent = message; toast.classList.add('show'); toastUntil = performance.now() + 2600; }
@@ -197,7 +196,7 @@ function interact() {
     updateHint(); return 'discovered';
   }
   const building = nearestBuilding();
-  if (building && building.distance <= 5.5) {
+  if (building && building.distance <= 5.5 && building.item.id === 'pearl-cafe') {
     playerState.inside = building.item.id;
     playerState.returnPosition = { x: playerState.x, z: playerState.z };
     outdoorRoot.visible = false;
@@ -208,7 +207,8 @@ function interact() {
     updateHint();
     return 'entered';
   }
-  announce('Nothing close by yet. Try the boardwalk, little shops, or the cove path.');
+  if (building && building.distance <= 5.5) announce('This little shop is not open in the preview yet.');
+  else announce('Nothing close by yet. Try the boardwalk, little shops, or the cove path.');
   return 'nothing';
 }
 function exitInterior() {
@@ -234,7 +234,6 @@ function updateHint() {
   }
 }
 document.getElementById('inspect-button').addEventListener('click', interact);
-document.getElementById('exit-interior').addEventListener('click', exitInterior);
 window.addEventListener('keydown', event => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key)) event.preventDefault(); keys.add(event.key.toLowerCase()); if (event.key.toLowerCase() === 'e') interact(); });
 window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
 for (const button of document.querySelectorAll('[data-dir]')) {
@@ -254,8 +253,8 @@ function move(dt) {
   }
   player.position.set(playerState.x, 1.6, playerState.z);
   player.visible = !playerState.inside;
-  updateHint();
 }
+let hintRefreshAt = 0;
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(.05, Math.max(0, (now - (animate.last || now)) / 1000)); animate.last = now;
@@ -270,7 +269,8 @@ function animate(now) {
     entry.glow.visible = !entry.found && distance < 10;
     if (entry.gem.visible) entry.gem.rotation.y += dt * 1.5;
   }
-  if (now >= hintRefreshAt) { updateHint(); hintRefreshAt = now + 300; }\n  if (performance.now() > toastUntil) toast.classList.remove('show');
+  if (now >= hintRefreshAt) { updateHint(); hintRefreshAt = now + 300; }
+  if (performance.now() > toastUntil) toast.classList.remove('show');
   renderer.render(scene, camera);
 }
 camera.position.set(0, 15, -51); camera.lookAt(0, 0, -70);
