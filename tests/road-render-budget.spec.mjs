@@ -18,7 +18,7 @@ test('long road meshes are exempt from origin-based spatial budgeting', () => {
   assert.match(game, /scene\.add\(protectRoadLayer\(sidewalks\),protectRoadLayer\(curbs\),protectRoadLayer\(drains\)\)/);
 });
 
-test('regional road markings, rails and creek are also protected from center-point culling', () => {
+test('regional road markings and creek are protected while inactive rail geometry is omitted', () => {
   assert.match(game, /scene\.add\(protectRoadLayer\(new THREE\.Mesh\(new THREE\.TubeGeometry/);
   assert.match(game, /scene\.add\(protectRoadLayer\(dash\)\)/);
   assert.match(game, /scene\.add\(protectRoadLayer\(new THREE\.Mesh\(ribbonGeometry\(curve,1\.1/);
