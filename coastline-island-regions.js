@@ -878,7 +878,7 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     );
     caveApproach.name = 'coastline-waterfront-cave-approach-path';
     caveApproach.rotation.x = -Math.PI / 2;
-    caveApproach.position.set(caveX, edgeY + .025, caveZ - 8.5);
+    caveApproach.position.set(caveX, edgeY + .025, caveZ - 7.8);
     caveApproach.receiveShadow = true;
     root.add(caveApproach);
     // Smaller loose stones and hardy coastal plants frame the route, never the doorway.
