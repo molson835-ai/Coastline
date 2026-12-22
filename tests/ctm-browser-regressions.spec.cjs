@@ -532,3 +532,27 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
   expect(outside.heading).toBeCloseTo(Math.PI,1);
   expect(outside.position.z).toBeCloseTo(484,1);
 });
+
+
+test('city pruning keeps a compact functional district and removes dynamic weather', async ({ page }) => {
+  await openGame(page);
+  const state = await page.evaluate(() => ({
+    environment: window.__coastlineTest.environmentState(),
+    roads: window.__coastlineTest.roadBoundaryState(),
+    buildings: window.__coastlineTest.buildingState(),
+    buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
+    rowhomes: window.__coastlineTest.rowhomeState(),
+  }));
+  expect(state.environment.weather).toBe('clear');
+  expect(state.environment.weatherInterval).toBe(Infinity);
+  expect(state.environment.rainParticleCount).toBe(0);
+  expect(state.roads.gridRoadCoordinates).toEqual([-400, -200, 0, 200, 400]);
+  expect(state.roads.roadHalfLength).toBe(490);
+  expect(state.buildings.count).toBe(12);
+  expect(state.rowhomes.count).toBe(0);
+  expect(state.buildingNames).toContain('Auto Works');
+  expect(state.buildingNames).toContain('CITY HALL');
+  expect(state.buildingNames).toContain('MARINA MARKET');
+  expect(state.buildingNames).not.toContain('WHITE HORSE INN');
+  expect(state.buildingNames).not.toContain('MORLATTON STONE HOUSE');
+});
