@@ -34,138 +34,22 @@ function installReplacementRuntimeCorrections() {
 
   let caveReplacementPromise = null;
   const loadReplacementCave = async root => {
-    if (!root || root.userData?.coastlineReplacementCaveLoaded || root.userData?.coastlineReplacementCaveLoading) return;
-    root.userData.coastlineReplacementCaveLoading = true;
-    try {
-      const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
-      if (!mouth) return;
-      const mountain = root.getObjectByName('coastline-waterfront-cave-mountain');
-      // Keep the authored procedural cave visible as a safe fallback while the
-      // 24 MB replacement formation is fetched and parsed. Swap only after success.
-      const fallbackChildren = [...mouth.children];
-
-      if (!caveReplacementPromise) {
-        caveReplacementPromise = (async () => {
-          const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
-          const loader = new GLTFLoader();
-          // The canonical repository/package location is assets/. Resolve from the
-          // document base so the same asset works from game-v3.html, index.html,
-          // Vercel subpaths, and the packaged itch build without moving the GLB.
-          const assetUrl = new URL('assets/3_evil_rock_mountains_with_cave_stylized.glb', document.baseURI).href;
-          const response = await fetch(assetUrl, { mode: 'same-origin', cache: 'force-cache' });
-          if (!response.ok) throw new Error('HTTP ' + response.status + ' for replacement cave GLB at ' + assetUrl);
-          const buffer = await response.arrayBuffer();
-          if (buffer.byteLength < 20 || new DataView(buffer).getUint32(0, true) !== 0x46546c67) throw new Error('Replacement cave is not a binary glTF');
-          return new Promise((resolve, reject) => loader.parse(buffer, '', resolve, reject));
-        })();
-      }
-      const gltf = await caveReplacementPromise;
-      const cave = gltf?.scene?.clone?.(true);
-      if (!cave) throw new Error('Replacement cave GLB has no scene');
-      cave.name = 'coastline-waterfront-cave-replacement-glb';
-      // Keep the asset's authored orientation: its open mouth faces the lemonade-stand approach (-Z).
-      cave.rotation.y = 0;
-      const THREE = window.__coastlineThree;
-      if (!THREE) throw new Error('Three.js runtime unavailable for cave replacement');
-      cave.updateMatrixWorld(true);
-      const sourceBounds = new THREE.Box3().setFromObject(cave);
-      const sourceHeight = Math.max(0.001, sourceBounds.max.y - sourceBounds.min.y);
-      const targetHeight = 12;
-      const scale = targetHeight / sourceHeight;
-      cave.scale.multiplyScalar(scale);
-      cave.updateMatrixWorld(true);
-      const scaledBounds = new THREE.Box3().setFromObject(cave);
-      // The GLB is a three-mountain formation. Centering its overall bounds
-      // places the cave-bearing mountain 1.65 units west and 4.4 units behind
-      // the authored portal. Align that specific mesh to the actual doorway.
-      let caveBearingMesh = null;
-      cave.traverse(node => {
-        if (node.isMesh && String(node.name || '').includes('CaveMountain1_Merged0_LOD0_Bake_0')) {
-          caveBearingMesh = node;
-        }
-      });
-      if (!caveBearingMesh) throw new Error('Replacement cave GLB has no cave-bearing mountain mesh');
-      const caveMountainBounds = new THREE.Box3().setFromObject(caveBearingMesh);
-      const caveCenterX = (caveMountainBounds.min.x + caveMountainBounds.max.x) / 2;
-      const caveFrontZ = caveMountainBounds.min.z;
-      const floorY = Number.isFinite(root.userData?.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
-      cave.position.x += 520 - caveCenterX;
-      cave.position.z += 543.4 - caveFrontZ;
-      cave.position.y += floorY - scaledBounds.min.y;
-      cave.updateMatrixWorld(true);
-      cave.traverse(node => {
-        if (!node.isMesh) return;
-        node.castShadow = true;
-        node.receiveShadow = true;
-        node.userData.coastlineReplacementCave = true;
-      });
-      mouth.add(cave);
-      cave.updateMatrixWorld(true);
-
-      // The source GLB's cave-bearing mountain has a shallow solid face where
-      // the doorway belongs. Measure that face from the actual -Z approach,
-      // then seat a dark arched aperture and its stone trim just in front of it.
-      // World collision/CTM still owns traversal; this overlay makes the visible
-      // opening read as a cave instead of showing the solid back of the mesh.
-      const approachRay = new THREE.Raycaster(
-        new THREE.Vector3(520, floorY + 2.15, 537),
-        new THREE.Vector3(0, 0, 1),
-        0,
-        12
-      );
-      const faceHit = approachRay.intersectObject(caveBearingMesh, false).find(hit => hit.face);
-      if (!faceHit) throw new Error('Replacement cave mountain has no measurable front face for its doorway');
-      const portalZ = faceHit.point.z - 0.08;
-      const portal = new THREE.Group();
-      portal.name = 'coastline-waterfront-cave-portal-overlay';
-      portal.userData.coastlineAlwaysVisible = true;
-      const apertureShape = new THREE.Shape();
-      apertureShape.moveTo(-1.75, 0);
-      apertureShape.lineTo(1.75, 0);
-      apertureShape.lineTo(1.75, 2.15);
-      apertureShape.absarc(0, 2.15, 1.75, 0, Math.PI, false);
-      apertureShape.lineTo(-1.75, 0);
-      const aperture = new THREE.Mesh(
-        new THREE.ShapeGeometry(apertureShape, 18),
-        new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })
-      );
-      aperture.name = 'coastline-waterfront-cave-dark-aperture';
-      aperture.position.set(520, floorY, portalZ);
-      aperture.renderOrder = 12;
-      portal.add(aperture);
-      const portalStone = new THREE.MeshStandardMaterial({ color: 0x343733, roughness: 0.98, flatShading: true });
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.34, 7, 20, Math.PI), portalStone);
-      arch.name = 'coastline-waterfront-cave-portal-arch';
-      arch.position.set(520, floorY + 2.15, portalZ - 0.08);
-      arch.renderOrder = 13;
-      portal.add(arch);
-      for (const side of [-1, 1]) {
-        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.52, 2.15, 0.56), portalStone);
-        jamb.name = side < 0 ? 'coastline-waterfront-cave-portal-left-jamb' : 'coastline-waterfront-cave-portal-right-jamb';
-        jamb.position.set(520 + side * 1.75, floorY + 1.075, portalZ - 0.08);
-        jamb.renderOrder = 13;
-        portal.add(jamb);
-      }
-      mouth.add(portal);
-      root.userData.coastlineCavePortalZ = portalZ;
-      root.userData.coastlineCavePortalOverlay = portal;
-      for (const child of fallbackChildren) child.visible = false;
-      if (mountain) mountain.visible = false;
-      root.userData.coastlineCaveVisualOwner = 'replacement-glb';
-      root.userData.coastlineReplacementCaveLoaded = true;
-      root.userData.coastlineReplacementCave = cave;
-    } catch (error) {
-      root.userData.coastlineReplacementCaveError = String(error?.message || error);
+    if (!root) return;
+    const shell = root.getObjectByName('coastline-waterfront-cave-mountain-shell');
+    const arch = root.getObjectByName('coastline-waterfront-cave-entrance-arch');
+    if (!shell || !arch) {
       root.userData.coastlineCaveVisualOwner = 'procedural-fallback';
-      console.warn('[Coastline] Replacement cave GLB unavailable; leaving existing cave visuals in place.', error);
-      // Do not leave the old cave hidden if the requested replacement asset is absent.
-      const mountain = root.getObjectByName('coastline-waterfront-cave-mountain');
-      if (mountain) mountain.visible = true;
-      const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
-      for (const child of mouth?.children || []) child.visible = true;
-    } finally {
-      delete root.userData.coastlineReplacementCaveLoading;
+      root.userData.coastlineReplacementCaveError = 'Portal-cut mountain shell or entrance arch is missing';
+      return;
     }
+    // The procedural shell and stone frame are authored against one shared
+    // portal plane. Do not layer the old 24 MB GLB or its independently measured
+    // doorway over them; that replacement caused the visible entrance to drift.
+    root.userData.coastlineCaveVisualOwner = 'procedural-portal-cut-mountain';
+    root.userData.coastlineProceduralCaveReady = true;
+    root.userData.coastlineReplacementCaveLoaded = false;
+    root.userData.coastlineReplacementCave = null;
+    delete root.userData.coastlineReplacementCaveError;
   };
 
   const patchCaveAndVendor = () => {
