@@ -62,15 +62,21 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
     // Test the actual model aperture from the lemonade-stand (-Z) approach.
     // This checks the visible triangles, not a fixed Euler-angle value.
-    const approachRays = [1.5, 2.5, 3.5].map(height => {
+    const approachHits = [1.5, 2.5, 3.5].map(height => {
       const ray = new THREE.Raycaster(
         new THREE.Vector3(520, floorY + height, 537),
         new THREE.Vector3(0, 0, 1),
         0,
         5
       );
-      return ray.intersectObject(cave, true).length === 0;
+      return ray.intersectObject(cave, true).slice(0, 8).map(hit => ({
+        name: hit.object.name || hit.object.parent?.name || 'unnamed',
+        distance: Number(hit.distance.toFixed(3)),
+        point: { x: Number(hit.point.x.toFixed(3)), y: Number(hit.point.y.toFixed(3)), z: Number(hit.point.z.toFixed(3)) },
+      }));
     });
+    const approachRays = approachHits.map(hits => hits.length === 0);
+
     const api = window.__coastlineTest;
     return {
       owner: root.userData.coastlineCaveVisualOwner,
@@ -81,6 +87,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
       visibleMeshCount,
       approachRays,
+      approachHits,
       bounds: {
         centerX: (bounds.min.x + bounds.max.x) / 2,
         centerZ: (bounds.min.z + bounds.max.z) / 2,
@@ -102,6 +109,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
   expect(result.legacyCavePresent).toBe(false);
   expect(result.visibleFallbackChildren).toBe(0);
   expect(result.visibleMeshCount).toBeGreaterThan(0);
+  console.log('CAVE_APERTURE_RAY_DIAGNOSTICS', JSON.stringify(result.approachHits));
   expect(result.approachRays.every(clear => clear)).toBe(true);
   expect(result.bounds.centerX).toBeCloseTo(520, 1);
   expect(result.bounds.centerZ).toBeCloseTo(545, 1);
