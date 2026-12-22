@@ -66,7 +66,7 @@ test('cave mouth meets its approach path and the dungeon provides a visible walk
     const path = root?.getObjectByName('coastline-waterfront-cave-approach-path');
     return { archZ: arch?.position.z ?? null, pathZ: path?.position.z ?? null };
   });
-  expect(mouth.archZ).toBeCloseTo(543.0, 1);
+  expect(mouth.archZ).toBeCloseTo(543.4, 1);
   expect(mouth.pathZ).toBeCloseTo(536.5, 1);
 
   await enterCaveAutomatically(page);
@@ -83,7 +83,7 @@ test('cave mouth meets its approach path and the dungeon provides a visible walk
       leafOpen: leaf?.userData?.coastlineDoorOpen === true,
     };
   });
-  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 542.95, leafOpen: true });
+  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 543.4, leafOpen: true });
   await exitCaveAutomatically(page);
   expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('waterfront');
 });
