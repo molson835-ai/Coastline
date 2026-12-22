@@ -904,6 +904,13 @@ if(caveSecret){
     }else{
       toast('MYSTERY CLUE FOUND: A faint current runs behind the mineral seam.');
     }
+    recordCherryObservation({
+      id:'secret-stage:waterfront-cave:'+caveSecret.stageId,
+      type:'secret_discovered',
+      summary:caveSecret.stageId==='hidden-watercourse'?'The Watercourse Behind the Stone':'A faint current runs behind the mineral seam.',
+      location:'waterfront',
+      tags:['hidden_places','ocean'],
+    });
     // Persist every stage, not only the final Field Notes entry, so an exit or reload
     // between the two discoveries cannot erase the first clue.
     saveWorldMemory();
