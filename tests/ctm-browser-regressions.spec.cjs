@@ -540,7 +540,9 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     environment: window.__coastlineTest.environmentState(),
     roads: window.__coastlineTest.roadBoundaryState(),
     buildings: window.__coastlineTest.buildingState(),
+    buildingRoster: window.__coastlineTest.buildingRoster(),
     buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
+    garageBuildings: window.__coastlineTest.garageState().map(site => site.building),
     rowhomes: window.__coastlineTest.rowhomeState(),
   }));
   expect(state.environment.weather).toBe('clear');
@@ -551,8 +553,12 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.buildings.count).toBe(12);
   expect(state.rowhomes.count).toBe(0);
   expect(state.buildingNames).toContain('Auto Works');
+  expect(state.buildingNames).toContain('Westside Customs');
+  expect(state.buildingNames).toContain('Coastal Performance');
   expect(state.buildingNames).toContain('CITY HALL');
   expect(state.buildingNames).toContain('MARINA MARKET');
   expect(state.buildingNames).not.toContain('WHITE HORSE INN');
   expect(state.buildingNames).not.toContain('MORLATTON STONE HOUSE');
+  expect(state.buildingRoster.every(building => typeof building.purpose === 'string' && building.purpose.length > 0)).toBe(true);
+  expect(state.garageBuildings).toEqual(['Auto Works', 'Westside Customs', 'Coastal Performance']);
 });
