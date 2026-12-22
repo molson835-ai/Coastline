@@ -106,6 +106,8 @@ test('CTM snapshot restore never detaches an occupied mount rider from its saddl
   assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)&&avatar\.parent!==root\)root\.add\(avatar\)/);
   assert.match(world, /const activeActor=\(\)=>player\.mode==='vehicle'&&player\.vehicle\?\.g\?player\.vehicle\.g:avatar/);
   assert.match(world, /const moveActiveActor=root=>/);
+  assert.match(world, /vehicle\.g\.traverse\(node=>\{node\.userData\.coastlineAlwaysVisible=true;\}\)/);
+  assert.doesNotMatch(world, /vehicle\.g\.traverse\(node=>\{node\.visible=true/);
 });
 test('Homey threshold destinations continue travel direction', async () => {
   const world = await read('coastline-world-transitions.js');
