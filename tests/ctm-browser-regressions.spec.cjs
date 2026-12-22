@@ -654,7 +654,7 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
 test('city pruning keeps a compact functional district and removes dynamic weather', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => window.__coastlineTest.setWalkPosition(0, 0, 0));
-  await page.waitForFunction(() => window.__coastlineTest.buildingState().visible === 12, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__coastlineTest.buildingState().renderVisible === 12, null, { timeout: 10000 });
   const state = await page.evaluate(() => ({
     environment: window.__coastlineTest.environmentState(),
     graphics: window.__coastlineTest.graphicsState(),
