@@ -913,7 +913,7 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
       const [dx, y, dz, sx, sy, sz] = boulders[i];
       const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), i % 3 ? rockMat : rockLight);
       rock.name = i === 1 ? 'coastline-waterfront-cave-shoulder-left' : i === 3 ? 'coastline-waterfront-cave-shoulder-right' : i === 4 ? 'coastline-waterfront-cave-arch-cap' : `coastline-waterfront-cave-rock-${i}`;
-      rock.position.set(caveX + dx, edgeY + y, caveZ - dz); rock.scale.set(sx / 2, sy / 2, sz / 2); rock.rotation.set(i * .11, i * .37, i * .08); rock.castShadow = true; rock.receiveShadow = true; cave.add(rock);
+      rock.position.set(caveX + dx, edgeY + y, caveZ - dz); rock.scale.set(sx / 2, sy / 2, sz / 2); if (i === 1 || i === 3 || i === 4) rock.rotation.set(0, 0, 0); else rock.rotation.set(i * .11, i * .37, i * .08); rock.castShadow = true; rock.receiveShadow = true; cave.add(rock);
     }
     const entrancePillarGeometry = new THREE.DodecahedronGeometry(1, 1);
     for (const side of [-1, 1]) {
