@@ -782,7 +782,7 @@ test('vehicle can be exited safely at the island-side bridge mouth', async ({ pa
     const ctm = window.__coastlineTransitionTest;
     await ctm.transition('city-to-island');
     const gateZ = ctm.bridgeZones().islandApproach.z - 5;
-    window.__coastlineTest.setVehiclePosition(500, gateZ - 0.5, 0);
+    window.__coastlineTest.setVehiclePosition(500, gateZ + 0.5, 0);
     window.__coastlineTest.exitVehicle();
     window.__coastlineTest.advanceTestFrame(1 / 60, 1);
   });
