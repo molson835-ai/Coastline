@@ -80,8 +80,10 @@ test('throttles repeated culling passes and reports per-kind counts', () => {
 test('city LOD keeps distant landmarks and trees in proxy range with frequent updates', async () => {
   const fs = await import('node:fs/promises');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  assert.match(game, /detailDistance:440,renderDistance:1320,shadowDistance:210/);
-  assert.match(game, /detailDistance:340,renderDistance:1180,shadowDistance:150/);
+  assert.match(game, /detailDistance:150,renderDistance:760,shadowDistance:90/);
+  assert.match(game, /detailDistance:240,renderDistance:680,shadowDistance:90/);
+  assert.match(game, /detailDistance:180,renderDistance:180,shadowDistance:80,alwaysVisible:()=>player\.vehicle===v/);
+  assert.match(game, /detailDistance:160,renderDistance:160,shadowDistance:55/);
   assert.match(game, /intervalMs:75,hysteresis:32/);
   assert.match(game, /coastline-building-silhouette-proxy/);
   assert.match(game, /coastline-building-roof-silhouette/);
