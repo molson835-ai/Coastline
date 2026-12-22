@@ -62,7 +62,8 @@ export const COASTLINE_CAVE_PORTAL_CLEAR_WIDTH = 3.0;
 
 export function getCoastlineCaveColliders(caveX = 520, caveZ = 545) {
   const portalJambWidth = 1.1;
-  const portalJambCenterOffset = COASTLINE_CAVE_PORTAL_CLEAR_WIDTH / 2 + 1.0;
+  const playerCapsuleRadius = 0.45;
+  const portalJambCenterOffset = COASTLINE_CAVE_PORTAL_CLEAR_WIDTH / 2 + playerCapsuleRadius + portalJambWidth / 2;
   return [
     {name:'coastline-waterfront-cave-mountain-left-slope',x:caveX-12,z:caveZ+2,w:16,d:18},
     {name:'coastline-waterfront-cave-mountain-right-slope',x:caveX+12,z:caveZ+2,w:16,d:18},
