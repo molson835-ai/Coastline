@@ -89,9 +89,11 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.license, 'CC0');
   assert.match(transitions, /coastlineWildlifeAssets\?\.attachWorld/);
   assert.match(transitions, /coastlineWildlifeAssets\?\.detachWorld/);
-  assert.match(transitions, /electric-dungeon-maze-west-first/);
-  assert.match(transitions, /electric-dungeon-maze-east-first/);
-  assert.match(transitions, /electric-dungeon-maze-dead-end-marker/);
+  assert.match(transitions, /electric-dungeon-main-passage-west-rib/);
+  assert.match(transitions, /electric-dungeon-natural-watercourse-divider/);
+  assert.match(transitions, /electric-dungeon-hidden-watercourse-reflection/);
+  assert.match(transitions, /electric-dungeon-watercourse-mineral-seam/);
+  assert.doesNotMatch(transitions, /electric-dungeon-maze-dead-end-marker/);
   assert.match(transitions, /electric-dungeon-landmark-/);
   assert.match(transitions, /destinationSpawn:\{x:520,y:islandGroundY\(\),z:537\.5,rotationY:Math\.PI\}/, 'dungeon return points outside facing away from the portal at island height');
   assert.match(transitions, /id:'homey-garage-to-island'[\s\S]*?z:484,rotationY:Math\.PI/, 'Homey vehicle arrival points out of the garage');
