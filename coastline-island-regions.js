@@ -949,7 +949,8 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     // The same explicit cave collider contract is used by foot and vehicle collision.
     // Only the doorway corridor remains traversable; mountain sides and rear are solid.
     colliders.push(...getCoastlineCaveColliders(caveX, caveZ));
-    root.userData.coastlineCavePortalContract = { planeZ: cavePortalZ, openingWidth: 3.9, openingHeight: 4.23, mountainDepth: 16 };\n    root.userData.coastlineElectricLemonade = {
+    root.userData.coastlineCavePortalContract = { planeZ: cavePortalZ, openingWidth: 3.9, openingHeight: 4.23, mountainDepth: 16 };
+    root.userData.coastlineElectricLemonade = {
       stand: { x: standX, z: standZ + 2.4, radius: 3.2 },
       cave: { x: caveX, z: caveZ - 2.5, radius: 3.0 },
     };
