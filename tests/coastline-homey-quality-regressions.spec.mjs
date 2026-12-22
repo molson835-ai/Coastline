@@ -20,7 +20,8 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
   assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.245,0,\.235,\.18,\.235\)/, 'scalp overlay covers the top and sides of the head');
+  assert.match(interior, /new THREE\.SphereGeometry\(1,16,10,0,Math\.PI\*2,0,Math\.PI\*\.68\)/, 'hair cap is a top-and-side scalp dome, not a full spherical globe');
+  assert.match(interior, /mesh\.name='coastline-wardrobe-hair-cap';mesh\.position\.set\(0,\.245,0\);mesh\.scale\.set\(\.235,\.18,\.235\)/, 'scalp dome retains the tested head coverage dimensions');
   assert.match(interior, /sphere\('back',0,\.12,-\.11,\.18,\.16,\.13\)/, 'short hair covers the back of the scalp');
   assert.match(interior, /sphere\('fringe',0,\.18,\.17,\.18,\.10,\.08\)/, 'short hair covers the front hairline');
   assert.match(interior, /accessories:Object\.freeze\(\{ hat:false, backpack:true \}\)/, 'a blue headwear globe is not enabled by default');
