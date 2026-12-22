@@ -1225,7 +1225,7 @@ const renderCullingEntries=[
 let nearestParkedCityCars=new Set(),nextParkedCarVisibilityRefresh=0;
 function refreshNearestParkedCityCars(now=performance.now()){
   if(now<nextParkedCarVisibilityRefresh)return;
-  const candidates=vehicles.filter(v=>v.kind==='car'&&v.parked&&v.drivable!==false&&v.g?.parent===roots.world1Root);
+  const candidates=vehicles.filter(v=>v.kind==='car'&&v.parked&&v.drivable!==false&&vehicleInActiveWorld(v));
   candidates.sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z));
   nearestParkedCityCars=new Set(candidates.slice(0,2));
   nextParkedCarVisibilityRefresh=now+250;
