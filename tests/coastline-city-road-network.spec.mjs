@@ -53,4 +53,6 @@ test('regional roads remain only when they connect named destinations', () => {
   for (const route of DOUGLASSVILLE_LAYOUT.roads) {
     assert.ok(route.destinations?.length, route.id + ' must name a destination beyond its visible pavement');
   }
+  assert.deepEqual(DOUGLASSVILLE_LAYOUT.roads[0].points.at(-1), [-120, 0], 'the creek access road must connect back to a real city intersection');
+  assert.ok(Math.abs(DOUGLASSVILLE_LAYOUT.roads[0].points[0][0]) < 710, 'the creek access road must begin inside the traversable map boundary');
 });
