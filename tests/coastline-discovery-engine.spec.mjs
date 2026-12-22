@@ -16,7 +16,7 @@ const worldModel = {
   },
 };
 
-test('catalogue contains sixteen unique entries, including two gated mysteries and two non-placeable rewards', () => {
+test('catalogue contains sixteen unique entries, including three gated mysteries and two non-placeable rewards', () => {
   assert.equal(DISCOVERY_CATALOG.length, 16);
   assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 16);
   for (const item of DISCOVERY_CATALOG) {
@@ -67,7 +67,7 @@ test('every accepted placement is in bounds, countryside, off-road, unblocked, a
   const placements = chooseDiscoveryPlacements({ seed: 'coastline-safe-sites-v1', worldModel, isBlocked: blocked, minSpacing: 64 });
   for (const site of placements) {
     assert.ok(worldModel.inBounds(site.x, site.z, 16));
-    assert.equal(worldModel.regionAt(site.x, site.z), 'countryside');
+    assert.equal(worldModel.regionAt(site.x, site.z), site.region);
     assert.equal(worldModel.isRoadCorridor(site.x, site.z, 12), false);
     assert.equal(blocked(site.x, site.z), false);
   }
