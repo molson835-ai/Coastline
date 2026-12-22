@@ -17,8 +17,9 @@ async function waitForCityHorse(page) {
 async function dismountAndEnterHorse(page) {
   return page.evaluate(() => {
     const test = window.__coastlineTest;
-    const state = test.state();
-    test.setWalkPosition(state.x, state.z, state.heading);
+    const horse = test.wildlifeRoster().find(animal => animal.kind === 'horse' && animal.worldId === 'city');
+    if (!horse) return false;
+    test.setWalkPosition(horse.x, horse.z, 0);
     return test.enterRideable('horse') && window.__coastlinePlayer.vehicle?.kind === 'horse';
   });
 }
