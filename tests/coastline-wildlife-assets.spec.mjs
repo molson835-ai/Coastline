@@ -39,6 +39,8 @@ test('animal scales normalize to plausible world-unit heights', () => {
 test('cave threshold triggers only on foot inside Waterfront portal radius', () => {
   const onThreshold = { worldId: 'waterfront', mode: 'walk', ...COASTLINE_CAVE_THRESHOLD };
   assert.equal(isCoastlineCaveThreshold(onThreshold), true);
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 518.6 }), true, 'left side of the three-metre portal is usable');
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 521.4 }), true, 'right side of the three-metre portal is usable');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 518.5 }), false, 'blocked left portal jamb cannot trigger CTM');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 521.5 }), false, 'blocked right portal jamb cannot trigger CTM');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: onThreshold.x + 2.5 }), false);
