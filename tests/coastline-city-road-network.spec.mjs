@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   CITY_ROAD_COORDINATES,
   CITY_ROAD_HALF_LENGTH,
@@ -55,4 +56,11 @@ test('regional roads remain only when they connect named destinations', () => {
   }
   assert.deepEqual(DOUGLASSVILLE_LAYOUT.roads[0].points.at(-1), [-120, 0], 'the creek access road must connect back to a real city intersection');
   assert.ok(Math.abs(DOUGLASSVILLE_LAYOUT.roads[0].points[0][0]) < 710, 'the creek access road must begin inside the traversable map boundary');
+});
+
+test('compact city road module ships in the downloadable package and offline core', () => {
+  const builder = readFileSync(new URL('../scripts/build-itch.mjs', import.meta.url), 'utf8');
+  const serviceWorker = readFileSync(new URL('../coastline-sw.js', import.meta.url), 'utf8');
+  assert.match(builder, /'coastline-city-road-network\.js'/);
+  assert.match(serviceWorker, /'\.\/coastline-city-road-network\.js'/);
 });
