@@ -30,7 +30,8 @@ sun.castShadow = !lowPower;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
-const outdoorRoot = new THREE.Group(); outdoorRoot.name = 'shellwater-outdoor-world'; scene.add(outdoorRoot);\nconst ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 250), basic(palette.deepLagoon));
+const outdoorRoot = new THREE.Group(); outdoorRoot.name = 'shellwater-outdoor-world'; scene.add(outdoorRoot);
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 250), basic(palette.deepLagoon));
 ocean.rotation.x = -Math.PI / 2; ocean.position.y = -2.2; outdoorRoot.add(ocean);
 const land = new THREE.Mesh(new THREE.PlaneGeometry(district.bounds.width, district.bounds.depth), material('#a7d99d'));
 land.rotation.x = -Math.PI / 2; land.position.y = -.15; outdoorRoot.add(land);
@@ -260,7 +261,8 @@ function animate(now) {
   const dt = Math.min(.05, Math.max(0, (now - (animate.last || now)) / 1000)); animate.last = now;
   move(dt);
   const target = new THREE.Vector3(playerState.x, 1.3, playerState.z);
-  const cameraOffset = playerState.inside ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 15, 19);\n  camera.position.lerp(new THREE.Vector3(playerState.x + cameraOffset.x, playerState.y || 0 + cameraOffset.y, playerState.z + cameraOffset.z), .12);
+  const cameraOffset = playerState.inside ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 15, 19);
+  camera.position.lerp(new THREE.Vector3(playerState.x + cameraOffset.x, 1.3 + cameraOffset.y, playerState.z + cameraOffset.z), .12);
   camera.lookAt(target);
   player.quaternion.copy(camera.quaternion);
   for (const entry of discoveryMeshes.values()) {
