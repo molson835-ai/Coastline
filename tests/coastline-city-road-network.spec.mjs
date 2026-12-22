@@ -7,6 +7,7 @@ import {
   CITY_BRIDGE_APPROACH,
   getCityRoadRouteLength,
 } from '../coastline-city-road-network.js';
+import { DOUGLASSVILLE_LAYOUT } from '../douglassville-layout.js';
 
 test('the walkable city core uses a compact 120-unit street grid', () => {
   assert.deepEqual(CITY_ROAD_COORDINATES, [-240, -120, 0, 120, 240]);
@@ -42,4 +43,14 @@ test('the retained city buildings all have a street destination', () => {
     'Sunset Diner', 'Arcade', 'Coastal General Hospital', 'Fire Station',
     'Harbor Police', 'Public Library', 'CITY HALL', 'MARINA MARKET',
   ]) assert.ok(served.has(name), name + ' must be served by a city street');
+});
+
+test('regional roads remain only when they connect named destinations', () => {
+  assert.deepEqual(
+    DOUGLASSVILLE_LAYOUT.roads.map(route => route.id),
+    ['us-422', 'pottstown-bypass', 'pa-662', 'old-philadelphia-pike', 'monocacy-creek-road'],
+  );
+  for (const route of DOUGLASSVILLE_LAYOUT.roads) {
+    assert.ok(route.destinations?.length, route.id + ' must name a destination beyond its visible pavement');
+  }
 });
