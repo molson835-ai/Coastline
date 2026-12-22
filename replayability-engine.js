@@ -148,6 +148,23 @@ export const MYSTERY_SEEDS = Object.freeze([
       unlockFlags: Object.freeze(['forgotten-overlook-found']),
     }),
   ]) }),
+
+  Object.freeze({ id: 'waterfront-cave', title: 'The Watercourse Behind the Stone', stages: Object.freeze([
+    Object.freeze({
+      id: 'mineral-seam', clue: 'A pale mineral seam catches the light where the cave wall should be solid.', unlock: 'trace-the-watercourse',
+      regions: Object.freeze(['waterfront']), requires: Object.freeze([]), requiresFlags: Object.freeze([]),
+      action: Object.freeze({ type: 'observe', targetId: 'waterfront-mineral-seam' }),
+      unlockFlags: Object.freeze(['waterfront-mineral-seam-observed']),
+    }),
+    Object.freeze({
+      id: 'hidden-watercourse', clue: 'A cool draft and a thin line of reflected water lead behind the rock rib.', unlock: 'discover-hidden-watercourse',
+      regions: Object.freeze(['waterfront']), requires: Object.freeze(['mineral-seam']),
+      requiresFlags: Object.freeze(['waterfront-mineral-seam-observed']),
+      action: Object.freeze({ type: 'discover', targetId: 'waterfront-hidden-watercourse' }),
+      unlockFlags: Object.freeze(['waterfront-hidden-watercourse-found']),
+    }),
+  ]) }),
+
 ]);
 
 export function advanceMystery(mystery, completedStageIds = []) {
