@@ -12,6 +12,7 @@ scene.background = color('#bce9e4');
 scene.fog = new THREE.Fog('#bce9e4', 110, 245);
 const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, .1, 300);
 const lowPower = innerWidth <= 760 || (navigator.hardwareConcurrency || 8) <= 4;
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1 : 1.35));
 renderer.setSize(innerWidth, innerHeight);
@@ -235,11 +236,11 @@ function updateHint() {
   }
 }
 document.getElementById('inspect-button').addEventListener('click', interact);
-window.addEventListener('keydown', event => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key)) event.preventDefault(); keys.add(event.key.toLowerCase()); if (event.key.toLowerCase() === 'e') interact(); });
+window.addEventListener('keydown', event => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key)) event.preventDefault(); keys.add(event.key.toLowerCase()); if (event.key.toLowerCase() === 'e' && !event.repeat) interact(); });
 window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
 for (const button of document.querySelectorAll('[data-dir]')) {
   const dir = button.dataset.dir;
-  button.addEventListener('pointerdown', event => { event.preventDefault(); directions.add(dir); button.setPointerCapture?.(event.pointerId); });
+  button.addEventListener('pointerdown', event => { event.preventDefault(); directions.add(dir); try { button.setPointerCapture?.(event.pointerId); } catch {} });
   const release = () => directions.delete(dir);
   button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', release);
 }
@@ -274,7 +275,7 @@ function animate(now) {
     const distance = Math.hypot(playerState.x-entry.data.x, playerState.z-entry.data.z);
     entry.gem.visible = !entry.found && distance < 18;
     entry.glow.visible = !entry.found && distance < 10;
-    if (entry.gem.visible) entry.gem.rotation.y += dt * 1.5;
+    if (entry.gem.visible && !prefersReducedMotion) entry.gem.rotation.y += dt * 1.5;
   }
   if (now >= hintRefreshAt) { updateHint(); hintRefreshAt = now + 300; }
   if (performance.now() > toastUntil) toast.classList.remove('show');
