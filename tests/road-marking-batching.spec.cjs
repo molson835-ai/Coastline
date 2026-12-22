@@ -21,8 +21,8 @@ test('static grid lane dashes and edge markings use instanced meshes', () => {
 });
 
 test('grid road surfaces no longer create per-dash markings', () => {
-  const start = html.indexOf('function road(x,z,w=ROADW)');
-  const end = html.indexOf('const gridRoadWidth=', start);
+  const start = html.indexOf('function buildCityRoad(route)');
+  const end = html.indexOf('CITY_ROAD_PURPOSES.forEach(buildCityRoad);', start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const roadBuilders = html.slice(start, end);
