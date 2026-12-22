@@ -57,6 +57,8 @@ test('cave rock collision leaves a walkable doorway and blocks the mountain side
   }
   assert.equal(isCoastlineCavePointBlocked(518.5, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'left portal jamb blocks capsule at edge');
   assert.equal(isCoastlineCavePointBlocked(521.5, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'right portal jamb blocks capsule at edge');
+  assert.equal(isCoastlineCavePointBlocked(518.6, COASTLINE_CAVE_THRESHOLD.z, 0.45), false, 'left side of the 3m clear doorway remains traversable');
+  assert.equal(isCoastlineCavePointBlocked(521.4, COASTLINE_CAVE_THRESHOLD.z, 0.45), false, 'right side of the 3m clear doorway remains traversable');
   assert.equal(isCoastlineCavePointBlocked(514, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'left stone shoulder blocks foot movement');
   assert.equal(isCoastlineCavePointBlocked(526, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'right stone shoulder blocks foot movement');
   assert.equal(isCoastlineCavePointBlocked(520, 558, 0.45), true, 'rear of mountain is solid behind the north-facing cave body');
@@ -106,7 +108,10 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(game, /data-steer-button/, 'button steering remains available outside driving mode');
   assert.match(game, /roadster|convertible|open\.?top/i, 'open-top vehicle can show a seated driver');
   assert.match(game, /coastlineOpenTopDriver&&avatar\.parent===v\.g/, 'open-top driver is restored to the world when exiting');
-  assert.match(game, /exit:\{x:520,z:542\.5,radius:3\.2\},boots:\{x:524,z:568,radius:2\.8\}/, 'exit and pickup align with the cave portal');
+  assert.match(game, /cave:\{\.\.\.COASTLINE_CAVE_THRESHOLD\},boots:\{x:524,z:568,radius:2\.8\}/, 'automatic cave threshold and pickup align with the authored portal');
+  assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'in'\}\)/, 'cave entry is triggered by crossing the threshold');
+  assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'out'\}\)/, 'cave exit is triggered by crossing the threshold');
+  assert.doesNotMatch(game, /world==='waterfront'&&electricLemonadeNear\(electricLemonadePoints\.cave\)/, 'cave entry must not require an interaction button');
   assert.doesNotMatch(loader, /cave\.rotation\.set|proceduralDarkness|coastlineCaveGLB/, 'legacy cave GLB transforms and state are no longer active');
   assert.match(replacementRuntime, /const fallbackChildren = \[\.\.\.mouth\.children\]/, 'procedural cave stays visible while replacement loads');
   assert.match(replacementRuntime, /mouth\.add\(cave\);[\s\S]*?fallbackChildren\) child\.visible = false/, 'procedural visuals are hidden only after replacement attaches');
