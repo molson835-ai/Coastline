@@ -95,3 +95,20 @@ export function validateKawaiiCoastalDistrict(district) {
   for (const discovery of district.discoveries ?? []) if (!inside(discovery.x, discovery.z)) errors.push('Discovery outside district bounds: ' + discovery.id);
   return errors;
 }
+
+// Deterministic architectural palette used by the live Coastline building generator.
+const KAWAII_BUILDING_PALETTES = Object.freeze([
+  Object.freeze({ facade: 0xf5b7c8, roof: 0xd97891, trim: 0xffe8d5, accent: 0x6fc4c4, sign: 0x9a5571 }),
+  Object.freeze({ facade: 0xa8d9d0, roof: 0x5b9f9c, trim: 0xe8f5df, accent: 0xf2b56b, sign: 0x376e72 }),
+  Object.freeze({ facade: 0xf4dda1, roof: 0xd99a5b, trim: 0xfff3d4, accent: 0x8fc6a0, sign: 0x856044 }),
+  Object.freeze({ facade: 0xc9b9e9, roof: 0x8c79ba, trim: 0xf0eaff, accent: 0xf39ab4, sign: 0x5e4b85 }),
+  Object.freeze({ facade: 0xb9d8f0, roof: 0x719fc5, trim: 0xe8f5ff, accent: 0xf1c56e, sign: 0x456a91 }),
+  Object.freeze({ facade: 0xf0c5a5, roof: 0xc77d67, trim: 0xffebd9, accent: 0x80bfa0, sign: 0x875545 }),
+]);
+export function chooseKawaiiBuildingStyle(name, index = 0) {
+  const safeIndex = Number.isFinite(index) ? Math.abs(Math.trunc(index)) : 0;
+  const lowerName = String(name ?? '').toLowerCase();
+  const palette = KAWAII_BUILDING_PALETTES[safeIndex % KAWAII_BUILDING_PALETTES.length];
+  const landmark = /lighthouse|aquarium|library|hotel|city hall/.test(lowerName);
+  return Object.freeze({ ...palette, landmark, styleVersion: KAWAII_COASTAL_STYLE_VERSION });
+}
