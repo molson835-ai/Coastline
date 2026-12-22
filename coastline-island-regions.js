@@ -918,18 +918,17 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     for (const side of [-1, 1]) {
       const pillar = new THREE.Mesh(entrancePillarGeometry, rockLight);
       pillar.name = side < 0 ? 'coastline-waterfront-cave-entrance-pillar-left' : 'coastline-waterfront-cave-entrance-pillar-right';
-      pillar.position.set(caveX + side * 2.2, edgeY + 1.12, caveZ - 1.45);
+      pillar.position.set(caveX + side * 2.2, edgeY + 1.12, caveZ - 1.6);
       pillar.scale.set(.46, 1.18, .58);
       pillar.castShadow = true; pillar.receiveShadow = true; cave.add(pillar);
     }
     const entranceArch = new THREE.Mesh(new THREE.TorusGeometry(2.25, .48, 6, 16, Math.PI), rockLight);
     entranceArch.name = 'coastline-waterfront-cave-entrance-arch';
-    entranceArch.position.set(caveX, edgeY + 2.28, caveZ - 1.45);
+    entranceArch.position.set(caveX, edgeY + 2.28, caveZ - 1.6);
     entranceArch.castShadow = true; entranceArch.receiveShadow = true; cave.add(entranceArch);
     const darkness = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9), new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide }));
     darkness.name = 'coastline-electric-lemonade-cave-dark-opening'; darkness.position.set(caveX, edgeY + 2.2, caveZ - 1.1); cave.add(darkness);
-    // The authored collision portal sits at caveZ - 1.6. The visible arch was 3.05 units behind that plane, leaving a gap from the approach path; seat the whole mouth on the portal plane.
-    cave.position.z = -3.05;
+    // Keep the cave's absolute-coordinate geometry in the island root. The arch and pillars share the collision portal plane at caveZ - 1.6; translating the entire group would desynchronize the rocks from their colliders.
     root.add(cave);
     // The same explicit cave collider contract is used by foot and vehicle collision.
     // Only the doorway corridor remains traversable; mountain sides and rear are solid.
