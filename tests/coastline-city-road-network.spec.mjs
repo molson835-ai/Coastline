@@ -76,7 +76,7 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.match(game, /building\(-60,60,79,72,55,'CITY HALL',99,'civic-services'\)/);
   assert.match(game, /building\(60,-60,72,72,42,'MARINA MARKET',98,'shopping'\)/);
   assert.match(game, /for\(const b of buildings\)b\.interior=createInterior\(b\)/);
-  assert.match(game, /const rowhomePositions=\[\];\\s*\/\/ Decorative rowhomes are no longer instantiated/);
+  assert.match(game, /const rowhomePositions=\[\];\s*\/\/ Decorative rowhomes are no longer instantiated/);
   assert.match(game, /environmentWeather=\['clear'\]/);
   assert.match(game, /const rainCount=0/);
   assert.match(layout, /landmarks:\s*\[\]/);
