@@ -13,7 +13,7 @@ test('long road meshes are exempt from origin-based spatial budgeting', () => {
   assert.match(game, /function buildCityRoad\(route\)[\s\S]*?scene\.add\(protectRoadLayer\(mesh\)\)/);
   assert.match(game, /CITY_ROAD_PURPOSES\.forEach\(buildCityRoad\)/);
   assert.match(game, /buildCityRoad\(CITY_BRIDGE_APPROACH\)/);
-  assert.match(game, /ribbonGeometry\(curve,route\.width,[\s\S]*?true\)/);
+  assert.match(game, /ribbonGeometry\(curve,cityBridgeApproachWidth,Math\.max\(256,Math\.ceil\(length\/2\)\),cityBridgeApproachOffset,cityBridgeApproachGround\)/, 'the tapered bridge approach uses its terrain-following ribbon');
   assert.match(game, /protectRoadLayer\(dashes\);protectRoadLayer\(edges\)/);
   assert.match(game, /scene\.add\(protectRoadLayer\(sidewalks\),protectRoadLayer\(curbs\),protectRoadLayer\(drains\)\)/);
 });
