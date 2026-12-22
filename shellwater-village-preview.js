@@ -279,7 +279,7 @@ camera.position.set(0, 15, -51); camera.lookAt(0, 0, -70);
 window.__shellwaterTest = {
   ready: true,
   districtId: district.id,
-  getState: () => ({ x: playerState.x, z: playerState.z, discovered: [...playerState.discovered], inside: playerState.inside }),
+  getState: () => ({ x: playerState.x, z: playerState.z, discovered: [...playerState.discovered], inside: playerState.inside, interiorVisible: interiorRoot.visible }),
   setPlayerPosition: (x,z) => { playerState.x=x; playerState.z=z; player.position.set(x,1.6,z); updateHint(); },
   interact,
   exitInterior,
