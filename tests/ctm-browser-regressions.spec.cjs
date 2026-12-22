@@ -6,6 +6,23 @@ async function openGame(page) {
   await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
 }
 
+async function waitForCityHorse(page) {
+  await page.waitForFunction(
+    () => window.__coastlineTest?.wildlifeRoster?.().some(animal => animal.kind === 'horse' && animal.worldId === 'city'),
+    null,
+    { timeout: 30000 },
+  );
+}
+
+async function dismountAndEnterHorse(page) {
+  return page.evaluate(() => {
+    const test = window.__coastlineTest;
+    const state = test.state();
+    test.setWalkPosition(state.x, state.z, state.heading);
+    return test.enterRideable('horse') && window.__coastlinePlayer.vehicle?.kind === 'horse';
+  });
+}
+
 test('City-first startup keeps the active vehicle visible and movable after CTM activation', async ({ page }) => {
   await openGame(page);
   const city = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
@@ -133,10 +150,8 @@ test('Homey garage threshold automatically carries cars in both directions', asy
 
 test('mounted horse crosses the Homey garage threshold both ways without losing rider or Cherry', async ({ page }) => {
   await openGame(page);
-  const mountedBefore = await page.evaluate(() => {
-    if (!window.__coastlineTest.enterRideable('horse')) return false;
-    return window.__coastlinePlayer.vehicle?.kind === 'horse';
-  });
+  await waitForCityHorse(page);
+  const mountedBefore = await dismountAndEnterHorse(page);
   expect(mountedBefore).toBe(true);
   await page.evaluate(async () => {
     await window.__coastlineTransitionTest.transition('city-to-island');
@@ -187,10 +202,10 @@ test('unowned Electric Lemonade aura stays invisible before and after mounting a
   const before = await page.evaluate(() => window.__coastlineTest.electricLemonadeVisualState());
   expect(before.auraVisible).toBe(false);
   expect(before.playerLightIntensity).toBe(0);
-  const mounted = await page.evaluate(() => {
-    const entered = window.__coastlineTest.enterRideable('horse');
-    return { entered, kind: window.__coastlinePlayer.vehicle?.kind, visual: window.__coastlineTest.electricLemonadeVisualState() };
-  });
+  await waitForCityHorse(page);
+  const entered = await dismountAndEnterHorse(page);
+  const mounted = await page.evaluate(() => ({ kind: window.__coastlinePlayer.vehicle?.kind, visual: window.__coastlineTest.electricLemonadeVisualState() }));
+  mounted.entered = entered;
   expect(mounted.entered).toBe(true);
   expect(mounted.kind).toBe('horse');
   expect(mounted.visual.auraVisible).toBe(false);
@@ -199,9 +214,10 @@ test('unowned Electric Lemonade aura stays invisible before and after mounting a
 
 test('mounted player remains attached to the horse saddle when City-to-Homey moves world roots', async ({ page }) => {
   await openGame(page);
+  await waitForCityHorse(page);
+  const enteredHorse = await dismountAndEnterHorse(page);
+  expect(enteredHorse).toBe(true);
   await page.evaluate(() => {
-    window.__coastlineTest.exitVehicle();
-    if (!window.__coastlineTest.enterRideable('horse')) throw new Error('No City horse was available to mount before the world transition');
     const hiddenHelper = new window.__coastlinePlayer.vehicle.g.constructor();
     hiddenHelper.name = 'coastline-hidden-helper-regression';
     hiddenHelper.visible = false;
@@ -632,7 +648,8 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
 
 test('city pruning keeps a compact functional district and removes dynamic weather', async ({ page }) => {
   await openGame(page);
-  await page.waitForFunction(() => window.__coastlineTest.state().performance.drawCalls > 0, null, { timeout: 10000 });
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(0, 0, 0));
+  await page.waitForFunction(() => window.__coastlineTest.buildingState().visible === 12, null, { timeout: 10000 });
   const state = await page.evaluate(() => ({
     environment: window.__coastlineTest.environmentState(),
     graphics: window.__coastlineTest.graphicsState(),
