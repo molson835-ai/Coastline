@@ -897,11 +897,14 @@ if(caveSecret){
   if(result.status==='completed'){
     if(caveSecret.stageId==='hidden-watercourse'){
       const fresh=replayability.memory.discover('waterfront-hidden-watercourse',{area:'waterfront',title:'The Watercourse Behind the Stone'});
-      if(fresh){replayability.memory.setFlag('discovery:waterfront-hidden-watercourse',true);saveWorldMemory();}
+      if(fresh)replayability.memory.setFlag('discovery:waterfront-hidden-watercourse',true);
       renderFieldNotes();toast('SECRET FOUND: The Watercourse Behind the Stone');
     }else{
-      toast('A faint current runs behind the mineral seam.');
+      toast('MYSTERY CLUE FOUND: A faint current runs behind the mineral seam.');
     }
+    // Persist every stage, not only the final Field Notes entry, so an exit or reload
+    // between the two discoveries cannot erase the first clue.
+    saveWorldMemory();
     diagEvent('Waterfront cave secret stage completed: '+caveSecret.stageId);
   }else if(result.status!=='duplicate'){
     toast('The rock gives no answer yet.');
