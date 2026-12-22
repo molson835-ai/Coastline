@@ -6,6 +6,7 @@ test('bridge destinations remain fixed after gameplay frames and a round trip', 
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
   await page.waitForFunction(() => Boolean(window.__coastlineTransitionTest), null, { timeout: 30000 });
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
 
   const initial = await page.evaluate(() => window.__coastlineTransitionTest.status());
   expect(initial).toMatchObject({ state: 'active', activeWorldId: 'city', residentWorldIds: ['city'] });

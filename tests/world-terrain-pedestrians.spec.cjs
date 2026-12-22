@@ -7,6 +7,7 @@ test('terrain sampling and all road junctions use a stable shared elevation', as
 
   const result = await page.evaluate(() => {
     const api = window.__coastlineTest;
+    api.setVehiclePosition(123,237,0);
     const state = api.state();
     return {
       roadHeights: state.roadHeights,

@@ -15,15 +15,23 @@ const worldModel = {
   },
 };
 
-test('catalogue contains six unique, complete, independent discoveries', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 6);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 6);
+test('catalogue contains twelve unique entries, including two gated mysteries and one non-placeable reward', () => {
+  assert.equal(DISCOVERY_CATALOG.length, 12);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 12);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
     assert.equal(item.region, 'countryside');
     assert.ok(Number.isFinite(item.anchor.x) && Number.isFinite(item.anchor.z));
     assert.deepEqual(item.requires, []);
   }
+});
+
+test('the Missing Mile Marker clues are staged and placed as real countryside discoveries', () => {
+  const clues = DISCOVERY_CATALOG.filter(item => item.secretStage?.secretId === 'missing-mile-marker');
+  assert.deepEqual(clues.map(item => item.secretStage.stageId), ['odd-marker', 'handwritten-map', 'forgotten-overlook']);
+  assert.deepEqual(clues.map(item => item.secretStage.action.type), ['inspect', 'inspect', 'discover']);
+  const placements = chooseDiscoveryPlacements({ seed: 'coastline-discovery-test-v1', worldModel, isBlocked: () => false });
+  for (const clue of clues) assert.ok(placements.some(site => site.id === clue.id));
 });
 
 test('Field Notes returns only entries already discovered', () => {
@@ -40,6 +48,8 @@ test('placement is deterministic for the same seed and world', () => {
   const second = chooseDiscoveryPlacements(options);
   assert.deepEqual(first, second);
   assert.ok(first.length > 0);
+  assert.equal(first.some(site => site.secretReward), false);
+  assert.equal(first.length, 11);
 });
 
 test('every accepted placement is in bounds, countryside, off-road, unblocked, and spaced', () => {

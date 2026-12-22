@@ -31,6 +31,16 @@ test('mysteries advance in order without imposing a global quest path', () => {
   assert.equal(advanceMystery(mystery, mystery.stages.map(s => s.id)), null);
 });
 
+test('the Missing Mile Marker mystery defines a three-stage countryside clue chain', () => {
+  const mystery = MYSTERY_SEEDS.find(item => item.id === 'missing-mile-marker');
+  assert.ok(mystery);
+  assert.deepEqual(mystery.stages.map(stage => stage.id), ['odd-marker', 'handwritten-map', 'forgotten-overlook']);
+  assert.deepEqual(mystery.stages.map(stage => stage.action.type), ['inspect', 'inspect', 'discover']);
+  assert.deepEqual(mystery.stages.map(stage => stage.regions), [
+    ['countryside'], ['countryside'], ['countryside'],
+  ]);
+});
+
 test('rumors are repeatable for an NPC and avoid already-heard clues', () => {
   const first = chooseRumor({ seed: 'save-1', npcId: 'npc-7', area: 'town' });
   assert.equal(first.id, chooseRumor({ seed: 'save-1', npcId: 'npc-7', area: 'town' }).id);

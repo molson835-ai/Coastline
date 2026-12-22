@@ -8,7 +8,7 @@ test('public beta boots the full Coastline world without map-only UI', async ({ 
   await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
   await expect(page.locator('canvas').first()).toBeAttached({ timeout: 30000 });
   await expect(page.locator('canvas').first()).toBeVisible();
-  await expect(page.locator('#mode')).toHaveText('DRIVING');
+  await expect(page.locator('#mode')).toHaveText('ON FOOT');
   await expect(page.locator('#coastMap')).toHaveCount(0);
   await expect(page.getByText('TAP MAP · SET DESTINATION')).toHaveCount(0);
 
@@ -23,7 +23,7 @@ test('public beta boots the full Coastline world without map-only UI', async ({ 
     };
   });
   expect(systems.state.errors).toEqual([]);
-  expect(systems.state.mode).toBe('vehicle');
+  expect(systems.state.mode).toBe('walk');
   expect(systems.state.vehicleCount).toBeGreaterThan(10);
   // Foundation mode enforces the canonical City pedestrian budget instead of the retired high-density target.
   expect(systems.state.pedestrianCount).toBe(16);

@@ -6,7 +6,7 @@ test('public beta launcher opens the feature-rich open-world runtime', async ({ 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForURL(url => url.pathname.endsWith('/game-v3.html') && /^202610\d+/.test(url.searchParams.get('beta') || ''), { timeout: 15000 });
   await expect(page.locator('canvas').first()).toBeAttached({ timeout: 20000 });
-  await expect(page.locator('#mode')).toHaveText('DRIVING');
+  await expect(page.locator('#mode')).toHaveText('ON FOOT');
   await expect(page.locator('#coastMap')).toHaveCount(0);
   await expect(page.getByText('TAP MAP · SET DESTINATION')).toHaveCount(0);
   expect(pageErrors, 'uncaught errors while launching the public beta').toEqual([]);
@@ -22,6 +22,7 @@ test('Coastline boots, exits a vehicle, shows the avatar, and supports walking t
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
   try { await expect(page.locator('canvas').first()).toBeAttached({ timeout: 12000 }); }
   catch (error) { throw new Error(`Coastline did not create a canvas. pageErrors=${JSON.stringify(pageErrors)} consoleErrors=${JSON.stringify(consoleErrors)} failedRequests=${JSON.stringify(failedRequests)}; original=${error.message}`); }
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
   await expect(page.locator('#mode')).toHaveText('DRIVING');
   await page.waitForTimeout(5000);
   expect(pageErrors, 'uncaught JavaScript errors during startup').toEqual([]);
@@ -132,7 +133,7 @@ test('RGSDev vehicle and Cozy character assets replace legacy runtime visuals', 
   expect(state.character.ok, 'Cozy skinned character should load').toBe(true);
   expect(state.character.animations).toEqual(expect.arrayContaining(['idle','walk','run']));
   expect(state.vehicles.filter(v=>v.kind==='car').every(v=>v.model && v.model!=='neutral-fallback'), 'all road cars should use RGSDev models').toBe(true);
-  expect(state.vehicles.filter(v=>v.kind!=='car' && !['horse','ostrich'].includes(v.kind)).every(v=>!v.visible && !v.drivable), 'unsupported legacy rideables should be disabled, while the new horse/ostrich mounts remain independently rideable').toBe(true);
+  expect(state.vehicles.filter(v=>v.kind!=='car' && !['horse','ostrich','bicycle','motorcycle','aircraft'].includes(v.kind)).every(v=>!v.visible && !v.drivable), 'retired legacy rideables should be disabled; current bicycle, motorcycle, aircraft, horse, and ostrich transport remains supported').toBe(true);
   expect(errors, 'asset replacement should not throw runtime errors').toEqual([]);
 });
 

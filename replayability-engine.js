@@ -129,9 +129,24 @@ export const MYSTERY_SEEDS = Object.freeze([
     }),
   ]) }),
   Object.freeze({ id: 'missing-mile-marker', title: 'The Missing Mile Marker', stages: Object.freeze([
-    Object.freeze({ id: 'odd-marker', clue: 'One mile marker is newer than the road around it.', unlock: 'inspect-marker' }),
-    Object.freeze({ id: 'handwritten-map', clue: 'A folded map points away from the highway.', unlock: 'find-turnoff' }),
-    Object.freeze({ id: 'forgotten-overlook', clue: 'The turnoff ends at an overlook absent from local maps.', unlock: 'discover-overlook' }),
+    Object.freeze({
+      id: 'odd-marker', clue: 'One mile marker is newer than the road around it.', unlock: 'inspect-marker',
+      regions: Object.freeze(['countryside']), requires: Object.freeze([]), requiresFlags: Object.freeze([]),
+      action: Object.freeze({ type: 'inspect', targetId: 'odd-mile-marker' }),
+      unlockFlags: Object.freeze(['odd-mile-marker-inspected']),
+    }),
+    Object.freeze({
+      id: 'handwritten-map', clue: 'A folded map points away from the highway.', unlock: 'find-turnoff',
+      regions: Object.freeze(['countryside']), requires: Object.freeze(['odd-marker']), requiresFlags: Object.freeze(['odd-mile-marker-inspected']),
+      action: Object.freeze({ type: 'inspect', targetId: 'handwritten-map' }),
+      unlockFlags: Object.freeze(['handwritten-map-decoded']),
+    }),
+    Object.freeze({
+      id: 'forgotten-overlook', clue: 'The turnoff ends at a viewpoint absent from local maps.', unlock: 'discover-overlook',
+      regions: Object.freeze(['countryside']), requires: Object.freeze(['handwritten-map']), requiresFlags: Object.freeze(['handwritten-map-decoded']),
+      action: Object.freeze({ type: 'discover', targetId: 'forgotten-overlook' }),
+      unlockFlags: Object.freeze(['forgotten-overlook-found']),
+    }),
   ]) }),
 ]);
 

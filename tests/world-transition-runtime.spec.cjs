@@ -6,6 +6,7 @@ async function openGame(page) {
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
   await page.waitForFunction(() => Boolean(window.__coastlineTransitionTest), null, { timeout: 30000 });
+  await page.evaluate(() => window.__coastlineTest.enterRideable('car'));
   return errors;
 }
 
