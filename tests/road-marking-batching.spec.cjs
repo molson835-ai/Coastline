@@ -7,7 +7,7 @@ const html = readFileSync(path.join(__dirname, '..', 'game-v3.html'), 'utf8');
 
 test('static grid lane dashes and edge markings use instanced meshes', () => {
   const start = html.indexOf('function buildGridRoadMarkings()');
-  const end = html.indexOf('const streetDetails=', start);
+  const end = html.indexOf('const gridRoadMarkings=buildGridRoadMarkings();', start);
   assert.notEqual(start, -1, 'grid road-marking builder exists');
   assert.notEqual(end, -1, 'builder is before street-detail generation');
   const block = html.slice(start, end);
