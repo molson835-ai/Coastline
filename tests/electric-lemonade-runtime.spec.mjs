@@ -64,10 +64,26 @@ test('cave mouth meets its approach path and the dungeon provides a visible walk
     const root = window.__coastlineActiveWorldRoot;
     const arch = root?.getObjectByName('coastline-waterfront-cave-entrance-arch');
     const path = root?.getObjectByName('coastline-waterfront-cave-approach-path');
-    return { archZ: arch ? arch.parent.position.z + arch.position.z : null, pathZ: path?.position.z ?? null };
+    const left = root?.getObjectByName('coastline-waterfront-cave-shoulder-left');
+    const right = root?.getObjectByName('coastline-waterfront-cave-shoulder-right');
+    const cap = root?.getObjectByName('coastline-waterfront-cave-arch-cap');
+    return {
+      archZ: arch ? arch.parent.position.z + arch.position.z : null,
+      pathZ: path?.position.z ?? null,
+      leftInnerX: left ? left.position.x + left.scale.x : null,
+      rightInnerX: right ? right.position.x - right.scale.x : null,
+      leftFrontZ: left ? left.position.z - left.scale.z : null,
+      rightFrontZ: right ? right.position.z - right.scale.z : null,
+      capFrontZ: cap ? cap.position.z - cap.scale.z : null,
+    };
   });
   expect(mouth.archZ).toBeCloseTo(543.4, 1);
   expect(mouth.pathZ).toBeCloseTo(537.2, 1);
+  expect(mouth.leftInnerX).toBeCloseTo(517.3, 1);
+  expect(mouth.rightInnerX).toBeCloseTo(522.7, 1);
+  expect(mouth.leftFrontZ).toBeCloseTo(543.4, 1);
+  expect(mouth.rightFrontZ).toBeCloseTo(543.4, 1);
+  expect(mouth.capFrontZ).toBeCloseTo(543.4, 1);
 
   await enterCaveAutomatically(page);
   const exit = await page.evaluate(() => {
