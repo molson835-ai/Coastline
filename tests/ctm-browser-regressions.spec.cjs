@@ -157,9 +157,9 @@ test('mounted horse crosses the Homey garage threshold both ways without losing 
     const horse = window.__coastlinePlayer.vehicle?.g;
     let attached = false;
     for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
-    return { mode: window.__coastlinePlayer.mode, kind: window.__coastlinePlayer.vehicle?.kind, attached, visible: horse?.visible, cherryVisible: window.__coastlineCherryView?.sprite?.visible !== false };
+    return { mode: window.__coastlinePlayer.mode, kind: window.__coastlinePlayer.vehicle?.kind, attached, visible: horse?.visible, cherryAttached: window.__coastlineCherryTest.spriteAttached() };
   });
-  expect(mountedInside).toEqual({ mode: 'vehicle', kind: 'horse', attached: true, visible: true, cherryVisible: true });
+  expect(mountedInside).toEqual({ mode: 'vehicle', kind: 'horse', attached: true, visible: true, cherryAttached: true });
   await page.evaluate(() => {
     const horse = window.__coastlinePlayer.vehicle;
     horse.x = 483; horse.z = 490; horse.heading = Math.PI;
@@ -202,6 +202,10 @@ test('mounted player remains attached to the horse saddle when City-to-Homey mov
   await page.evaluate(() => {
     window.__coastlineTest.exitVehicle();
     if (!window.__coastlineTest.enterRideable('horse')) throw new Error('No City horse was available to mount before the world transition');
+    const hiddenHelper = new window.__coastlinePlayer.vehicle.g.constructor();
+    hiddenHelper.name = 'coastline-hidden-helper-regression';
+    hiddenHelper.visible = false;
+    window.__coastlinePlayer.vehicle.g.add(hiddenHelper);
   });
   await expect.poll(() => page.evaluate(() => window.__coastlinePlayer?.vehicle?.isMount === true), { timeout: 10000 }).toBe(true);
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
@@ -217,12 +221,13 @@ test('mounted player remains attached to the horse saddle when City-to-Homey mov
     const horse = window.__coastlinePlayer.vehicle.g;
     let attached = false;
     for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
-    return { attached, visible: window.__coastlineAvatar.visible, cherryParent: window.__coastlineCherryTest.spriteAttached(), horseVisible: horse.visible };
+    return { attached, visible: window.__coastlineAvatar.visible, cherryParent: window.__coastlineCherryTest.spriteAttached(), horseVisible: horse.visible, hiddenHelperPreserved: horse.getObjectByName('coastline-hidden-helper-regression')?.visible === false };
   });
   expect(after.attached).toBe(true);
   expect(after.visible).toBe(true);
   expect(after.cherryParent).toBe(true);
   expect(after.horseVisible).toBe(true);
+  expect(after.hiddenHelperPreserved).toBe(true);
 });
 
 test('Homey garage includes an overhead roll-up door and an on-foot house doorway', async ({ page }) => {
