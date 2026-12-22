@@ -598,7 +598,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
     buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
-    garageBuildings: window.__coastlineTest.garageState().map(site => site.building),
+    garageBuildings: window.__coastlineTest.buildingRoster().filter(building => ['Auto Works', 'Westside Customs', 'Coastal Performance'].includes(building.name)).map(building => building.name),
     rowhomes: window.__coastlineTest.rowhomeState(),
   }));
   expect(state.environment.weather).toBe('clear');
