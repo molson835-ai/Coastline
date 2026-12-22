@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -98,4 +99,11 @@ test('Waterfront cave Field Notes entry is gated, non-placeable, and uses the st
   });
   const placements = chooseDiscoveryPlacements({ seed: 'waterfront-cave-test', worldModel, isBlocked: () => false });
   assert.equal(placements.some(site => site.id === entry.id), false);
+});
+
+test('live discovery renderer has authored Shellwater bell and shell-mosaic props', async () => {
+  const game = await readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /site\.visual==='bell'/);
+  assert.match(game, /site\.visual==='mosaic'/);
+  assert.match(game, /coastline-discovery-\+site\.id/);
 });
