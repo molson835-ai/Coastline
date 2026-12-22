@@ -20,7 +20,12 @@ test('Cherry follows the explorer and offers grounded touch-friendly chat', asyn
     attached: window.__coastlineCherryTest.spriteAttached(),
     identity: window.__coastlineCherryTest.profile().id,
     name: window.__coastlineCherryTest.profile().name,
+    lemonade: window.__coastlineTest.electricLemonadeVisualState(),
   }));
-  expect(spriteState).toEqual({ attached: true, identity: 'cherry', name: 'Cherry' });
+  expect(spriteState.attached, 'Cherry remains attached after the avatar model swap').toBe(true);
+  expect(spriteState.identity).toBe('cherry');
+  expect(spriteState.name).toBe('Cherry');
+  expect(spriteState.lemonade.auraAttached, 'Electric Lemonade aura remains attached').toBe(true);
+  expect(spriteState.lemonade.playerLightAttached, 'Electric Lemonade point light remains attached').toBe(true);
   expect(errors, 'Cherry must not introduce browser errors').toEqual([]);
 });
