@@ -48,3 +48,16 @@ PR: #190 (draft; do not merge before owner review)
 - [ ] Extend the approved kawaii architecture language to additional districts.
 - [ ] Add more hidden lanes, interiors, environmental puzzles, and secret payoffs.
 - [ ] Build Cherry's personal island as a quest-unlocked destination, preserving companion mode and allowing autonomous island activity when she is not needed by the player.
+
+## Phase 6 — Compact city and purposeful travel
+
+- [x] Define a compact 480-unit city road grid with explicit destination metadata.
+- [x] Bound each of the ten city streets to the outer block corners.
+- [x] Keep the Residential Island bridge approach as the only long city road and identify its destination.
+- [x] Move the twelve retained functional buildings into the compact city footprint.
+- [x] Rebuild sidewalks, curbs, drains, parking pads, and markings around the new block spacing.
+- [x] Add road-network engine tests and browser acceptance assertions.
+- [x] Bump the service-worker cache and include the new road-network module in the required core.
+- [ ] Verify the complete engine/system/browser test suites and preview runtime.
+- [ ] Review road flow and city entrance/exit visibility on Android and desktop.
+- [ ] Confirm that future expansion uses separate playable islands/districts with dense purpose-built content rather than enlarging the core city.
