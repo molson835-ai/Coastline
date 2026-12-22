@@ -47,52 +47,27 @@ test('replacement: authored Cozy hair receives the coverage correction without a
   expect(result.unrelatedCap).toBe(false);
 });
 
-test('replacement: cave doorway is clear while mountain side/rear remains blocked', async ({ page }) => {
+test('replacement: portal-cut mountain shell is flush and its doorway stays traversable', async ({ page }) => {
   await openGame(page, 'replacement-cave');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
-  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'replacement-glb', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'procedural-portal-cut-mountain', null, { timeout: 30000 });
   const result = await page.evaluate(() => {
     const root = window.__coastlineRegionRoot;
     const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
-    const cave = root.userData.coastlineReplacementCave;
-    const THREE = window.__coastlineThree;
-    const bounds = new THREE.Box3().setFromObject(cave);
-    const caveMountain = cave.getObjectByName('Cave_Rock_Mountain2_CaveMountain1_Merged0_LOD0_Bake_0');
-    const caveMountainBounds = caveMountain ? new THREE.Box3().setFromObject(caveMountain) : null;
-    const floorY = Number.isFinite(root.userData.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
-    let visibleMeshCount = 0;
-    cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
-    // Test the actual model aperture from the lemonade-stand (-Z) approach.
-    // This checks the visible triangles, not a fixed Euler-angle value.
-    const aperture = mouth.getObjectByName('coastline-waterfront-cave-dark-aperture');
-    const apertureWorld = aperture ? aperture.getWorldPosition(new THREE.Vector3()) : null;
-    const faceRay = new THREE.Raycaster(
-      new THREE.Vector3(520, floorY + 2, 537),
-      new THREE.Vector3(0, 0, 1),
-      0,
-      12
-    );
-    const rockFaceHit = caveMountain
-      ? faceRay.intersectObject(caveMountain, false).find(hit => hit.face)
-      : null;
-    if (aperture?.geometry && !aperture.geometry.boundingBox) aperture.geometry.computeBoundingBox();
-
+    const shell = root.getObjectByName('coastline-waterfront-cave-mountain-shell');
+    const arch = root.getObjectByName('coastline-waterfront-cave-entrance-arch');
+    const aperture = mouth.getObjectByName('coastline-electric-lemonade-cave-dark-opening');
     const api = window.__coastlineTest;
     return {
       owner: root.userData.coastlineCaveVisualOwner,
-      loaded: root.userData.coastlineReplacementCaveLoaded,
-      visible: cave.visible,
-      parentMatches: cave.parent === mouth,
-      legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
-      visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.name !== 'coastline-waterfront-cave-portal-overlay' && child.visible).length,
-      visibleMeshCount,
-      aperture: aperture ? { visible: aperture.visible, z: apertureWorld.z, width: aperture.geometry.boundingBox.max.x-aperture.geometry.boundingBox.min.x, height: aperture.geometry.boundingBox.max.y-aperture.geometry.boundingBox.min.y } : null,
-      rockFaceZ: rockFaceHit?.point?.z ?? null,
-      caveMountain: caveMountainBounds ? {
-        centerX: (caveMountainBounds.min.x + caveMountainBounds.max.x) / 2,
-        frontZ: caveMountainBounds.min.z,
-      } : null,
-      bounds: { height: bounds.max.y - bounds.min.y },
+      ready: root.userData.coastlineProceduralCaveReady,
+      replacementLoaded: root.userData.coastlineReplacementCaveLoaded,
+      shellVisible: shell?.visible === true,
+      shellFrontZ: shell?.position.z ?? null,
+      shellDepth: shell?.geometry?.parameters?.depth ?? null,
+      portalHoles: shell?.geometry?.parameters?.shapes?.holes?.length ?? 0,
+      archBackZ: arch ? arch.position.z + .4 : null,
+      apertureZ: aperture?.position.z ?? null,
       corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
         .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
       leftJamb: api.buildingBlocked(518.5, 542.5, .45),
@@ -102,24 +77,15 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       rear: api.buildingBlocked(520, 558, .45),
     };
   });
-  expect(result.owner).toBe('replacement-glb');
-  expect(result.loaded).toBe(true);
-  expect(result.visible).toBe(true);
-  expect(result.parentMatches).toBe(true);
-  expect(result.legacyCavePresent).toBe(false);
-  expect(result.visibleFallbackChildren).toBe(0);
-  expect(result.visibleMeshCount).toBeGreaterThan(0);
-    expect(result.caveMountain).not.toBeNull();
-  expect(result.caveMountain.centerX).toBeCloseTo(520, 1);
-  expect(result.caveMountain.frontZ).toBeCloseTo(543.4, 1);
-  expect(result.aperture).not.toBeNull();
-  expect(result.aperture.visible).toBe(true);
-  expect(result.aperture.width).toBeCloseTo(3.5, 1);
-  expect(result.aperture.height).toBeCloseTo(3.9, 1);
-  expect(result.rockFaceZ).not.toBeNull();
-  expect(result.aperture.z).toBeLessThan(result.rockFaceZ);
-  expect(result.rockFaceZ-result.aperture.z).toBeLessThan(.15);
-  expect(result.bounds.height).toBeCloseTo(12, 1);
+  expect(result.owner).toBe('procedural-portal-cut-mountain');
+  expect(result.ready).toBe(true);
+  expect(result.replacementLoaded).toBe(false);
+  expect(result.shellVisible).toBe(true);
+  expect(result.shellFrontZ).toBeCloseTo(543.4, 2);
+  expect(result.shellDepth).toBe(16);
+  expect(result.portalHoles).toBeGreaterThan(0);
+  expect(result.archBackZ).toBeCloseTo(result.shellFrontZ, 2);
+  expect(result.apertureZ).toBeGreaterThan(result.shellFrontZ);
   expect(result.corridor.every(point => !point.blocked)).toBe(true);
   expect(result.leftJamb).toBe(true);
   expect(result.rightJamb).toBe(true);
