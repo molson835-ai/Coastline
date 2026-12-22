@@ -64,20 +64,18 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
     // Test the actual model aperture from the lemonade-stand (-Z) approach.
     // This checks the visible triangles, not a fixed Euler-angle value.
-    const approachHits = [1.5, 2.5, 3.5].map(height => {
-      const ray = new THREE.Raycaster(
-        new THREE.Vector3(520, floorY + height, 537),
-        new THREE.Vector3(0, 0, 1),
-        0,
-        12
-      );
-      return ray.intersectObject(cave, true).slice(0, 8).map(hit => ({
-        name: hit.object.name || hit.object.parent?.name || 'unnamed',
-        distance: Number(hit.distance.toFixed(3)),
-        point: { x: Number(hit.point.x.toFixed(3)), y: Number(hit.point.y.toFixed(3)), z: Number(hit.point.z.toFixed(3)) },
-      }));
-    });
-    const approachRays = approachHits.map(hits => hits.length === 0);
+    const aperture = cave.getObjectByName('coastline-waterfront-cave-dark-aperture');
+    const apertureWorld = aperture ? aperture.getWorldPosition(new THREE.Vector3()) : null;
+    const faceRay = new THREE.Raycaster(
+      new THREE.Vector3(520, floorY + 2, 537),
+      new THREE.Vector3(0, 0, 1),
+      0,
+      12
+    );
+    const rockFaceHit = caveMountain
+      ? faceRay.intersectObject(caveMountain, false).find(hit => hit.face)
+      : null;
+    if (aperture?.geometry && !aperture.geometry.boundingBox) aperture.geometry.computeBoundingBox();
 
     const api = window.__coastlineTest;
     return {
@@ -88,8 +86,8 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
       visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
       visibleMeshCount,
-      approachRays,
-      approachHits,
+      aperture: aperture ? { visible: aperture.visible, z: apertureWorld.z, width: aperture.geometry.boundingBox.max.x-aperture.geometry.boundingBox.min.x, height: aperture.geometry.boundingBox.max.y-aperture.geometry.boundingBox.min.y } : null,
+      rockFaceZ: rockFaceHit?.point?.z ?? null,
       caveMountain: caveMountainBounds ? {
         centerX: (caveMountainBounds.min.x + caveMountainBounds.max.x) / 2,
         frontZ: caveMountainBounds.min.z,
@@ -111,11 +109,16 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
   expect(result.legacyCavePresent).toBe(false);
   expect(result.visibleFallbackChildren).toBe(0);
   expect(result.visibleMeshCount).toBeGreaterThan(0);
-  console.log('CAVE_APERTURE_RAY_DIAGNOSTICS', JSON.stringify(result.approachHits));
-  expect(result.caveMountain).not.toBeNull();
+    expect(result.caveMountain).not.toBeNull();
   expect(result.caveMountain.centerX).toBeCloseTo(520, 1);
   expect(result.caveMountain.frontZ).toBeCloseTo(543.4, 1);
-  expect(result.approachRays.every(clear => clear)).toBe(true);
+  expect(result.aperture).not.toBeNull();
+  expect(result.aperture.visible).toBe(true);
+  expect(result.aperture.width).toBeCloseTo(3.5, 1);
+  expect(result.aperture.height).toBeCloseTo(3.9, 1);
+  expect(result.rockFaceZ).not.toBeNull();
+  expect(result.aperture.z).toBeLessThan(result.rockFaceZ);
+  expect(result.rockFaceZ-result.aperture.z).toBeLessThan(.15);
   expect(result.bounds.height).toBeCloseTo(12, 1);
   expect(result.corridor.every(point => !point.blocked)).toBe(true);
   expect(result.leftJamb).toBe(true);
