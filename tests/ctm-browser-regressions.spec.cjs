@@ -182,6 +182,21 @@ test('mounted horse crosses the Homey garage threshold both ways without losing 
 });
 
 
+test('unowned Electric Lemonade aura stays invisible before and after mounting a horse', async ({ page }) => {
+  await openGame(page);
+  const before = await page.evaluate(() => window.__coastlineTest.electricLemonadeVisualState());
+  expect(before.auraVisible).toBe(false);
+  expect(before.playerLightIntensity).toBe(0);
+  const mounted = await page.evaluate(() => {
+    const entered = window.__coastlineTest.enterRideable('horse');
+    return { entered, kind: window.__coastlinePlayer.vehicle?.kind, visual: window.__coastlineTest.electricLemonadeVisualState() };
+  });
+  expect(mounted.entered).toBe(true);
+  expect(mounted.kind).toBe('horse');
+  expect(mounted.visual.auraVisible).toBe(false);
+  expect(mounted.visual.playerLightIntensity).toBe(0);
+});
+
 test('mounted player remains attached to the horse saddle when City-to-Homey moves world roots', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => {
