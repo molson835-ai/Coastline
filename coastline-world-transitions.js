@@ -16,6 +16,7 @@ const finiteOr = (value, fallback = 0) => Number.isFinite(value) ? value : fallb
 const disposeRoot = root => root?.traverse(object => {
   const data = object.userData || {};
   if (object.geometry && (!data.coastlineSharedWildlifeAsset || data.coastlineOwnedGeometry)) object.geometry.dispose?.();
+  for (const texture of data.coastlineOwnedTextures || []) texture.dispose?.();
   if (data.coastlineSharedWildlifeAsset) return;
   const materials = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
   for (const material of materials) material.dispose?.();
@@ -488,7 +489,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     const exitSignTexture=new THREE.CanvasTexture(exitSignCanvas);
     const exitSign=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.62),new THREE.MeshBasicMaterial({map:exitSignTexture,side:THREE.DoubleSide}));
     exitSign.name='coastline-electric-dungeon-exit-sign';exitSign.position.set(0,4.63,-.24);
-    exitSign.userData.label='EXIT';exitDoorway.add(exitSign);
+    exitSign.userData.label='EXIT';exitSign.userData.coastlineOwnedTextures=[exitSignTexture];exitDoorway.add(exitSign);
     root.add(exitDoorway);
     // A broad main passage and a narrower parallel watercourse make a true loop.
     // The irregular rock rib divides the routes but leaves clear openings at both ends.
