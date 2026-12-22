@@ -20,7 +20,12 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
   assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.245,0,\.225,\.17,\.225\)/, 'scalp overlay covers the top of the head');
+  assert.match(interior, /sphere\('cap',0,\.245,0,\.235,\.18,\.235\)/, 'scalp overlay covers the top and sides of the head');
+  assert.match(interior, /sphere\('back',0,\.12,-\.11,\.18,\.16,\.13\)/, 'short hair covers the back of the scalp');
+  assert.match(interior, /sphere\('fringe',0,\.18,\.17,\.18,\.10,\.08\)/, 'short hair covers the front hairline');
+  assert.match(interior, /accessories:Object\.freeze\(\{ hat:false, backpack:true \}\)/, 'a blue headwear globe is not enabled by default');
+  assert.match(interior, /accessories:\{hat:choice\.accessories\?\.hat===true/, 'headwear is opt-in when saved wardrobe data is absent');
+  assert.match(interior, /new THREE\.CylinderGeometry\(\.16,\.19,\.22,18,1,false\)/, 'optional headwear is a structured cap rather than a spherical globe');
   assert.match(interior, /long-back',0,\.075,-\.11,\.16,\.28,\.11/, 'long hair starts at the crown instead of only the neck');
   assert.match(interior, /window\.__coastlineHomeyHouseContract = root\.userData\.coastlineHouseContract/);
   assert.match(game, /window\.__coastlineAvatar=avatar/);
