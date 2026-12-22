@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CITY_ROAD_COORDINATES,
+  CITY_ROAD_HALF_LENGTH,
+  CITY_ROAD_PURPOSES,
+  CITY_BRIDGE_APPROACH,
+  getCityRoadRouteLength,
+} from '../coastline-city-road-network.js';
+
+test('the walkable city core uses a compact 120-unit street grid', () => {
+  assert.deepEqual(CITY_ROAD_COORDINATES, [-240, -120, 0, 120, 240]);
+  assert.equal(CITY_ROAD_HALF_LENGTH, 240);
+});
+
+test('every city street is a bounded block-to-block route with a real destination', () => {
+  const streets = CITY_ROAD_PURPOSES.filter(route => route.kind === 'street');
+  assert.equal(streets.length, 10);
+  for (const route of streets) {
+    assert.ok(route.destinations.length > 0, route.id + ' must serve named destinations');
+    assert.equal(route.start, -CITY_ROAD_HALF_LENGTH);
+    assert.equal(route.end, CITY_ROAD_HALF_LENGTH);
+    assert.equal(getCityRoadRouteLength(route), 480);
+  }
+});
+
+test('the only long city road is the clearly purposeful residential-island bridge approach', () => {
+  assert.equal(CITY_BRIDGE_APPROACH.kind, 'bridge-approach');
+  assert.equal(CITY_BRIDGE_APPROACH.axis, 'north-south');
+  assert.equal(CITY_BRIDGE_APPROACH.coordinate, 0);
+  assert.equal(CITY_BRIDGE_APPROACH.start, -750);
+  assert.equal(CITY_BRIDGE_APPROACH.end, -240);
+  assert.deepEqual(CITY_BRIDGE_APPROACH.destinations, ['Residential Island']);
+  assert.equal(getCityRoadRouteLength(CITY_BRIDGE_APPROACH), 510);
+  assert.equal(CITY_ROAD_PURPOSES.filter(route => getCityRoadRouteLength(route) > 480).length, 0);
+});
+
+test('the retained city buildings all have a street destination', () => {
+  const served = new Set(CITY_ROAD_PURPOSES.flatMap(route => route.destinations));
+  for (const name of [
+    'Auto Works', 'Westside Customs', 'Coastal Performance', 'Harbor Hotel',
+    'Sunset Diner', 'Arcade', 'Coastal General Hospital', 'Fire Station',
+    'Harbor Police', 'Public Library', 'CITY HALL', 'MARINA MARKET',
+  ]) assert.ok(served.has(name), name + ' must be served by a city street');
+});
