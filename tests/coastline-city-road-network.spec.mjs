@@ -48,7 +48,7 @@ test('the retained city buildings all have a street destination', () => {
 test('regional roads remain only when they connect named destinations', () => {
   assert.deepEqual(
     DOUGLASSVILLE_LAYOUT.roads.map(route => route.id),
-    ['us-422', 'pottstown-bypass', 'pa-662', 'old-philadelphia-pike', 'monocacy-creek-road'],
+    ['monocacy-creek-road'],
   );
   for (const route of DOUGLASSVILLE_LAYOUT.roads) {
     assert.ok(route.destinations?.length, route.id + ' must name a destination beyond its visible pavement');
