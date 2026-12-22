@@ -24,9 +24,9 @@ A 180 x 160 world-unit village organized around a harbor gate and timber boardwa
 The layout contract defines nine connected route nodes, eight pedestrian links, seven building footprints, and five discovery pockets. It is renderer-agnostic and deterministic so one contract can drive rendering, collision, interactions, and tests.
 
 ## Visual system
-Palette roles: sea glass #73cbd0; deep lagoon #286b82; sea foam #e7fbeb; shell pink #ff9fbd; coral pop #ff6f79; buttercream #ffe6a6; lilac shade #9b8bd1; kelp green #69ad83; ink berry #49364f.
+Core palette: sea glass #73cbd0; deep lagoon #286b82; sea foam #e7fbeb; shell pink #ff9fbd; buttercream #ffe6a6; ink berry #49364f. Supporting accents: coral pop #ff6f79; lilac shade #9b8bd1; kelp green #69ad83.
 
-Use existing shared retro-comic/toon materials as shading base, with pixel-block textures, repeated facade modules, chunky roofs, awnings, window boxes, flower pots, signs, benches, lamps, fences, and distinct roofline silhouettes. Keep HUD text crisp and separate from the 3D world. Avoid a global low-resolution post-process.
+Use existing shared retro-comic/toon materials as shading base, with pixel-block textures, repeated facade modules, chunky roofs, awnings, window boxes, flower pots, signs, benches, lamps, fences, and distinct roofline silhouettes. Keep HUD text crisp and separate from the 3D world. Avoid a global low-resolution post-process. Respect reduced-motion preferences, retain keyboard focus visibility, and keep mobile browser zoom available.
 
 ## Architecture and rollout
 - Add renderer-agnostic district data first.
