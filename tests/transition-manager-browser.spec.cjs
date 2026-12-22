@@ -42,6 +42,6 @@ test('live game runtime starts in populated City and crosses the CTM bridge into
   expect(returned.roots).toMatchObject({ cityVisible: true, islandVisible: false, islandRootResident: false });
   expect(returned.roots.cityContent.visibleMeshes).toBeGreaterThan(100);
   expect(returned.player.vehicleIndex).toBe(before.player.vehicleIndex);
-  expect(returned.player.position.z).toBe(-850);
+  expect(returned.player.position.z).toBe(before.player.position.z);
   expect(pageErrors).toEqual([]);
 });
