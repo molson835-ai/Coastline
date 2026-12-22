@@ -112,12 +112,12 @@ test('Homey garage automatically transports on-foot players across its two-way t
 
 test('mounted player remains attached to the horse saddle when City-to-Homey moves world roots', async ({ page }) => {
   await openGame(page);
-  await page.evaluate(async () => {
-    await window.__coastlineTransitionTest.transition('city-to-island');
+  await page.evaluate(() => {
     window.__coastlineTest.exitVehicle();
-    window.__coastlineTest.enterRideable('horse');
+    if (!window.__coastlineTest.enterRideable('horse')) throw new Error('No City horse was available to mount before the world transition');
   });
   await expect.poll(() => page.evaluate(() => window.__coastlinePlayer?.vehicle?.isMount === true), { timeout: 10000 }).toBe(true);
+  await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
   const before = await page.evaluate(() => {
     const horse = window.__coastlinePlayer.vehicle.g;
     let attached = false;
