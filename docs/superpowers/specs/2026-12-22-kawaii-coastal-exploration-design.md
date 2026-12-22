@@ -1,51 +1,66 @@
-# Coastline: Compact Kawaii Coastal Exploration — Design
+# Coastline: Kawaii Coastal Architecture and Exploration — Design
 
 Date: 2026-12-22
-Status: Approved direction; vertical-slice implementation in progress
+Status: Integrated vertical slice in progress
 Tracking: GitHub issue #189
 
 ## Product direction
-Coastline becomes a compact, walk-first coastal exploration game with a consistent 8-bit kawaii visual identity. The goal is not to maximize map area or driving distance. The goal is to make each short walk rewarding through authored spaces, readable landmarks, enterable buildings, environmental storytelling, secrets, and optional puzzles.
 
-Cherry remains a full companion. Her player-facing behavior is not replaced by her independent life. Her personal island and quest-gated portal are a later destination feature, not part of the first district prototype.
+Keep Coastline recognizably Coastline. The existing world, terrain, roads, landscape rendering, lighting, player character, camera, movement, vehicles, Cherry companion, interiors, and world-transition systems remain authoritative. The kawaii direction is an art and exploration layer applied inside that game, not a replacement world or a second player controller.
+
+The strongest visual change belongs in the buildings and small environmental details: friendly coastal storefronts, rounded pastel rooflines, playful roof ornaments, flower boxes, warm windows, readable signs, and small landmarks. The existing landscape and retro-comic rendering style should remain intact so the result feels like Coastline wearing a more charming architectural identity.
 
 ## Experience pillars
-1. Walk-first density: connected footpaths, short sightlines, varied micro-spaces, and points of curiosity every short walk.
-2. Kawaii pixel identity: pastel coastal palette, chunky silhouettes, nearest-neighbor textures, crisp pixel props, warm shop windows, playful signage, and original decoration.
-3. Exploration over driving: no oversized parking lots or road-first block planning in the new slice. Vehicles remain optional and outside the core foot-exploration loop.
-4. Secrets with fair clues: ambient finds, hidden approaches, small observation puzzles, and environmental stories; no spoiler pins or checklist HUD.
-5. Believable walkability: visible routes, collision, interaction reach, and respawn positions must agree.
-6. Companion continuity: Cherry accompanies the player when needed, remembers grounded observations, and remains available; the independent island is a later separate feature.
-7. Incremental migration: preserve current world, save data, discovery systems, island transitions, and browser fallback while proving one compact district first.
 
-## First slice: Shellwater Village
-A 180 x 160 world-unit village organized around a harbor gate and timber boardwalk, shell-shaped square, short main street, old quarter and boathouse lane, planted garden route to a sunset overlook, coastal cove, and hidden tide-tunnel approach.
+1. **Coastline continuity:** reuse the current renderer, terrain, landscape, player asset, camera, movement, collision, interaction, and save systems.
+2. **Kawaii architecture:** a deliberate sea-glass, shell-pink, buttercream, lilac, coral, and kelp palette; soft roof silhouettes; chunky trim; flower boxes; warm windows; playful storefront details.
+3. **Landscape restraint:** do not repaint or replace the existing terrain, roads, trees, hills, sky, or lighting language to imitate a separate demo.
+4. **Exploration over pop-ups:** discoveries should use the existing clue, Field Notes, secret graph, and persistence systems. Clues should be readable in-world and unlock in sequence.
+5. **Meaningful secrets:** multi-stage environmental mysteries should reward observation and walking. Later stages remain hidden until their prerequisites are completed.
+6. **Companion continuity:** Cherry's existing follow, observation, memory, and dialogue behavior remains intact. Her independent island and portal remain a later feature.
+7. **Incremental migration:** keep the production world safe; review the integrated slice before extending the same building language to more districts.
 
-The layout contract defines nine connected route nodes, eight pedestrian links, seven building footprints, and five discovery pockets. It is renderer-agnostic and deterministic so one contract can drive rendering, collision, interactions, and tests.
+## Current integrated slice
+
+- `coastline-kawaii-district.js` owns the deterministic shared palette and building-style selection.
+- The live `game-v3.html` building generator uses the style selection to give low-rise buildings pastel facades, rounded roof caps, small roof ornaments, and flower-box details.
+- Building positions, footprints, doors, interiors, collision records, and interaction flow remain owned by the existing game.
+- A three-stage city mystery, **Whispers of Shellwater**, uses the existing discovery and secret progression systems:
+  1. Observe the bell above the blue door.
+  2. Inspect the three-shell pavement mosaic after stage one.
+  3. Discover the hidden courtyard after stage two.
+- The bell and mosaic use authored 3D discovery props in the live world. The final courtyard is currently a persistent discovery/reward flag, not yet a traversable hidden interior or shortcut.
 
 ## Visual system
-Core palette: sea glass #73cbd0; deep lagoon #286b82; sea foam #e7fbeb; shell pink #ff9fbd; buttercream #ffe6a6; ink berry #49364f. Supporting accents: coral pop #ff6f79; lilac shade #9b8bd1; kelp green #69ad83.
 
-Use existing shared retro-comic/toon materials as shading base, with pixel-block textures, repeated facade modules, chunky roofs, awnings, window boxes, flower pots, signs, benches, lamps, fences, and distinct roofline silhouettes. Keep HUD text crisp and separate from the 3D world. Avoid a global low-resolution post-process. Respect reduced-motion preferences, retain keyboard focus visibility, and keep mobile browser zoom available.
+Shared palette:
+- Sea glass #73cbd0
+- Deep lagoon #286b82
+- Sea foam #e7fbeb
+- Shell pink #ff9fbd
+- Coral pop #ff6f79
+- Buttercream #ffe6a6
+- Lilac shade #9b8bd1
+- Kelp green #69ad83
+- Ink berry #49364f
+
+Use the existing retro-comic/toon materials and current Coastline lighting. Favor a small number of distinctive architectural forms over a global filter or wholesale landscape restyle. Keep signage legible and decorative props sparse enough to protect mobile performance.
 
 ## Architecture and rollout
-- Add renderer-agnostic district data first.
-- Adapt a reversible preview/world root to consume the data.
-- Keep route topology authoritative for visual paths and collision.
-- Reuse existing discovery and secret graph systems for interactions.
-- Add runtime modules to service-worker required precache and HTML5 packaging when runtime integration occurs.
-- Do not migrate or delete the current city until the new slice is accepted.
 
-## Non-goals for the first slice
-Full-city rebuild; deleting existing content or saves; rewriting movement, camera, vehicle, NPC, or save systems; Cherry's island portal or autonomous construction runtime; new dependencies, paid services, third-party runtime assets, or always-on servers.
+- Reuse the current Three.js 0.170 scene and world systems.
+- Keep the current player asset and heading/camera behavior; do not use a screen-facing player plane.
+- Keep existing terrain and roads as the visual baseline.
+- Make the kawaii building style deterministic and renderer-independent at its data boundary.
+- Add clues through the existing discovery catalogue and secret graph.
+- Keep service-worker cache and package references synchronized with runtime modules.
+- Do not merge or deploy to production before owner review.
 
 ## Acceptance gates
-- Deterministic layout and validation tests pass.
-- Route nodes are in bounds and edges form one connected pedestrian network.
-- Building footprints are in bounds and do not overlap.
-- Rendered route and collision truth match.
-- At least one interior and multiple foot-only discoveries work.
-- Existing Cherry, discovery/secret, island transition, and save regressions pass.
-- Desktop and phone browser smoke show no console errors, clipping, or unreadable clue props.
-- HTML5 package and service-worker cache include new runtime modules.
-- Low-power/mobile performance remains within existing quality guard.
+
+- Deterministic style and discovery tests pass.
+- Shellwater stages are gated, action-validated, and persisted by the existing secret graph.
+- The live game loads the shared style module and renders all authored clue props without console errors.
+- Existing player character, heading rotation, camera, movement, collision, vehicle, Cherry, interior, and world-transition behavior remains unchanged.
+- Desktop and Android review show readable kawaii buildings and clue props without landscape-style drift, clipping, or unacceptable frame-rate loss.
+- Production remains unchanged until the owner approves the integrated preview.
