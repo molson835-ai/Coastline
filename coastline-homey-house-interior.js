@@ -345,7 +345,8 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   const group=new THREE.Group();group.name='coastline-wardrobe-hair-overlay';
   const material=new THREE.MeshStandardMaterial({color:appearance.hairColor,roughness:.87,metalness:0});
   const sphere=(name,x,y,z,sx,sy,sz)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
-  const cap=()=>{sphere('cap',0,.245,0,.235,.18,.235);sphere('back',0,.12,-.11,.18,.16,.13)};
+  const scalpCap=()=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.68),material);mesh.name='coastline-wardrobe-hair-cap';mesh.position.set(0,.245,0);mesh.scale.set(.235,.18,.235);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
+  const cap=()=>{scalpCap();sphere('back',0,.12,-.11,.18,.16,.13)};
   if(hairStyle==='short'){
     cap();sphere('side-left',-.185,.13,0,.075,.17,.17);sphere('side-right',.185,.13,0,.075,.17,.17);sphere('fringe',0,.18,.17,.18,.10,.08);
   }else if(hairStyle==='spiky'){
