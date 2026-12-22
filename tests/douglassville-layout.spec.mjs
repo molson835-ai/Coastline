@@ -45,3 +45,17 @@ test('game renders the regional road network and landmark symbols on the minimap
   assert.match(html, /'US 422'/);
   assert.match(html, /'PA 662'/);
 });
+
+test('regional road ribbons follow the sampled terrain height at both shoulders', async () => {
+  const fs = await import('node:fs/promises');
+  const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /function ribbonGeometry\(curve,width,segments=100,yOffset=0,followTerrain=false\)/);
+  assert.match(game, /followTerrain\?groundY\(lx,lz\)\+yOffset/);
+  assert.match(game, /followTerrain\?groundY\(rx,rz\)\+yOffset/);
+  assert.match(game, /ribbonGeometry\(curve,roadDef\.width\+3,100,\.025,true\)/);
+  assert.match(game, /ribbonGeometry\(curve,roadDef\.width,100,\.085,true\)/);
+  assert.match(game, /groundY\(x,z\)\+\.17/);
+  assert.match(game, /groundY\(dx,dz\)\+\.2/);
+  assert.match(game, /ribbonGeometry\(curve,1\.1,100,\.16,true\)/);
+  assert.match(game, /id:'pa-662'[\s\S]*?points:\[\[315,720\]/);
+});
