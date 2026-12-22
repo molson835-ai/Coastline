@@ -10,3 +10,14 @@ test('City grid roads and markings stop before the landscape boundary while the 
   expect(state.gridRoadCoordinates).toEqual([-240, -120, 0, 120, 240]);
   expect(state.bridgeApproachOpen).toBe(true);
 });
+
+
+test('city bridge approach road follows the terrain continuously into the bridge landing', async ({ page }) => {
+  await page.goto('/game-v3.html?beta=city-road-ground-follow', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForFunction(() => typeof window.__coastlineTest?.cityBridgeApproachState === 'function', null, { timeout: 30000 });
+  const state = await page.evaluate(() => window.__coastlineTest.cityBridgeApproachState());
+  expect(state.segmentCount).toBeGreaterThan(200);
+  expect(state.maxGroundOffsetError).toBeLessThan(0.025);
+  expect(state.startZ).toBe(-750);
+  expect(state.endZ).toBe(-240);
+});
