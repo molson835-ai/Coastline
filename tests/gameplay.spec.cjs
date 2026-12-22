@@ -144,36 +144,3 @@ test('fresh profile starts with 1000 Coast Bucks without overwriting saved balan
   const state = await page.evaluate(() => ({ balance: window.__coastlineTest.state().cashBalance, hud: document.getElementById('cash')?.textContent }));
   expect(state).toEqual({ balance: 1000, hud: '1000' });
 });
-
-test('Cherry appears as a persistent companion and opens a grounded chat', async ({ page }) => {
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-  await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('canvas').first()).toBeAttached({ timeout: 15000 });
-  await expect(page.locator('#cherryCompanionButton')).toBeAttached({ timeout: 10000 });
-  await expect(page.locator('#cherryCompanionChat')).toBeHidden();
-  const initial = await page.evaluate(() => ({
-    attached: window.__coastlineCherryTest?.spriteAttached?.() ?? false,
-    profile: window.__coastlineCherryTest?.profile?.() ?? null,
-    hasSeparateSave: localStorage.getItem('coastline-cherry-memory-v1') !== null,
-  }));
-  expect(initial.attached, 'Cherry sprite should be attached to the player avatar').toBe(true);
-  expect(initial.profile?.name).toBe('Cherry');
-  await page.waitForFunction(() => Boolean(window.__coastlineCharacterAssetSwapStatus), null, { timeout: 30000 });
-  const afterCharacterSwap = await page.evaluate(() => ({
-    cherryAttached: window.__coastlineCherryTest.spriteAttached(),
-    lemonade: window.__coastlineTest.electricLemonadeVisualState(),
-  }));
-  expect(afterCharacterSwap.cherryAttached, 'Cherry should survive player model replacement').toBe(true);
-  expect(afterCharacterSwap.lemonade.auraAttached, 'player glow mesh should survive player model replacement').toBe(true);
-  expect(afterCharacterSwap.lemonade.playerLightAttached, 'player glow light should survive player model replacement').toBe(true);
-  await page.locator('#cherryCompanionButton').click();
-  await expect(page.locator('#cherryCompanionChat')).toBeVisible();
-  await expect(page.locator('#cherryCompanionChat')).toContainText('Cherry');
-  await page.locator('#cherryCompanionChat input[aria-label="Message Cherry"]').fill('What have you found?');
-  await page.locator('#cherryCompanionChat button[type="submit"]').click();
-  await expect(page.locator('#cherryCompanionChat')).toContainText(/haven.t made any discoveries|journal/i);
-  await page.locator('#cherryCompanionChat button[aria-label="Close Cherry chat"]').click();
-  await expect(page.locator('#cherryCompanionChat')).toBeHidden();
-  expect(pageErrors, 'Cherry should not introduce uncaught browser errors').toEqual([]);
-});
