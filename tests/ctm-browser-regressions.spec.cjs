@@ -596,9 +596,11 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
 
 test('city pruning keeps a compact functional district and removes dynamic weather', async ({ page }) => {
   await openGame(page);
+  await page.waitForFunction(() => window.__coastlineTest.state().performance.drawCalls > 0, null, { timeout: 10000 });
   const state = await page.evaluate(() => ({
     environment: window.__coastlineTest.environmentState(),
     roads: window.__coastlineTest.roadBoundaryState(),
+    performance: window.__coastlineTest.worldPerformanceState(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
     buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
@@ -618,6 +620,20 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     ...state.roads.gridRoadCoordinates.map(coordinate => Math.abs(coordinate - building.z))
   ) <= 100)).toBe(true);
   expect(state.buildings.count).toBe(12);
+  expect(state.buildings.visible).toBe(12);
+  expect(state.buildings.meshCount).toBeGreaterThan(100);
+  expect(state.performance.buildingCount).toBe(12);
+  expect(state.performance.rowhomeCount).toBe(0);
+  expect(state.performance.roadSegmentCount).toBe(10);
+  expect(state.performance.roadNodeCount).toBe(25);
+  expect(state.performance.streetLampCount).toBe(56);
+  expect(state.performance.treeCount).toBeGreaterThan(60);
+  expect(state.performance.treeCount).toBeLessThan(140);
+  expect(state.performance.treeMeshCount).toBeLessThan(420);
+  expect(state.performance.crosswalkMeshCount).toBe(2);
+  expect(state.performance.parkingLotCount).toBe(15);
+  expect(state.performance.rainParticleCount).toBe(0);
+  expect(state.performance.drawCalls).toBeLessThan(1300);
   expect(state.rowhomes.count).toBe(0);
   expect(state.buildingNames).toContain('Auto Works');
   expect(state.buildingNames).toContain('Westside Customs');
