@@ -57,6 +57,8 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     const cave = root.userData.coastlineReplacementCave;
     const THREE = window.__coastlineThree;
     const bounds = new THREE.Box3().setFromObject(cave);
+    const caveMountain = cave.getObjectByName('Cave_Rock_Mountain2_CaveMountain1_Merged0_LOD0_Bake_0');
+    const caveMountainBounds = caveMountain ? new THREE.Box3().setFromObject(caveMountain) : null;
     const floorY = Number.isFinite(root.userData.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
     let visibleMeshCount = 0;
     cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
@@ -88,11 +90,11 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       visibleMeshCount,
       approachRays,
       approachHits,
-      bounds: {
-        centerX: (bounds.min.x + bounds.max.x) / 2,
-        centerZ: (bounds.min.z + bounds.max.z) / 2,
-        height: bounds.max.y - bounds.min.y,
-      },
+      caveMountain: caveMountainBounds ? {
+        centerX: (caveMountainBounds.min.x + caveMountainBounds.max.x) / 2,
+        frontZ: caveMountainBounds.min.z,
+      } : null,
+      bounds: { height: bounds.max.y - bounds.min.y },
       corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
         .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
       leftJamb: api.buildingBlocked(518.5, 542.5, .45),
@@ -110,9 +112,10 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
   expect(result.visibleFallbackChildren).toBe(0);
   expect(result.visibleMeshCount).toBeGreaterThan(0);
   console.log('CAVE_APERTURE_RAY_DIAGNOSTICS', JSON.stringify(result.approachHits));
+  expect(result.caveMountain).not.toBeNull();
+  expect(result.caveMountain.centerX).toBeCloseTo(520, 1);
+  expect(result.caveMountain.frontZ).toBeCloseTo(543.4, 1);
   expect(result.approachRays.every(clear => clear)).toBe(true);
-  expect(result.bounds.centerX).toBeCloseTo(520, 1);
-  expect(result.bounds.centerZ).toBeCloseTo(545, 1);
   expect(result.bounds.height).toBeCloseTo(12, 1);
   expect(result.corridor.every(point => !point.blocked)).toBe(true);
   expect(result.leftJamb).toBe(true);
