@@ -474,7 +474,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     divider.castShadow=true;divider.receiveShadow=true;root.add(divider);
     colliders.push({name:'electric-dungeon-natural-watercourse-divider-collider',x:526,z:560,w:1.8,d:12.4});
     // Low-profile boulders sit outside the two walking lanes and share their visible footprint with collision.
-    for(const [x,z,scale] of [[508.5,549,1.8],[508.5,571,1.8],[532.8,549,1.35],[532.8,575,1.35]]){
+    for(const [x,z,scale] of [[508.5,549,1.8],[508.5,571,1.8],[532.8,549,1.0],[532.8,575,1.0]]){
       const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rockMat);
       rock.name='electric-dungeon-natural-boulder';
       rock.position.set(x,floorY+scale*.42,z);rock.scale.set(scale,scale*.85,scale*1.15);
