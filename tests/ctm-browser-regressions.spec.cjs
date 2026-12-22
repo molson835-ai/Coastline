@@ -375,6 +375,8 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
       activeWorld: window.__coastlineTransitionTest.status().activeWorldId,
       glbVendor: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-vendor-glb')),
       caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
+      caveEntranceArch: Boolean(root?.getObjectByName('coastline-waterfront-cave-entrance-arch')),
+      caveDarkOpening: Boolean(root?.getObjectByName('coastline-electric-lemonade-cave-dark-opening')),
       approachPath: Boolean(root?.getObjectByName('coastline-waterfront-cave-approach-path')),
       lemonadeCounter: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-counter')),
       priceSign: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-price-sign')),
@@ -385,6 +387,8 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
   expect(state.activeWorld).toBe('waterfront');
   expect(state.glbVendor).toBe(true);
   expect(state.caveMountain).toBe(true);
+  expect(state.caveEntranceArch).toBe(true);
+  expect(state.caveDarkOpening).toBe(true);
   expect(state.approachPath).toBe(true);
   expect(state.lemonadeCounter).toBe(true);
   expect(state.priceSign).toBe(true);
