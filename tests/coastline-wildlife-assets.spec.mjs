@@ -67,6 +67,19 @@ test('cave rock collision leaves a walkable doorway and blocks the mountain side
   assert.equal(isCoastlineCavePointBlocked(508, 558, 0.45), true, 'side/rear mountain is solid');
 });
 
+test('cave mouth is seated on its portal and dungeon contains a visible open exit door', async () => {
+  const [regions, transitions] = await Promise.all([
+    read('coastline-island-regions.js'),
+    read('coastline-world-transitions.js'),
+  ]);
+  assert.match(regions, /cave\.position\.z\s*=\s*-3\.05/, 'visual cave mouth must align with its existing portal jamb/collision plane');
+  assert.match(transitions, /coastline-electric-dungeon-exit-doorway/);
+  assert.match(transitions, /coastline-electric-dungeon-exit-door-leaf/);
+  assert.match(transitions, /coastline-electric-dungeon-exit-sign/);
+  assert.match(transitions, /coastlineDoorOpen\s*=\s*true/);
+  assert.match(transitions, /z:543\.4/, 'interior exit door must sit on the same plane as the cave mouth');
+});
+
 test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-owned root lifecycle', async () => {
   const [loader, transitions, game, packageBuilder, replacementRuntime] = await Promise.all([
     read('coastline-wildlife-assets.js'),
