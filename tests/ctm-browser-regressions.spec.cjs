@@ -599,6 +599,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   await page.waitForFunction(() => window.__coastlineTest.state().performance.drawCalls > 0, null, { timeout: 10000 });
   const state = await page.evaluate(() => ({
     environment: window.__coastlineTest.environmentState(),
+    graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
     performance: window.__coastlineTest.worldPerformanceState(),
     buildings: window.__coastlineTest.buildingState(),
@@ -610,6 +611,9 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.environment.weather).toBe('clear');
   expect(state.environment.weatherInterval).toBe(Infinity);
   expect(state.environment.rainParticleCount).toBe(0);
+  expect(state.graphics.skyVisible).toBe(true);
+  expect(state.graphics.skyClouds).toBe(true);
+  expect(state.graphics.cloudContrast).toBeGreaterThan(0.23);
   expect(state.roads.gridRoadCoordinates).toEqual([-400, -200, 0, 200, 400]);
   expect(state.roads.roadHalfLength).toBe(490);
   expect(state.roads.roadPurposes).toHaveLength(10);
