@@ -76,3 +76,17 @@ test('placement fails closed when every candidate is blocked', () => {
 test('placement fails closed when the world model is incomplete', () => {
   assert.deepEqual(chooseDiscoveryPlacements({ seed: 'no-world', worldModel: {}, isBlocked: () => false }), []);
 });
+
+test('Waterfront cave Field Notes entry is gated, non-placeable, and uses the stable cave stage', () => {
+  const entry = DISCOVERY_CATALOG.find(item => item.id === 'waterfront-hidden-watercourse');
+  assert.ok(entry, 'expected a Waterfront cave Field Notes entry');
+  assert.equal(entry.region, 'waterfront');
+  assert.equal(entry.placeable, false);
+  assert.deepEqual(entry.secretStage, {
+    secretId: 'waterfront-cave',
+    stageId: 'hidden-watercourse',
+    action: { type: 'discover', targetId: 'waterfront-hidden-watercourse' },
+  });
+  const placements = chooseDiscoveryPlacements({ seed: 'waterfront-cave-test', worldModel, isBlocked: () => false });
+  assert.equal(placements.some(site => site.id === entry.id), false);
+});
