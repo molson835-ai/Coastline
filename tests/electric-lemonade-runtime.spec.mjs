@@ -65,6 +65,8 @@ test('Waterfront cave side loop is traversable and its discovery is free without
     const route = {
       main: test.buildingBlocked(520, 560, .45),
       side: test.buildingBlocked(531, 560, .45),
+      northLoop: test.buildingBlocked(531, 549, .45),
+      southLoop: test.buildingBlocked(531, 575, .45),
       junction: test.buildingBlocked(526, 552, .45),
       divider: test.buildingBlocked(526, 560, .45),
     };
@@ -78,7 +80,7 @@ test('Waterfront cave side loop is traversable and its discovery is free without
     const afterDiscovery = test.waterfrontCaveState();
     return { route, afterSeam, afterDiscovery, balance: test.state().cashBalance, glow: window.__coastlineElectricLemonade.state().glowActive };
   });
-  expect(result.route).toEqual({ main: false, side: false, junction: false, divider: true });
+  expect(result.route).toEqual({ main: false, side: false, northLoop: false, southLoop: false, junction: false, divider: true });
   expect(result.afterSeam.availableStages).toEqual(['hidden-watercourse']);
   expect(result.afterSeam.completedStages).toEqual(['mineral-seam']);
   expect(result.afterDiscovery.availableStages).toEqual([]);
