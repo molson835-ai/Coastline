@@ -780,16 +780,19 @@ test('vehicle can be exited safely at the island-side bridge mouth', async ({ pa
     const gateZ = ctm.bridgeZones().islandApproach.z - 5;
     window.__coastlineTest.setVehiclePosition(500, gateZ - 0.5, 0);
     window.__coastlineTest.exitVehicle();
+    window.__coastlineTest.advanceTestFrame(1 / 60, 1);
   });
   const state = await page.evaluate(() => ({
     mode: window.__coastlineTransitionTest.playerState().mode,
     vehicleIndex: window.__coastlineTransitionTest.playerState().vehicleIndex,
     bridgeY: window.__coastlineTransitionTest.bridgeSurfaceY(window.__coastlinePlayer.x, window.__coastlinePlayer.z),
+    playerY: window.__coastlinePlayer.y,
     x: window.__coastlinePlayer.x,
     z: window.__coastlinePlayer.z,
   }));
   expect(state.mode).toBe('walk');
   expect(state.vehicleIndex).toBe(-1);
   expect(state.bridgeY).not.toBeNull();
+  expect(state.playerY).toBeCloseTo(state.bridgeY, 2);
   expect(Math.abs(state.x - 500)).toBeLessThan(2.1);
 });
