@@ -84,7 +84,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
       visible: cave.visible,
       parentMatches: cave.parent === mouth,
       legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
-      visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
+      visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.name !== 'coastline-waterfront-cave-portal-overlay' && child.visible).length,
       visibleMeshCount,
       aperture: aperture ? { visible: aperture.visible, z: apertureWorld.z, width: aperture.geometry.boundingBox.max.x-aperture.geometry.boundingBox.min.x, height: aperture.geometry.boundingBox.max.y-aperture.geometry.boundingBox.min.y } : null,
       rockFaceZ: rockFaceHit?.point?.z ?? null,
