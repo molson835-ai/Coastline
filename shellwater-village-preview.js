@@ -253,17 +253,22 @@ function move(dt) {
     if (!blocked(playerState.x, nz)) playerState.z = nz;
   }
   player.position.set(playerState.x, 1.6, playerState.z);
-  player.visible = !playerState.inside;
+  player.visible = true;
 }
 let hintRefreshAt = 0;
+const outdoorCameraOffset = new THREE.Vector3(1, 15, 19);
+const interiorCameraOffset = new THREE.Vector3(0, 8, 13);
+const cameraTargetPosition = new THREE.Vector3();
+const cameraLookTarget = new THREE.Vector3();
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(.05, Math.max(0, (now - (animate.last || now)) / 1000)); animate.last = now;
   move(dt);
-  const target = new THREE.Vector3(playerState.x, 1.3, playerState.z);
-  const cameraOffset = playerState.inside ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 15, 19);
-  camera.position.lerp(new THREE.Vector3(playerState.x + cameraOffset.x, 1.3 + cameraOffset.y, playerState.z + cameraOffset.z), .12);
-  camera.lookAt(target);
+  const cameraOffset = playerState.inside ? interiorCameraOffset : outdoorCameraOffset;
+  cameraTargetPosition.set(playerState.x + cameraOffset.x, 1.3 + cameraOffset.y, playerState.z + cameraOffset.z);
+  cameraLookTarget.set(playerState.x, 1.3, playerState.z);
+  camera.position.lerp(cameraTargetPosition, .12);
+  camera.lookAt(cameraLookTarget);
   player.quaternion.copy(camera.quaternion);
   for (const entry of discoveryMeshes.values()) {
     const distance = Math.hypot(playerState.x-entry.data.x, playerState.z-entry.data.z);
