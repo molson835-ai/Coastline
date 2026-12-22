@@ -75,12 +75,24 @@ function installReplacementRuntimeCorrections() {
       cave.scale.multiplyScalar(scale);
       cave.updateMatrixWorld(true);
       const scaledBounds = new THREE.Box3().setFromObject(cave);
-      const centerX = (scaledBounds.min.x + scaledBounds.max.x) / 2;
-      const centerZ = (scaledBounds.min.z + scaledBounds.max.z) / 2;
+      // The GLB is a three-mountain formation. Centering its overall bounds
+      // places the cave-bearing mountain 1.65 units west and 4.4 units behind
+      // the authored portal. Align that specific mesh to the actual doorway.
+      let caveBearingMesh = null;
+      cave.traverse(node => {
+        if (node.isMesh && String(node.name || '').includes('CaveMountain1_Merged0_LOD0_Bake_0')) {
+          caveBearingMesh = node;
+        }
+      });
+      if (!caveBearingMesh) throw new Error('Replacement cave GLB has no cave-bearing mountain mesh');
+      const caveMountainBounds = new THREE.Box3().setFromObject(caveBearingMesh);
+      const caveCenterX = (caveMountainBounds.min.x + caveMountainBounds.max.x) / 2;
+      const caveFrontZ = caveMountainBounds.min.z;
       const floorY = Number.isFinite(root.userData?.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
-      cave.position.x += 520 - centerX;
-      cave.position.z += 545 - centerZ;
+      cave.position.x += 520 - caveCenterX;
+      cave.position.z += 543.4 - caveFrontZ;
       cave.position.y += floorY - scaledBounds.min.y;
+      cave.updateMatrixWorld(true);
       cave.traverse(node => {
         if (!node.isMesh) return;
         node.castShadow = true;
