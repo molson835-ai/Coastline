@@ -12,7 +12,6 @@ export const DOUGLASSVILLE_LAYOUT = Object.freeze({
     { id:'old-philadelphia-pike', name:'Old Philadelphia Pike', kind:'local-arterial', width:12, destinations:['Douglassville','Stowe'], points:[[-760,-235],[-570,-250],[-390,-268],[-210,-285],[-30,-304],[150,-321],[340,-338],[540,-350],[760,-360]] },
     { id:'monocacy-creek-road', name:'Monocacy Creek Road', kind:'rural', width:9, destinations:['Creekside Overlook','Monocacy Hill woodland'], points:[[-700,490],[-570,440],[-470,365],[-400,275],[-350,180],[-270,90],[-185,35],[-100,15]] }
   ],
-  rail: { name:'Norfolk Southern rail corridor', points:[[-760,-455],[-560,-455],[-360,-456],[-160,-458],[40,-462],[240,-467],[440,-472],[640,-478],[760,-482]] },
   creek: { name:'Monocacy Creek', points:[[-700,520],[-600,445],[-520,365],[-455,275],[-405,190],[-350,115],[-290,70],[-220,48],[-150,42],[-90,20]] },
   river: { name:'Schuylkill River', points:[[-760,-720],[-580,-708],[-400,-718],[-220,-705],[-40,-720],[140,-708],[320,-725],[500,-714],[680,-730],[760,-720]] },
   // Discovery/POI markers are intentionally disabled while the world is being built.
