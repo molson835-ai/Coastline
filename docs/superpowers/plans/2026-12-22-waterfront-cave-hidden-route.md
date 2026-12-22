@@ -34,16 +34,18 @@
 
 **Files:**
 - Modify: `replayability-engine.js`
+- Modify: `coastline-discovery-engine.js`
 - Test: `tests/coastline-secret-graph.spec.mjs`
+- Test: `tests/coastline-discovery-engine.spec.mjs`
 - Test: `tests/living-world-replayability.spec.mjs`
 
 **Interfaces:**
 - Consumes: existing `MYSTERY_SEEDS`, `createSecretGraph`, and `createLivingWorldReplayability`.
-- Produces: one new stable mystery ID `waterfront-cave`, with stage IDs `mineral-seam` and `hidden-watercourse`; first stage action `observe/waterfront-mineral-seam`, second stage action `discover/waterfront-hidden-watercourse`. Both stages are scoped to region `waterfront`; the second requires the first and its unlock flag.
+- Produces: one new stable mystery ID `waterfront-cave`, with stage IDs `mineral-seam` and `hidden-watercourse`; first stage action `observe/waterfront-mineral-seam`, second stage action `discover/waterfront-hidden-watercourse`. Both stages are scoped to region `waterfront`; the second requires the first and its unlock flag. Add a matching non-placeable Waterfront entry to `DISCOVERY_CATALOG` so the existing Field Notes renderer can display it only after `memory.discover(entryId)` is called.
 
-- [ ] **Step 1: Write failing graph tests** proving the first clue is offered only in Waterfront, the second stage is locked, wrong actions/regions do not progress, duplicate actions are idempotent, and snapshot/restore retains both stages.
+- [ ] **Step 1: Write failing graph and catalogue tests** proving the first clue is offered only in Waterfront, the second stage is locked, wrong actions/regions do not progress, duplicate actions are idempotent, snapshot/restore retains both stages, and the Field Notes catalogue contains a non-placeable Waterfront note with the same stable stage/action mapping.
 - [ ] **Step 2: Run the focused test** with `node --test tests/coastline-secret-graph.spec.mjs tests/living-world-replayability.spec.mjs`; verify the new mystery is absent and the new tests fail for the intended missing-definition reason.
-- [ ] **Step 3: Add the minimum two-stage definition** to `MYSTERY_SEEDS`; do not alter existing mystery IDs, stage IDs, or persistence keys.
+- [ ] **Step 3: Add the minimum two-stage definition** to `MYSTERY_SEEDS` and its matching `DISCOVERY_CATALOG` entry; do not alter existing mystery IDs, stage IDs, or persistence keys. The catalogue entry is not auto-discovered or auto-placed.
 - [ ] **Step 4: Run the focused tests** and verify the graph and living-world adapter preserve the new stages through snapshot/restore.
 - [ ] **Step 5: Commit** the progression change independently.
 
@@ -56,7 +58,7 @@
 
 **Interfaces:**
 - Consumes: existing world ID `electric-lemonade-dungeon`, transitions `waterfront-to-electric-dungeon` and `electric-dungeon-to-waterfront`, current floor bounds (x 504–536, z 537–580), existing `buildingBlocked(x,z,r)`, Electric Lemonade visual state, and existing secret interaction/persistence adapter.
-- Produces: a deterministic authored cave floor/wall/rock layout with a main passage, one side branch that reconnects near the rocket-boots alcove, a subtle mineral/water reflection clue, and an interaction target matching Task 1's stable IDs. Exact coordinates are selected only after mapping current wall and collider placement and sampling player-radius clearance.
+- Produces: a deterministic authored cave floor/wall/rock layout with a main passage, one side branch that reconnects near the rocket-boots alcove, a subtle mineral/water reflection clue, and an interaction target matching Task 1's stable IDs. On successful graph completion, call the existing world-memory discovery method for the matching catalogue ID so the existing Field Notes renderer reveals the entry. Exact coordinates are selected only after mapping current wall and collider placement and sampling player-radius clearance.
 
 - [ ] **Step 1: Write failing browser tests** for main-path traversal, side-loop traversal and reconnection, boot-alcove access, no-glow clue discovery, glow-enhanced clue visibility, and a single persistent Field Notes entry.
 - [ ] **Step 2: Run the focused Playwright spec** with `npx playwright test tests/electric-lemonade-runtime.spec.mjs`; verify the new route tests fail because the route/clue is not yet present.
