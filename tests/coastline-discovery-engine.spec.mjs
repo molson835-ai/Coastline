@@ -15,12 +15,12 @@ const worldModel = {
   },
 };
 
-test('catalogue contains thirteen unique entries, including two gated mysteries and two non-placeable rewards', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 13);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 13);
+test('catalogue contains sixteen unique entries, including two gated mysteries and two non-placeable rewards', () => {
+  assert.equal(DISCOVERY_CATALOG.length, 16);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 16);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
-    assert.ok(['countryside', 'waterfront'].includes(item.region));
+    assert.ok(['countryside', 'waterfront', 'city'].includes(item.region));
     assert.ok(Number.isFinite(item.anchor.x) && Number.isFinite(item.anchor.z));
     assert.deepEqual(item.requires, []);
   }
@@ -32,6 +32,15 @@ test('the Missing Mile Marker clues are staged and placed as real countryside di
   assert.deepEqual(clues.map(item => item.secretStage.action.type), ['inspect', 'inspect', 'discover']);
   const placements = chooseDiscoveryPlacements({ seed: 'coastline-discovery-test-v1', worldModel, isBlocked: () => false });
   for (const clue of clues) assert.ok(placements.some(site => site.id === clue.id));
+});
+
+test('Shellwater city mystery is a three-stage, gated walking discovery chain', () => {
+  const clues = DISCOVERY_CATALOG.filter(item => item.secretStage?.secretId === 'shellwater-whispers');
+  assert.deepEqual(clues.map(item => item.id), ['shellwater-bell', 'shellwater-mosaic', 'shellwater-courtyard']);
+  assert.deepEqual(clues.map(item => item.secretStage.stageId), ['blue-door-bell', 'three-shell-mosaic', 'hidden-courtyard']);
+  assert.deepEqual(clues.map(item => item.secretStage.action.type), ['observe', 'inspect', 'discover']);
+  const placements = chooseDiscoveryPlacements({ seed: 'coastline-discovery-test-v1', worldModel, isBlocked: () => false });
+  for (const clue of clues) assert.ok(placements.some(site => site.id === clue.id), clue.id + ' should have a deterministic city placement');
 });
 
 test('Field Notes returns only entries already discovered', () => {
@@ -49,7 +58,7 @@ test('placement is deterministic for the same seed and world', () => {
   assert.deepEqual(first, second);
   assert.ok(first.length > 0);
   assert.equal(first.some(site => site.secretReward), false);
-  assert.equal(first.length, 11);
+  assert.equal(first.length, 14);
 });
 
 test('every accepted placement is in bounds, countryside, off-road, unblocked, and spaced', () => {
