@@ -96,6 +96,9 @@ const EVENT_PERSONALITY = Object.freeze({
   playful_moment: { playfulness: 0.012 },
   difficult_route_explored: { courage: 0.01, curiosity: 0.004 },
   quiet_observation: { patience: 0.006, curiosity: 0.003 },
+  resident_conversation: { kindness: 0.008, curiosity: 0.004 },
+  landmark_visited: { curiosity: 0.008, patience: 0.004 },
+  environment_observed: { patience: 0.006, curiosity: 0.003 },
 });
 
 const GOAL_TEXT = Object.freeze({
@@ -163,7 +166,7 @@ export function createCherryCompanion({ initialState = null, maxMemories = LIMIT
       }
       state.createdAt = state.createdAt || memory.time;
       state.updatedAt = Math.max(state.updatedAt, memory.time);
-      if (['secret_discovered', 'wildlife_observed', 'player_helped_resident', 'difficult_route_explored'].includes(type)) {
+      if (['secret_discovered', 'wildlife_observed', 'player_helped_resident', 'resident_conversation', 'landmark_visited', 'environment_observed', 'difficult_route_explored'].includes(type)) {
         const topic = tags[0] ?? null;
         addJournal('journal-' + id, topic ? topic.replaceAll('_', ' ') : 'A Coastline moment',
           memory.summary || 'Something worth remembering happened in Coastline.', memory.time, topic);
