@@ -479,7 +479,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
       rock.name='electric-dungeon-natural-boulder';
       rock.position.set(x,floorY+scale*.42,z);rock.scale.set(scale,scale*.85,scale*1.15);
       rock.castShadow=true;rock.receiveShadow=true;root.add(rock);
-      colliders.push({name:'electric-dungeon-natural-boulder-collider',x,z,w:scale*1.25,d:scale*1.35});
+      colliders.push({name:'electric-dungeon-natural-boulder-collider',x,z,w:scale*2.05,d:scale*2.25});
     }
     // A mineral seam and shallow reflected-water patch point toward the side loop.
     // Their ambient emission remains visible without Electric Lemonade; glow only improves contrast.
@@ -495,12 +495,12 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     reflectedWater.rotation.x=-Math.PI/2;reflectedWater.position.set(531,floorY+.018,560);root.add(reflectedWater);
     // Distinct natural stone silhouettes preserve depth cues without turning the cave into a maze.
     for(const [name,x,z,r] of [
-      ['west-entry-stalagmite',509.5,554,.7],['main-passage-stalagmite',520.5,575,.85],
-      ['watercourse-stalagmite',533.1,561,.62],['boot-alcove-stalagmite',519,574,.9]
+      ['west-entry-stalagmite',509.5,554,.62],['west-wall-stalagmite',509.5,566,.72]
     ]){
       const landmark=new THREE.Mesh(new THREE.ConeGeometry(r,2.1,6),rockMat);
       landmark.name='electric-dungeon-landmark-'+name;
       landmark.position.set(x,floorY+1.05,z);landmark.castShadow=true;root.add(landmark);
+      colliders.push({name:'electric-dungeon-landmark-collider',x,z,w:r*2.1,d:r*2.1});
     }
     // A small neon boot pair is partially screened by a dark boulder.
     const bootMat=new THREE.MeshStandardMaterial({color:0x62f5ff,emissive:0x18bcd1,emissiveIntensity:1.8,roughness:.38,metalness:.22});
