@@ -108,10 +108,11 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(game, /data-steer-button/, 'button steering remains available outside driving mode');
   assert.match(game, /roadster|convertible|open\.?top/i, 'open-top vehicle can show a seated driver');
   assert.match(game, /coastlineOpenTopDriver&&avatar\.parent===v\.g/, 'open-top driver is restored to the world when exiting');
-  assert.match(game, /cave:\{\.\.\.COASTLINE_CAVE_THRESHOLD\},boots:\{x:524,z:568,radius:2\.8\}/, 'automatic cave threshold and pickup align with the authored portal');
+  assert.match(game, /const threshold=COASTLINE_CAVE_THRESHOLD/, 'automatic cave threshold uses the shared portal contract');
   assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'in'\}\)/, 'cave entry is triggered by crossing the threshold');
   assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'out'\}\)/, 'cave exit is triggered by crossing the threshold');
   assert.doesNotMatch(game, /world==='waterfront'&&electricLemonadeNear\(electricLemonadePoints\.cave\)/, 'cave entry must not require an interaction button');
+  assert.doesNotMatch(game, /world==='electric-lemonade-dungeon'&&electricLemonadeNear\(electricLemonadePoints\.exit\)/, 'cave exit must not require an interaction button');
   assert.doesNotMatch(loader, /cave\.rotation\.set|proceduralDarkness|coastlineCaveGLB/, 'legacy cave GLB transforms and state are no longer active');
   assert.match(replacementRuntime, /const fallbackChildren = \[\.\.\.mouth\.children\]/, 'procedural cave stays visible while replacement loads');
   assert.match(replacementRuntime, /mouth\.add\(cave\);[\s\S]*?fallbackChildren\) child\.visible = false/, 'procedural visuals are hidden only after replacement attaches');
