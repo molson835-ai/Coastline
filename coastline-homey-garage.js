@@ -293,10 +293,12 @@ export function didCrossHouseDoorThreshold(previous, current, { x, z, halfWidth 
 }
 
 export function didCrossGarageThreshold(previous, current, { x, z, halfWidth = 5.8, direction = 'in' } = {}) {
-  if (!previous || !current || ![previous.x, previous.z, current.x, current.z, current.heading, x, z].every(Number.isFinite)) return false;
+  if (!previous || !current || ![previous.x, previous.z, current.x, current.z, x, z].every(Number.isFinite)) return false;
   if (Math.abs(previous.x - x) > halfWidth || Math.abs(current.x - x) > halfWidth) return false;
-  if (direction === 'in') return previous.z < z && current.z >= z && Math.cos(current.heading) > .45;
-  if (direction === 'out') return previous.z > z && current.z <= z && Math.cos(current.heading) < -.45;
+  // The swept movement direction determines entry/exit. Heading is deliberately
+  // ignored so reversing a car, walking backward, and mounted movement all work.
+  if (direction === 'in') return previous.z < z && current.z >= z;
+  if (direction === 'out') return previous.z > z && current.z <= z;
   return false;
 }
 
