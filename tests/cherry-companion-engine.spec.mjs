@@ -116,3 +116,18 @@ test('profile evolution is reproducible for the same event sequence', () => {
   assert.deepEqual(a.snapshot(), b.snapshot());
   assert.equal(CHERRY_STATE_VERSION, 1);
 });
+
+test('resident, landmark, and environment observations evolve only their grounded interests', () => {
+  const cherry = createCherryCompanion();
+  const before = cherry.profile();
+  cherry.observe({ id: 'talk-mara', type: 'resident_conversation', tags: ['local_people'], summary: 'I spoke with Mara on Main Street.', time: 10 });
+  cherry.observe({ id: 'harbor-view', type: 'landmark_visited', tags: ['coastal_history'], summary: 'Harbor Overlook', time: 20 });
+  cherry.observe({ id: 'first-sunset', type: 'environment_observed', tags: ['night_sky'], summary: 'I noticed sunset around the waterfront.', time: 30 });
+  const after = cherry.profile();
+  assert.ok(after.personality.kindness > before.personality.kindness);
+  assert.ok(after.personality.curiosity > before.personality.curiosity);
+  assert.ok(after.interests.local_people > 0);
+  assert.ok(after.interests.coastal_history > 0);
+  assert.ok(after.interests.night_sky > 0);
+  assert.equal(cherry.journal().length, 3);
+});
