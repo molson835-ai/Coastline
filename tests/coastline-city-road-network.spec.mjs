@@ -80,8 +80,9 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.match(game, /building\(60,-60,72,72,42,'MARINA MARKET',98,'shopping'\)/);
   assert.match(game, /for\(const b of buildings\)b\.interior=createInterior\(b\)/);
   assert.match(game, /const rowhomePositions=\[\];\s*\/\/ Decorative rowhomes are no longer instantiated/);
-  assert.match(game, /environmentWeather=\['clear'\]/);
-  assert.match(game, /const rainCount=0/);
+  assert.match(game, /weather:'clear'/, 'the environment retains a fixed clear-weather state');
+  assert.match(game, /setWeather:\(\)=>false/, 'weather changes are disabled');
+  assert.doesNotMatch(game, /environmentWeather|rainParticles|createRainSystem/, 'dynamic weather and rain systems are absent');
   assert.match(layout, /landmarks:\s*\[\]/);
   assert.doesNotMatch(game, /parkGround|fieldLineMat/, 'the unserved field landmark outside the compact city must stay removed');
 });
