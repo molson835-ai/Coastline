@@ -110,6 +110,62 @@ test('Homey garage automatically transports on-foot players across its two-way t
   expect(await page.locator('#coastlineGarageEnter').isVisible()).toBe(false);
 });
 
+test('Homey garage threshold automatically carries cars and mounted horses in both directions', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    // The game starts in a car. Cross inward while facing backward.
+    window.__coastlineTest.setVehiclePosition(483, 487, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(483, 490, 0);
+    window.__coastlineTransitionTest.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('homey-garage');
+  await page.evaluate(() => {
+    // Exit while facing forward; movement direction, not facing direction, owns the threshold.
+    window.__coastlineTest.setVehiclePosition(483, 490, 0);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(483, 487, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('island');
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('island-to-city');
+    window.__coastlineTest.exitVehicle();
+    if (!window.__coastlineTest.enterRideable('horse')) throw new Error('City horse could not be mounted for the garage threshold test');
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    const horse = window.__coastlinePlayer.vehicle;
+    const moveHorse = (z, heading) => {
+      horse.x = 483; horse.z = z; horse.heading = heading;
+      horse.g.position.set(483, window.__coastlineTest.groundY(483, z), z);
+      horse.g.rotation.y = heading;
+      window.__coastlinePlayer.x = 483; window.__coastlinePlayer.z = z; window.__coastlinePlayer.heading = heading;
+    };
+    moveHorse(487, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+    moveHorse(490, 0);
+    window.__coastlineTransitionTest.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('homey-garage');
+  const mounted = await page.evaluate(() => {
+    const horse = window.__coastlinePlayer.vehicle?.g;
+    let attached = false;
+    for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
+    return { mode: window.__coastlinePlayer.mode, kind: window.__coastlinePlayer.vehicle?.kind, attached, visible: horse?.visible };
+  });
+  expect(mounted).toEqual({ mode: 'vehicle', kind: 'horse', attached: true, visible: true });
+  await page.evaluate(() => {
+    const horse = window.__coastlinePlayer.vehicle;
+    horse.x = 483; horse.z = 490; horse.heading = 0;
+    horse.g.position.set(483, window.__coastlineTest.groundY(483, 490), 490);
+    window.__coastlineTransitionTest.updatePrompt();
+    horse.x = 483; horse.z = 487; horse.heading = Math.PI;
+    horse.g.position.set(483, window.__coastlineTest.groundY(483, 487), 487);
+    window.__coastlineTransitionTest.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('island');
+});
+
 test('mounted player remains attached to the horse saddle when City-to-Homey moves world roots', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => {
