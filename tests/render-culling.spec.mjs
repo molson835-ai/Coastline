@@ -82,7 +82,7 @@ test('city LOD keeps distant building silhouettes and trees in proxy range with 
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.match(game, /detailDistance:70,renderDistance:440,shadowDistance:65/);
   assert.match(game, /detailDistance:150,renderDistance:420,shadowDistance:65/);
-  assert.match(game, /detailDistance:105,renderDistance:115,shadowDistance:55,alwaysVisible:\(\)=>player\.vehicle===v/);
+  assert.match(game, /detailDistance:105,renderDistance:145,shadowDistance:55,alwaysVisible:\(\)=>player\.vehicle===v/);
   assert.match(game, /detailDistance:120,renderDistance:130,shadowDistance:40/);
   assert.match(game, /intervalMs:75,hysteresis:32/);
   assert.match(game, /coastline-building-silhouette-proxy/);
