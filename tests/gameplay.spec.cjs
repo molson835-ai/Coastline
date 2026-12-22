@@ -159,6 +159,14 @@ test('Cherry appears as a persistent companion and opens a grounded chat', async
   }));
   expect(initial.attached, 'Cherry sprite should be attached to the player avatar').toBe(true);
   expect(initial.profile?.name).toBe('Cherry');
+  await page.waitForFunction(() => Boolean(window.__coastlineCharacterAssetSwapStatus), null, { timeout: 30000 });
+  const afterCharacterSwap = await page.evaluate(() => ({
+    cherryAttached: window.__coastlineCherryTest.spriteAttached(),
+    lemonade: window.__coastlineTest.electricLemonadeVisualState(),
+  }));
+  expect(afterCharacterSwap.cherryAttached, 'Cherry should survive player model replacement').toBe(true);
+  expect(afterCharacterSwap.lemonade.auraAttached, 'player glow mesh should survive player model replacement').toBe(true);
+  expect(afterCharacterSwap.lemonade.playerLightAttached, 'player glow light should survive player model replacement').toBe(true);
   await page.locator('#cherryCompanionButton').click();
   await expect(page.locator('#cherryCompanionChat')).toBeVisible();
   await expect(page.locator('#cherryCompanionChat')).toContainText('Cherry');
