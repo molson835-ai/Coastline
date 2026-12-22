@@ -26,16 +26,18 @@ test('Cherry has a stable identity and an original evolving personality profile'
 test('meaningful observations grow interests, journal, and personality gradually', () => {
   const cherry = createCherryCompanion();
   const before = cherry.profile();
-  const result = cherry.observe({
-    id: 'discovery-1', type: 'secret_discovered', tags: ['hidden_places', 'ocean'],
-    summary: 'A narrow watercourse curves behind the cave wall.', location: 'waterfront-cave',
-    source: 'secret-graph', confidence: 1, time: 42,
-  });
-  assert.equal(result.status, 'recorded');
+  for (let index = 1; index <= 3; index++) {
+    const result = cherry.observe({
+      id: 'discovery-' + index, type: 'secret_discovered', tags: ['hidden_places', 'ocean'],
+      summary: 'A narrow watercourse curves behind the cave wall.', location: 'waterfront-cave',
+      source: 'secret-graph', confidence: 1, time: 40 + index,
+    });
+    assert.equal(result.status, 'recorded');
+  }
   const after = cherry.profile();
   assert.ok(after.interests.hidden_places > before.interests.hidden_places);
   assert.ok(after.personality.curiosity > before.personality.curiosity);
-  assert.equal(cherry.journal().length, 1);
+  assert.equal(cherry.journal().length, 3);
   assert.equal(after.currentFocus, 'hidden_places');
   assert.equal(cherry.goals()[0].topic, 'hidden_places');
 });
