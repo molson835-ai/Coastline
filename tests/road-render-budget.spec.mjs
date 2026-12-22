@@ -22,7 +22,6 @@ test('regional road markings and creek are protected while inactive rail geometr
   assert.match(game, /scene\.add\(protectRoadLayer\(new THREE\.Mesh\(new THREE\.TubeGeometry/);
   assert.match(game, /scene\.add\(protectRoadLayer\(dash\)\)/);
   assert.match(game, /scene\.add\(protectRoadLayer\(new THREE\.Mesh\(ribbonGeometry\(curve,1\.1/);
-  assert.match(game, /scene\.add\(protectRoadLayer\(rail\)\)/);
-  assert.match(game, /scene\.add\(protectRoadLayer\(tie\)\)/);
+  assert.doesNotMatch(game, /railCurve|railPoints|tieMat/);
   assert.match(game, /scene\.add\(protectRoadLayer\(creek\)\)/);
 });
