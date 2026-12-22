@@ -86,120 +86,57 @@ test('the physical bridge end zones automatically transition island to City and 
 });
 
 
-test('Homey garage entry action is vehicle-only, proximity-gated, and preserves the vehicle', async ({ page }) => {
+test('Homey garage automatically transports on-foot players across its two-way threshold without a button', async ({ page }) => {
   await openGame(page);
-  await page.waitForFunction(() => window.__coastlineVehicleAssetSwapStatus?.ok === true, null, { timeout: 45000 });
-  const thresholdClear = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     await window.__coastlineTransitionTest.transition('city-to-island');
-    const clear = !window.__coastlineTest.buildingBlocked(483, 488, 1.8);
-    window.__garageTestVehicle = window.__coastlinePlayer.vehicle;
+    window.__coastlineTest.exitVehicle();
     window.__coastlineTest.setWalkPosition(483, 487, 0);
     window.__coastlineTransitionTest.updatePrompt();
     window.__coastlineTest.setWalkPosition(483, 490, 0);
     window.__coastlineTransitionTest.updatePrompt();
-    return { clear, entryVisibleOnFoot: window.__coastlineTransitionTest.garageEntryVisible() };
   });
-  expect(thresholdClear.clear, 'open garage threshold must remain physically traversable').toBe(true);
-  expect(thresholdClear.entryVisibleOnFoot, 'on-foot players must not see the garage-entry action').toBe(false);
-  await page.waitForTimeout(250);
-  expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('island');
-  await page.evaluate(() => {
-    window.__coastlineTest.enterVehicle(window.__garageTestVehicle);
-    window.__coastlineTest.setVehiclePosition(483, 487, 0);
-    window.__coastlineTransitionTest.updatePrompt();
-  });
-  const before = await page.evaluate(() => ({ state: window.__coastlineTransitionTest.playerState(), entryVisible: window.__coastlineTransitionTest.garageEntryVisible() }));
-  expect(before.entryVisible, 'a stopped vehicle facing the garage within range should expose the entry action').toBe(true);
-  await page.locator('#coastlineGarageEnter').click();
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('homey-garage');
-  const inside = await page.evaluate(() => {
-    window.__coastlineTransitionTest.updatePrompt();
-    return {
-      state: window.__coastlineTransitionTest.playerState(),
-      garage: window.__coastlineTransitionTest.garageState(),
-    };
-  });
-  expect(inside.state.mode).toBe('vehicle');
-  expect(inside.state.vehicleIndex).toBe(before.state.vehicleIndex);
-  expect(inside.state.position.x).toBeCloseTo(483, 1);
-  expect(inside.state.position.z).toBeCloseTo(500, 1);
-  expect(inside.state.position.y).toBeCloseTo(inside.garage.floorY, 1);
-  expect(inside.garage.root.meshes).toBeGreaterThan(20);
-  expect(inside.garage.decorCount).toBeGreaterThanOrEqual(20);
-  expect(inside.garage.cameraMode).toBe(true);
-  expect(inside.garage.ceilingVisible).toBe(false);
-  expect(inside.garage.sideWallOpacity).toBeCloseTo(0.16, 2);
-  expect(inside.garage.threshold.z).toBe(488);
-  expect(await page.evaluate(() => window.__coastlineTransitionTest.worldDefinitions().find(world => world.id === 'homey-garage').content.density)).toBe('developed');
-
+  expect(await page.locator('#coastlineGarageEnter').isVisible()).toBe(false);
+  const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+  expect(inside.mode).toBe('walk');
   await page.evaluate(() => {
-    window.__coastlineTest.setWalkPosition(483, 500, 0);
+    window.__coastlineTest.setWalkPosition(483, 489, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
-  });
-  await expect(page.locator('#coastlineGarageUseBoard')).toBeVisible();
-  await page.locator('#coastlineGarageUseBoard').click();
-  await expect(page.locator('#coastlineGarageChooser')).toBeVisible();
-  await page.locator('#garageCancel').click();
-  await expect(page.locator('#coastlineGarageChooser')).toHaveCount(0);
-
-  await page.locator('#coastlineGarageUseBoard').click();
-  await expect(page.locator('#coastlineGarageChooser')).toBeVisible();
-  const originalIndex = await page.evaluate(() => window.__coastlineTransitionTest.garageState().vehicleIndex);
-  const originalModel = await page.evaluate(() => window.__coastlineTransitionTest.garageVehicleRef().rgsdevModelName);
-  const modelOptions = await page.locator('#garageModel option').count();
-  expect(modelOptions).toBeGreaterThan(1);
-  await page.locator('#garageModel').selectOption({ index: 1 });
-  const selectedModel = await page.locator('#garageModel').inputValue();
-  const donorMaterials = await page.evaluate(model => window.__coastlineTransitionTest.vehicleMaterialSnapshot(model, window.__coastlineTransitionTest.garageState().vehicleIndex), selectedModel);
-  expect(donorMaterials).not.toBeNull();
-  await page.getByRole('button', { name: 'Racing Red' }).click();
-  await page.locator('#garageConfirm').click();
-  const swapped = await page.evaluate(() => {
-    const vehicle = window.__coastlineTransitionTest.garageVehicleRef();
-    const bodyPattern = /(body|paint|panel|exterior|hood|bonnet|door|fender|shell|chassis)/i;
-    const protectedPattern = /(glass|window|windshield|windscreen|wheel|tire|tyre|rim|light|lamp|chrome|trim|interior|seat|dash|mirror|grill|grille|bumper|plastic|hardware)/i;
-    const bodyPaintColors = (vehicle.materialRoles?.body || []).flatMap(mesh => {
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      return materials.filter(material => material?.color && !protectedPattern.test(String(material.name || '')) &&
-        (bodyPattern.test(String(material.name || '')) || (materials.length === 1 && bodyPattern.test(String(mesh.name || '')))))
-        .map(material => material.color.getHexString());
-    });
-    const roles = window.__coastlineTransitionTest.garageVehicleMaterialSnapshot();
-    return {
-      index: window.__coastlineTransitionTest.garageState().vehicleIndex,
-      model: vehicle.rgsdevModelName,
-      paint: bodyPaintColors.find(color => color === 'b92d35') || null,
-      paintedMaterialCount: vehicle.coastlinePaintDiagnostics?.paintedMaterialCount || 0,
-      glass: roles.glass,
-      wheels: roles.wheels,
-      lights: roles.lights,
-      activeCount: window.__coastlineTest.vehicleRoster().filter(v => v.kind === 'car' && Math.abs(v.x - 483) < 2 && Math.abs(v.z - 500) < 2).length,
-    };
-  });
-  expect(swapped.index).toBe(originalIndex);
-  expect(swapped.model).toBe(selectedModel);
-  expect(swapped.paint).toBe('b92d35');
-  expect(swapped.paintedMaterialCount).toBeGreaterThan(0);
-  expect(swapped.glass).toEqual(donorMaterials.glass);
-  expect(swapped.wheels).toEqual(donorMaterials.wheels);
-  expect(swapped.lights).toEqual(donorMaterials.lights);
-  expect(swapped.activeCount).toBe(1);
-  expect(swapped.model).not.toBe(originalModel);
-
-  await page.evaluate(() => {
-    window.__coastlineTest.enterVehicle(window.__coastlineTransitionTest.garageVehicleRef());
-    window.__coastlineTransitionTest.updatePrompt();
-    window.__coastlineTest.setVehiclePosition(483, 487, Math.PI);
+    window.__coastlineTest.setWalkPosition(483, 487, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('island');
-  const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(outside.mode).toBe('vehicle');
-  expect(outside.position.z).toBeCloseTo(484, 1);
-  expect(outside.position.y).toBeCloseTo(await page.evaluate(() => window.__coastlineTest.groundY(483, 484)), 1);
-  expect(outside.vehicleIndex).toBe(originalIndex);
+  expect(await page.locator('#coastlineGarageEnter').isVisible()).toBe(false);
 });
 
+test('mounted player remains attached to the horse saddle when City-to-Homey moves world roots', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    await window.__coastlineTransitionTest.transition('city-to-island');
+    window.__coastlineTest.exitVehicle();
+    window.__coastlineTest.enterRideable('horse');
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlinePlayer?.vehicle?.isMount === true), { timeout: 10000 }).toBe(true);
+  const before = await page.evaluate(() => {
+    const horse = window.__coastlinePlayer.vehicle.g;
+    let attached = false;
+    for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
+    return { attached, visible: window.__coastlineAvatar.visible, cherryParent: window.__coastlineCherryTest.spriteAttached() };
+  });
+  expect(before.attached).toBe(true);
+  await page.evaluate(() => window.__coastlineTransitionTest.transition('island-to-city'));
+  const after = await page.evaluate(() => {
+    const horse = window.__coastlinePlayer.vehicle.g;
+    let attached = false;
+    for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
+    return { attached, visible: window.__coastlineAvatar.visible, cherryParent: window.__coastlineCherryTest.spriteAttached(), horseVisible: horse.visible };
+  });
+  expect(after.attached).toBe(true);
+  expect(after.visible).toBe(true);
+  expect(after.cherryParent).toBe(true);
+  expect(after.horseVisible).toBe(true);
+});
 
 test('Homey garage includes an overhead roll-up door and an on-foot house doorway', async ({ page }) => {
   await openGame(page);
