@@ -87,7 +87,7 @@ test('Homey and cave island scenery expose named natural-detail contracts', asyn
   assert.match(source, /coastline-waterfront-cave-mountain/);
   assert.match(source, /coastline-waterfront-cave-approach-path/);
   assert.match(source, /coastline-waterfront-cave-entrance-arch/);
-  assert.match(source, /new THREE\.TorusGeometry\(2\.35, \.4, 8, 24, Math\.PI\)/);
+  assert.match(source, /new THREE\.ExtrudeGeometry\(archShape, \{ depth: \.22, bevelEnabled: false, curveSegments: 18 \}\)/, 'cave entrance uses a fitted stone arch ring');
   assert.match(source, /side: THREE\.DoubleSide/);
   assert.match(source, /coastline-waterfront-lemonade-counter/);
   assert.match(source, /coastline-waterfront-lemonade-price-sign/);
