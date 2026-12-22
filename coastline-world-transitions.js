@@ -298,7 +298,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   const activeActor=()=>player.mode==='vehicle'&&player.vehicle?.g?player.vehicle.g:avatar;
   const hierarchySignature=root=>{if(!root)return null;let descendants=0,meshes=0,visibleMeshes=0;root.traverse(node=>{descendants++;if(node.isMesh){meshes++;if(node.visible!==false)visibleMeshes++;}});return{name:String(root.name||'unnamed'),descendants,meshes,visibleMeshes};};
   const visualIdentity=()=>({vehicle:player.vehicle?{id:String(player.vehicle.worldEntityId??player.vehicle.kind??'active-vehicle'),kind:String(player.vehicle.kind??''),hierarchy:hierarchySignature(player.vehicle.g)}:null,hero:hierarchySignature(avatar)});
-  const makeVehicleRenderable=vehicle=>{if(!vehicle?.g)return;vehicle.g.visible=true;vehicle.g.traverse(node=>{node.visible=true;node.userData.coastlineAlwaysVisible=true;});};
+  const makeVehicleRenderable=vehicle=>{if(!vehicle?.g)return;vehicle.g.visible=true;vehicle.g.userData.coastlineAlwaysVisible=true;vehicle.g.traverse(node=>{node.userData.coastlineAlwaysVisible=true;});};
 
   // Each outdoor island owns a set of enterable parked cars. Geometry/materials
   // are cloned so unloading an island cannot dispose City assets.
