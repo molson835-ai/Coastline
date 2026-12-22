@@ -1141,7 +1141,7 @@ function updateAutomaticCaveThreshold(){
     }
   })().catch(error=>{toast('The cave passage is unavailable right now.');diagEvent('automatic cave transition failed: '+String(error?.message||error));}).finally(()=>{caveThresholdTransition=null});
 }
-setInterval(()=>{window.__coastlineElectricLemonade.refresh();updateTouchControls()updateAutomaticCaveThreshold()},200);
+setInterval(()=>{window.__coastlineElectricLemonade.refresh();updateTouchControls();updateAutomaticCaveThreshold()},200);
 // Distance-based render LOD: detailed facades stay intact nearby; distant buildings keep a readable roofline.
 const distantRoofMaterial=M(0x4b3932,.94),distantCapMaterial=M(0xadb4b2,.8,.08);
 for(const b of buildings){
