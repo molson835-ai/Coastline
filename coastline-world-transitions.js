@@ -477,8 +477,17 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     exitPart('electric-dungeon-exit-left-jamb',new THREE.BoxGeometry(.34,4.1,.42),exitFrameMat,-1.95,2.05,0);
     exitPart('electric-dungeon-exit-right-jamb',new THREE.BoxGeometry(.34,4.1,.42),exitFrameMat,1.95,2.05,0);
     exitPart('electric-dungeon-exit-header',new THREE.BoxGeometry(4.24,.38,.44),exitFrameMat,0,4.0,0);
-    const exitLeaf=exitPart('coastline-electric-dungeon-exit-door-leaf',new THREE.BoxGeometry(.16,3.62,3.25),exitLeafMat,-1.73,1.81,1.62);
+    const exitDoorHinge=new THREE.Group();
+    exitDoorHinge.name='electric-dungeon-exit-door-hinge';
+    exitDoorHinge.position.set(-1.72,0,0);
+    exitDoorHinge.rotation.y=Math.PI/2;
+    exitDoorway.add(exitDoorHinge);
+    const exitLeaf=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.62,.16),exitLeafMat);
+    exitLeaf.name='coastline-electric-dungeon-exit-door-leaf';
+    exitLeaf.position.set(1.8,1.81,0);
+    exitLeaf.castShadow=true;exitLeaf.receiveShadow=true;
     exitLeaf.userData.coastlineDoorOpen=true;
+    exitDoorHinge.add(exitLeaf);
     exitPart('electric-dungeon-exit-threshold',new THREE.BoxGeometry(3.5,.055,.24),exitTrimMat,0,.035,-.12);
     const exitSignCanvas=document.createElement('canvas');
     exitSignCanvas.width=256;exitSignCanvas.height=96;
