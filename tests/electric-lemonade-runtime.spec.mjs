@@ -58,32 +58,33 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
   expect(exited.visual.skyVisible).toBe(true);
 });
 
-test('cave mouth meets its approach path and the dungeon provides a visible walk-through exit door', async ({ page }) => {
+test('cave mouth meets its portal-cut mountain shell and the dungeon provides a visible walk-through exit door', async ({ page }) => {
   await enterWaterfront(page);
   const mouth = await page.evaluate(() => {
     const root = window.__coastlineActiveWorldRoot;
     const arch = root?.getObjectByName('coastline-waterfront-cave-entrance-arch');
     const path = root?.getObjectByName('coastline-waterfront-cave-approach-path');
-    const left = root?.getObjectByName('coastline-waterfront-cave-shoulder-left');
-    const right = root?.getObjectByName('coastline-waterfront-cave-shoulder-right');
-    const cap = root?.getObjectByName('coastline-waterfront-cave-arch-cap');
+    const mountain = root?.getObjectByName('coastline-waterfront-cave-mountain-shell');
+    const opening = root?.getObjectByName('coastline-electric-lemonade-cave-dark-opening');
     return {
-      archZ: arch ? arch.parent.position.z + arch.position.z : null,
+      archBackZ: arch ? arch.position.z + .4 : null,
       pathZ: path?.position.z ?? null,
-      leftInnerX: left ? left.position.x + left.scale.x : null,
-      rightInnerX: right ? right.position.x - right.scale.x : null,
-      leftFrontZ: left ? left.position.z - left.scale.z : null,
-      rightFrontZ: right ? right.position.z - right.scale.z : null,
-      capFrontZ: cap ? cap.position.z - cap.scale.z : null,
+      pathFrontZ: path ? path.position.z + 5.8 : null,
+      mountainFrontZ: mountain?.position.z ?? null,
+      mountainDepth: mountain?.geometry?.parameters?.depth ?? null,
+      portalHoleCount: mountain?.geometry?.parameters?.shapes?.holes?.length ?? null,
+      openingVisible: opening?.visible === true,
+      legacyMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
     };
   });
-  expect(mouth.archZ).toBeCloseTo(543.4, 1);
-  expect(mouth.pathZ).toBeCloseTo(537.2, 1);
-  expect(mouth.leftInnerX).toBeCloseTo(517.3, 1);
-  expect(mouth.rightInnerX).toBeCloseTo(522.7, 1);
-  expect(mouth.leftFrontZ).toBeCloseTo(543.4, 1);
-  expect(mouth.rightFrontZ).toBeCloseTo(543.4, 1);
-  expect(mouth.capFrontZ).toBeCloseTo(543.4, 1);
+  expect(mouth.archBackZ).toBeCloseTo(543.4, 2);
+  expect(mouth.pathZ).toBeCloseTo(537.6, 1);
+  expect(mouth.pathFrontZ).toBeCloseTo(543.4, 1);
+  expect(mouth.mountainFrontZ).toBeCloseTo(543.4, 2);
+  expect(mouth.mountainDepth).toBe(16);
+  expect(mouth.portalHoleCount).toBeGreaterThan(0);
+  expect(mouth.openingVisible).toBe(true);
+  expect(mouth.legacyMountain).toBe(false);
 
   await enterCaveAutomatically(page);
   const exit = await page.evaluate(() => {
