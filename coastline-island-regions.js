@@ -904,14 +904,15 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     const cave = new THREE.Group(); cave.name = 'coastline-electric-lemonade-cave-mouth';
     const rockMat = material(0x292c2b, .99), rockLight = material(0x41413a, .99), caveBlack = new THREE.MeshBasicMaterial({ color: 0x010203 });
     const boulders = [
-      [-7, 1.4, -1.4, 5.6, 4.2, 4.2], [-5.5, 4.4, -1.8, 4.7, 3.5, 4.0],
-      [7, 1.4, -1.4, 5.6, 4.2, 4.2], [5.5, 4.4, -1.8, 4.7, 3.5, 4.0],
-      [0, 6.3, -1.6, 9.4, 3.2, 4.5], [-9.2, 3.0, -3.2, 3.4, 5.6, 4.2],
+      [-7, 1.4, -1.4, 5.6, 4.2, 4.2], [-5.5, 4.4, -.4, 5.6, 3.5, 4.0],
+      [7, 1.4, -1.4, 5.6, 4.2, 4.2], [5.5, 4.4, -.4, 5.6, 3.5, 4.0],
+      [0, 6.3, -.65, 9.4, 3.2, 4.5], [-9.2, 3.0, -3.2, 3.4, 5.6, 4.2],
       [9.2, 3.0, -3.2, 3.4, 5.6, 4.2]
     ];
     for (let i = 0; i < boulders.length; i++) {
       const [dx, y, dz, sx, sy, sz] = boulders[i];
       const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), i % 3 ? rockMat : rockLight);
+      rock.name = i === 1 ? 'coastline-waterfront-cave-shoulder-left' : i === 3 ? 'coastline-waterfront-cave-shoulder-right' : i === 4 ? 'coastline-waterfront-cave-arch-cap' : `coastline-waterfront-cave-rock-${i}`;
       rock.position.set(caveX + dx, edgeY + y, caveZ - dz); rock.scale.set(sx / 2, sy / 2, sz / 2); rock.rotation.set(i * .11, i * .37, i * .08); rock.castShadow = true; rock.receiveShadow = true; cave.add(rock);
     }
     const entrancePillarGeometry = new THREE.DodecahedronGeometry(1, 1);
