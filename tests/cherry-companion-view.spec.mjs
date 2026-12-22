@@ -36,7 +36,7 @@ test('Cherry reports a real journal entry instead of fabricating a discovery', (
 });
 
 test('Cherry is honest when she has no memories or goals yet', () => {
-  assert.match(buildCherryReply({ text: 'what have you found' }), /haven't.*discover/i);
+  assert.match(buildCherryReply({ text: 'what have you found' }), /haven.?t.*discover/i);
   assert.match(buildCherryReply({ text: 'what should we explore' }), /still looking|haven't.*goal/i);
 });
 
