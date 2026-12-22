@@ -133,14 +133,13 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.doesNotMatch(game, /world==='waterfront'&&electricLemonadeNear\(electricLemonadePoints\.cave\)/, 'cave entry must not require an interaction button');
   assert.doesNotMatch(game, /world==='electric-lemonade-dungeon'&&electricLemonadeNear\(electricLemonadePoints\.exit\)/, 'cave exit must not require an interaction button');
   assert.doesNotMatch(loader, /cave\.rotation\.set|proceduralDarkness|coastlineCaveGLB/, 'legacy cave GLB transforms and state are no longer active');
-  assert.match(replacementRuntime, /const fallbackChildren = \[\.\.\.mouth\.children\]/, 'procedural cave stays visible while replacement loads');
-  assert.match(replacementRuntime, /mouth\.add\(cave\);[\s\S]*?fallbackChildren\) child\.visible = false/, 'procedural visuals are hidden only after replacement attaches');
-  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'replacement-glb'/);
-  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'procedural-fallback'/);
+  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'procedural-portal-cut-mountain'/);
+  assert.doesNotMatch(replacementRuntime, /3_evil_rock_mountains_with_cave_stylized\\.glb|GLTFLoader/, 'the competing 24 MB cave replacement is no longer fetched');
+  assert.match(replacementRuntime, /coastlineProceduralCaveReady = true/);
   assert.match(game, /wildlifeAssetState/);
   assert.match(packageBuilder, /coastline-wildlife-assets\.js/);
   assert.doesNotMatch(packageBuilder, /assets\/cave-entrance\.glb/, 'retired cave fallback is not shipped');
-  assert.match(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/);
+  assert.doesNotMatch(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/, 'unused replacement mountain is no longer shipped');
   assert.match(packageBuilder, /assets\/animals\/ostrich\.glb/);
   assert.doesNotMatch(packageBuilder, /Warhorse_Lite_v1\.0\.0\.zip|extractZipEntry/);
   assert.match(packageBuilder, /assets\/animals\/warhorse-lite\.glb/);
