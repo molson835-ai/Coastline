@@ -104,8 +104,10 @@ test('outdoor parked cars belong to the active root and hidden-world vehicles ar
 test('CTM snapshot restore never detaches an occupied mount rider from its saddle socket', async () => {
   const world = await read('coastline-world-transitions.js');
   assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)&&avatar\.parent!==root\)root\.add\(avatar\)/);
+  assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)\)\{avatar\.position\.set\(x,y,z\)/, 'spawn snapshots must not detach a rider from its mount');
   assert.match(world, /const activeActor=\(\)=>player\.mode==='vehicle'&&player\.vehicle\?\.g\?player\.vehicle\.g:avatar/);
   assert.match(world, /const moveActiveActor=root=>/);
+  assert.doesNotMatch(world, /coastlineGarageEnter|ENTER HOMEY GARAGE/, 'garage entry must be threshold-only, not button-driven');
   assert.match(world, /vehicle\.g\.traverse\(node=>\{node\.userData\.coastlineAlwaysVisible=true;\}\)/);
   assert.doesNotMatch(world, /vehicle\.g\.traverse\(node=>\{node\.visible=true/);
 });
