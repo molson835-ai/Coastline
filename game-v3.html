@@ -628,11 +628,11 @@ function clearCharacterModel(group,preserve=[]){const keep=new Set(preserve);for
 function attachCozyCharacter(group,actor,preserve=[]){clearCharacterModel(group,preserve);group.add(actor.root);group.userData.cozyActor=actor;return actor}
 function attachNeutralCharacter(group,preserve=[]){clearCharacterModel(group,preserve);const placeholder=neutralCharacterPlaceholder(THREE);group.add(placeholder);group.userData.coastlineNeutralCharacterFallback=true;return placeholder}
 // Remove legacy character art immediately; neutral placeholders stay until Cozy finishes loading.
-attachNeutralCharacter(avatar,[cherryView.sprite]);
+attachNeutralCharacter(avatar,[cherryView.sprite,coastlineLemonadeAura,coastlineLemonadePointLight]);
 for(const p of pedestrians)attachNeutralCharacter(p.g,[p.phone,p.cup,p.backpack,p.hat]);
 loadCozyCharacterAsset().then(asset=>{
   const playerActor=createCozyPlayerCharacterInstance(THREE,asset,1.95,retroComicRamp);
-  attachCozyCharacter(avatar,playerActor,[cherryView.sprite]);
+  attachCozyCharacter(avatar,playerActor,[cherryView.sprite,coastlineLemonadeAura,coastlineLemonadePointLight]);
   for(const p of pedestrians){p.cozyActor=createCozyCharacterInstance(THREE,asset,2.2);attachCozyCharacter(p.g,p.cozyActor,[p.phone,p.cup,p.backpack,p.hat]);}
   window.__coastlineAvatar=avatar;
   window.__coastlineHomeWardrobe?.applySaved?.();
@@ -640,7 +640,7 @@ loadCozyCharacterAsset().then(asset=>{
   diagEvent('Cozy character asset swap loaded');
 }).catch(error=>{
   console.error('[Coastline] Cozy character failed to load; replacing old character art with neutral placeholders.',error);
-  attachNeutralCharacter(avatar,[cherryView.sprite]);
+  attachNeutralCharacter(avatar,[cherryView.sprite,coastlineLemonadeAura,coastlineLemonadePointLight]);
   for(const p of pedestrians)attachNeutralCharacter(p.g,[p.phone,p.cup,p.backpack,p.hat]);
   window.__coastlineCharacterAssetSwapStatus={ok:false,reason:'character-load-failed',error:String(error),at:Date.now()};
 });
