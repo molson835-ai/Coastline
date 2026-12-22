@@ -60,6 +60,7 @@ test('Waterfront cave side loop is traversable and its discovery is free without
   await enterWaterfront(page);
   const result = await page.evaluate(async () => {
     const test = window.__coastlineTest;
+    test.setWalkPosition(520, 542.5, 0);
     await window.__coastlineElectricLemonade.interact();
     const route = {
       main: test.buildingBlocked(520, 560, .45),
