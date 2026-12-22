@@ -25,8 +25,10 @@ test('player can enter a shop and inspect a nearby discovery', async ({ page }) 
   await page.waitForFunction(() => window.__shellwaterTest?.ready === true);
   await page.evaluate(() => window.__shellwaterTest.setPlayerPosition(-25, -37));
   expect(await page.evaluate(() => window.__shellwaterTest.interact())).toBe('entered');
-  await expect(page.locator('#interior-modal')).toHaveClass(/show/);
-  await page.locator('#exit-interior').click();
+  const inside = await page.evaluate(() => window.__shellwaterTest.getState());
+  expect(inside.inside).toBe('pearl-cafe');
+  expect(inside.interiorVisible).toBe(true);
+  expect(await page.evaluate(() => window.__shellwaterTest.interact())).toBe('exited');
   await page.evaluate(() => window.__shellwaterTest.setPlayerPosition(12, -64));
   expect(await page.evaluate(() => window.__shellwaterTest.interact())).toBe('discovered');
   const state = await page.evaluate(() => window.__shellwaterTest.getState());
