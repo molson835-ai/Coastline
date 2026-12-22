@@ -363,7 +363,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     if(current?.length&&current.every(vehicle=>vehicle.g?.parent===root))return current;
     if(current)disposeOutdoorFleet(root);
     const sources=vehicles.filter(vehicle=>vehicle?.kind==='car'&&vehicle!==player.vehicle&&vehicle!==garageVehicle&&
-      vehicle.g?.parent===roots.world1Root&&vehicle.drivable!==false&&vehicle.g.visible!==false&&
+      vehicle.g?.parent===roots.world1Root&&vehicle.drivable!==false&&
       !vehicle.homeyAccessibleFleet&&!vehicle.homeyFleetRetired&&!vehicle.g.userData?.coastlineNeutralFallback&&
       vehicle.rgsdevModelName!=='neutral-fallback');
     if(!sources.length)return [];
