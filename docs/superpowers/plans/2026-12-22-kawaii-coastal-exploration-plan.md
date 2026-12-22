@@ -53,7 +53,8 @@ PR: #190 (draft; do not merge before owner review)
 
 - [x] Define a compact 480-unit city road grid with explicit destination metadata.
 - [x] Bound each of the ten city streets to the outer block corners.
-- [x] Keep the Residential Island bridge approach as the only long city road and identify its destination.
+- [x] Keep the Residential Island bridge approach as the only long city-exit road and identify its destination.
+- [x] Remove regional roads that terminate at blocked map edges; retain only Monocacy Creek Road to the active Creekside Overlook exploration area.
 - [x] Move the twelve retained functional buildings into the compact city footprint.
 - [x] Rebuild sidewalks, curbs, drains, parking pads, and markings around the new block spacing.
 - [x] Add road-network engine tests and browser acceptance assertions.
