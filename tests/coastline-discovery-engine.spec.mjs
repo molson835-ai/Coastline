@@ -15,9 +15,9 @@ const worldModel = {
   },
 };
 
-test('catalogue contains twelve unique entries, including two gated mysteries and one non-placeable reward', () => {
+test('catalogue contains thirteen unique entries, including two gated mysteries and two non-placeable rewards', () => {
   assert.equal(DISCOVERY_CATALOG.length, 13);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 12);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 13);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
     assert.ok(['countryside', 'waterfront'].includes(item.region));
