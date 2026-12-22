@@ -56,3 +56,22 @@ test('legacy world-memory fields and methods remain compatible', () => {
   runtime.memory.discover('new-note');
   assert.deepEqual(runtime.snapshot().discoveries, ['old-note', 'new-note']);
 });
+
+test('Waterfront cave secret survives legacy world-memory snapshot and restore', () => {
+  const first = createLivingWorldReplayability({
+    initialMemory: { discoveries: ['old-note'], flags: { 'legacy-flag': true } },
+  });
+  const input = {
+    secretId: 'waterfront-cave', stageId: 'mineral-seam',
+    action: { type: 'observe', targetId: 'waterfront-mineral-seam' }, region: 'waterfront',
+  };
+  assert.equal(first.completeSecretStage(input).status, 'completed');
+  const saved = first.snapshot();
+  assert.deepEqual(saved.discoveries, ['old-note']);
+  const restored = createLivingWorldReplayability({ initialMemory: saved });
+  assert.deepEqual(restored.completedSecretStageIds('waterfront-cave'), ['mineral-seam']);
+  assert.deepEqual(
+    restored.availableSecretStages({ secretId: 'waterfront-cave', region: 'waterfront' }).map(stage => stage.stageId),
+    ['hidden-watercourse'],
+  );
+});
