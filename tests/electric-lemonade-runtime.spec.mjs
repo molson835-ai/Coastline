@@ -71,7 +71,7 @@ test('cave mouth meets its portal-cut mountain shell and the dungeon provides a 
       pathZ: path?.position.z ?? null,
       pathFrontZ: path ? path.position.z + 5.8 : null,
       mountainFrontZ: mountain?.position.z ?? null,
-      mountainDepth: mountain?.geometry?.parameters?.depth ?? null,
+      mountainDepth: mountain?.geometry?.parameters?.options?.depth ?? null,
       portalHoleCount: mountain?.geometry?.parameters?.shapes?.holes?.length ?? null,
       openingVisible: opening?.visible === true,
       legacyMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
@@ -99,7 +99,7 @@ test('cave mouth meets its portal-cut mountain shell and the dungeon provides a 
       doorZ: frame?.position.z ?? null,
       leafOpen: leaf?.userData?.coastlineDoorOpen === true,
       leafWidth: leaf?.geometry?.parameters?.width ?? null,
-      leafDepth: leaf?.geometry?.parameters?.depth ?? null,
+      leafDepth: leaf?.geometry?.parameters?.options?.depth ?? null,
       hingeRotation: leaf?.parent?.rotation?.y ?? null,
     };
   });
@@ -165,7 +165,7 @@ test('waterfront cave uses a single portal-cut mountain shell seated flush to th
     return {
       mountain: Boolean(mountain),
       geometryType: mountain?.geometry?.type ?? null,
-      depth: mountain?.geometry?.parameters?.depth ?? null,
+      depth: mountain?.geometry?.parameters?.options?.depth ?? null,
       frontZ: mountain?.position?.z ?? null,
       archZ: arch ? arch.position.z + .4 : null,
       portalHoleCount: mountain?.geometry?.parameters?.shapes?.holes?.length ?? null,
