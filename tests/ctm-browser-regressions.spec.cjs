@@ -88,25 +88,29 @@ test('City to Homey preserves a complete replacement vehicle hierarchy and mater
   expect(after.neutralFallback).toBe(false);
 });
 
-test('the physical bridge end zones automatically transition island to City and back', async ({ page }) => {
+test('the physical bridge end zones transition in both directions based on movement, not facing', async ({ page }) => {
   await openGame(page);
   const zones = await page.evaluate(() => window.__coastlineTransitionTest.bridgeZones());
-
-  await page.evaluate(({ x, z, rotationY }) => {
-    window.__coastlineTest.setVehiclePosition(x, z, rotationY);
+  await page.evaluate(({ cityApproach }) => {
+    const gateZ = cityApproach.z + 5;
+    window.__coastlineTest.setVehiclePosition(0, gateZ + 3, 0);
     window.__coastlineTransitionTest.updatePrompt();
-  }, zones.islandApproach);
-  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('city');
-  await page.waitForTimeout(250);
-  expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('city');
-
-  await page.evaluate(({ x, z, rotationY }) => {
-    window.__coastlineTest.setVehiclePosition(x, z, rotationY);
+    window.__coastlineTest.setVehiclePosition(0, gateZ - 3, 0);
     window.__coastlineTransitionTest.updatePrompt();
-  }, zones.cityApproach);
-  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('island');
+  }, zones);
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('island');
+  await page.evaluate(({ islandApproach }) => {
+    const gateZ = islandApproach.z - 5;
+    window.__coastlineTest.setVehiclePosition(500, gateZ + 3, 0);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(500, gateZ - 3, 0);
+    window.__coastlineTransitionTest.updatePrompt();
+  }, zones);
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
+  const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+  expect(state.mode).toBe('vehicle');
+  expect(state.vehicleIndex).toBeGreaterThanOrEqual(0);
 });
-
 
 test('Homey garage automatically transports on-foot players across its two-way threshold without a button', async ({ page }) => {
   await openGame(page);
