@@ -100,6 +100,12 @@ test('outdoor parked cars belong to the active root and hidden-world vehicles ar
   assert.match(regions, /coastline-residential-homey-parking-apron/);
 });
 
+test('CTM snapshot restore never detaches an occupied mount rider from its saddle socket', async () => {
+  const world = await read('coastline-world-transitions.js');
+  assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)&&avatar\.parent!==root\)root\.add\(avatar\)/);
+  assert.match(world, /const activeActor=\(\)=>player\.mode==='vehicle'&&player\.vehicle\?\.g\?player\.vehicle\.g:avatar/);
+  assert.match(world, /const moveActiveActor=root=>/);
+});
 test('Homey threshold destinations continue travel direction', async () => {
   const world = await read('coastline-world-transitions.js');
   assert.match(world, /id:'homey-garage-to-house'[\s\S]{0,190}rotationY:Math\.PI/);
