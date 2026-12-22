@@ -129,7 +129,7 @@ export function createCherryCompanion({ initialState = null, maxMemories = LIMIT
       .sort((a, b) => b.score - a.score || a.topic.localeCompare(b.topic));
     state.currentFocus = ranked[0]?.score > 0 ? ranked[0].topic : null;
     const focus = ranked.find(item => item.score >= 3 && !state.goals.some(goal => goal.topic === item.topic && goal.status === 'active'));
-    if (focus && state.goals.length < LIMITS.goals) {
+    if (focus && state.goals.length < LIMITS.goals && !state.goals.some(goal => goal.topic === focus.topic)) {
       const id = 'cherry-goal-' + focus.topic;
       state.goals.push({ id, topic: focus.topic, text: GOAL_TEXT[focus.topic], createdAt: state.updatedAt, status: 'active' });
     }
@@ -161,6 +161,7 @@ export function createCherryCompanion({ initialState = null, maxMemories = LIMIT
       for (const [trait, delta] of Object.entries(EVENT_PERSONALITY[type] ?? {})) {
         state.character.personality[trait] = clamp(state.character.personality[trait] + delta * weight, 0, 1);
       }
+      state.createdAt = state.createdAt || memory.time;
       state.updatedAt = Math.max(state.updatedAt, memory.time);
       if (['secret_discovered', 'wildlife_observed', 'player_helped_resident', 'difficult_route_explored'].includes(type)) {
         const topic = tags[0] ?? null;
@@ -245,6 +246,7 @@ export function loadCherryState(storage) {
 }
 
 export function saveCherryState(storage, snapshot) {
+  if (typeof storage?.setItem !== 'function') return { status: 'unavailable' };
   try {
     const normalized = normalizeState(snapshot);
     normalized.version = CHERRY_STATE_VERSION;
