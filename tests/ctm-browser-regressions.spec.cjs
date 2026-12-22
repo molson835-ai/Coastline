@@ -609,6 +609,8 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     buildingRoster: window.__coastlineTest.buildingRoster(),
     buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
     garageBuildings: window.__coastlineTest.buildingRoster().filter(building => ['Auto Works', 'Westside Customs', 'Coastal Performance'].includes(building.name)).map(building => building.name),
+    pedestrians: window.__coastlineTest.pedestrianRoster(),
+    vehicles: window.__coastlineTest.vehicleRoster(),
     rowhomes: window.__coastlineTest.rowhomeState(),
   }));
   expect(state.environment.weather).toBe('clear');
@@ -625,17 +627,22 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.roads.roadPurposes.every(route => Math.abs(route.start) === 240 && Math.abs(route.end) === 240)).toBe(true);
   expect(state.roads.roadPurposes.every(route => route.purpose && route.destinations.length > 0)).toBe(true);
   expect(state.buildingNames.every(name => state.roads.roadPurposes.some(route => route.destinations.includes(name)))).toBe(true);
+  expect(state.buildingRoster.every(building => Math.max(Math.abs(building.x), Math.abs(building.z)) <= 180)).toBe(true);
   expect(state.buildingRoster.every(building => Math.min(
     ...state.roads.gridRoadCoordinates.map(coordinate => Math.abs(coordinate - building.x)),
     ...state.roads.gridRoadCoordinates.map(coordinate => Math.abs(coordinate - building.z))
-  ) <= 100)).toBe(true);
+  ) <= 60)).toBe(true);
+  expect(state.pedestrians.every(person => Math.max(Math.abs(person.x), Math.abs(person.z)) <= 260)).toBe(true);
+  expect(state.vehicles.every(vehicle => Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 260)).toBe(true);
   expect(state.buildings.count).toBe(12);
   expect(state.buildings.visible).toBe(12);
   expect(state.buildings.meshCount).toBeGreaterThan(100);
   expect(state.performance.buildingCount).toBe(12);
   expect(state.performance.rowhomeCount).toBe(0);
   expect(state.performance.roadSegmentCount).toBe(11);
+  expect(state.performance.regionalRoadCount).toBe(5);
   expect(state.performance.roadNodeCount).toBe(25);
+  expect(state.performance.parkingLotCount).toBe(2);
   expect(state.performance.streetLampCount).toBe(56);
   expect(state.performance.treeCount).toBeGreaterThan(60);
   expect(state.performance.treeCount).toBeLessThan(140);
