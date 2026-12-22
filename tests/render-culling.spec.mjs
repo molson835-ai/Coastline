@@ -80,7 +80,7 @@ test('throttles repeated culling passes and reports per-kind counts', () => {
 test('city LOD keeps distant building silhouettes and trees in proxy range with frequent updates', async () => {
   const fs = await import('node:fs/promises');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  assert.match(game, /detailDistance:190,renderDistance:440,shadowDistance:65/);
+  assert.match(game, /detailDistance:310,renderDistance:520,shadowDistance:65/);
   assert.match(game, /detailDistance:150,renderDistance:420,shadowDistance:65/);
   assert.match(game, /detailDistance:105,renderDistance:115,shadowDistance:55,alwaysVisible:\(\)=>player\.vehicle===v\|\|nearestParkedCityCars\.has\(v\)/);
   assert.match(game, /detailDistance:120,renderDistance:130,shadowDistance:40/);
