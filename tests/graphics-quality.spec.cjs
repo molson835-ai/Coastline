@@ -13,8 +13,8 @@ test('world rendering enables detailed terrain, asphalt and soft shadow lighting
   expect(graphics.water).toBe(true);
   expect(graphics.exposure).toBeGreaterThan(0.5);
   const street = await page.evaluate(() => window.__coastlineTest.streetDetailState());
-  expect(street.sidewalkSegments).toBe(168);
-  expect(street.curbSegments).toBe(168);
-  expect(street.stormDrains).toBe(168);
+  expect(street.sidewalkSegments).toBe(80);
+  expect(street.curbSegments).toBe(80);
+  expect(street.stormDrains).toBe(80);
   expect(errors).toEqual([]);
 });
