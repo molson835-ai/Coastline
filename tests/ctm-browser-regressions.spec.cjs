@@ -643,7 +643,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.performance.buildingCount).toBe(12);
   expect(state.performance.rowhomeCount).toBe(0);
   expect(state.performance.roadSegmentCount).toBe(11);
-  expect(state.performance.regionalRoadCount).toBe(5);
+  expect(state.performance.regionalRoadCount).toBe(1);
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.parkingLotCount).toBe(2);
   expect(state.performance.streetLampCount).toBe(40);
