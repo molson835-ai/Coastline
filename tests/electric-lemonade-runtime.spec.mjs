@@ -58,6 +58,36 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
   expect(exited.visual.skyVisible).toBe(true);
 });
 
+test('cave mouth meets its approach path and the dungeon provides a visible walk-through exit door', async ({ page }) => {
+  await enterWaterfront(page);
+  const mouth = await page.evaluate(() => {
+    const root = window.__coastlineActiveWorldRoot;
+    const arch = root?.getObjectByName('coastline-waterfront-cave-entrance-arch');
+    const path = root?.getObjectByName('coastline-waterfront-cave-approach-path');
+    return { archZ: arch?.position.z ?? null, pathZ: path?.position.z ?? null };
+  });
+  expect(mouth.archZ).toBeCloseTo(543.0, 1);
+  expect(mouth.pathZ).toBeCloseTo(536.5, 1);
+
+  await enterCaveAutomatically(page);
+  const exit = await page.evaluate(() => {
+    const root = window.__coastlineActiveWorldRoot;
+    const frame = root?.getObjectByName('coastline-electric-dungeon-exit-doorway');
+    const leaf = root?.getObjectByName('coastline-electric-dungeon-exit-door-leaf');
+    const sign = root?.getObjectByName('coastline-electric-dungeon-exit-sign');
+    return {
+      frame: Boolean(frame),
+      leaf: Boolean(leaf),
+      sign: Boolean(sign),
+      doorZ: frame?.position.z ?? null,
+      leafOpen: leaf?.userData?.coastlineDoorOpen === true,
+    };
+  });
+  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 542.95, leafOpen: true });
+  await exitCaveAutomatically(page);
+  expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('waterfront');
+});
+
 test('dungeon remains dark without a purchased glow and blocks an on-foot route through the walls', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '0'));
   await enterWaterfront(page);
