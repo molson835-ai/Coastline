@@ -167,7 +167,7 @@ test('waterfront cave uses a single portal-cut mountain shell seated flush to th
       geometryType: mountain?.geometry?.type ?? null,
       depth: mountain?.geometry?.parameters?.options?.depth ?? null,
       frontZ: mountain?.position?.z ?? null,
-      archZ: arch ? arch.position.z + .4 : null,
+      archZ: arch ? arch.position.z + (arch.geometry?.parameters?.options?.depth ?? 0) : null,
       portalHoleCount: mountain?.geometry?.parameters?.shapes?.holes?.length ?? null,
       oldMountain: Boolean(oldMountain),
     };
