@@ -307,11 +307,11 @@ function buildRegionalRoads(){
    for(let i=3;i<curvePoints.length-3;i+=5){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,Math.max(2,a.distanceTo(b)*.7)),markMat);const dx=(a.x+b.x)/2,dz=(a.z+b.z)/2;dash.position.set(dx,groundY(dx,dz)+.2,dz);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(protectRoadLayer(dash))}
    scene.add(protectRoadLayer(new THREE.Mesh(ribbonGeometry(curve,1.1,100,.16,true),medianMat)));
   }else{
-   for(let i=2;i<curvePoints.length-2;i+=8){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,Math.max(1.5,a.distanceTo(b)*.45),),markMat);const dx=(a.x+b.x)/2,dz=(a.z+b.z)/2;dash.position.set(dx,groundY(dx,dz)+.19,dz);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(dash)}
+   for(let i=2;i<curvePoints.length-2;i+=8){const a=curvePoints[i],b=curvePoints[Math.min(i+2,curvePoints.length-1)],dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,Math.max(1.5,a.distanceTo(b)*.45),),markMat);const dx=(a.x+b.x)/2,dz=(a.z+b.z)/2;dash.position.set(dx,groundY(dx,dz)+.19,dz);dash.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);scene.add(protectRoadLayer(dash))}
   }
  }
- const railCurve=regionalCurve(DOUGLASSVILLE_LAYOUT.rail.points,3.02),railPoints=railCurve.getPoints(90),railMat=M(0x373b3b,.65,.48),tieMat=M(0x554536,.98);
- for(let i=0;i<railPoints.length;i+=2){const p=railPoints[i],tan=railCurve.getTangent(i/90),len=Math.hypot(tan.x,tan.z)||1,nx=-tan.z/len,nz=tan.x/len;for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.14,.16,Math.max(2,p.distanceTo(railPoints[Math.min(i+1,railPoints.length-1)])*2)),railMat);rail.position.set(p.x+nx*side*.8,3.08,p.z+nz*side*.8);rail.rotation.y=Math.atan2(tan.x,tan.z);scene.add(protectRoadLayer(rail))}const tie=new THREE.Mesh(new THREE.BoxGeometry(2.35,.09,.42),tieMat);tie.position.set(p.x,3.01,p.z);tie.rotation.y=Math.atan2(tan.x,tan.z);scene.add(protectRoadLayer(tie))}
+ // The inactive rail corridor was decorative only (no train, station, or traversal loop),
+ // so it is omitted to reserve mobile draw calls for playable locations.
  const creekCurve=regionalCurve(DOUGLASSVILLE_LAYOUT.creek.points,2.15),creek=new THREE.Mesh(ribbonGeometry(creekCurve,8,100,.02),new THREE.MeshStandardMaterial({color:0x477f91,roughness:.28,metalness:.05,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false}));scene.add(protectRoadLayer(creek));
 }
 buildRegionalRoads();
