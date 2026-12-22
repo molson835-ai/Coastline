@@ -69,7 +69,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
         new THREE.Vector3(520, floorY + height, 537),
         new THREE.Vector3(0, 0, 1),
         0,
-        5
+        12
       );
       return ray.intersectObject(cave, true).slice(0, 8).map(hit => ({
         name: hit.object.name || hit.object.parent?.name || 'unnamed',
