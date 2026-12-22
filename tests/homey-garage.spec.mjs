@@ -11,16 +11,16 @@ import { getCoastlineVehicleTarget, getCoastlineVehicleUniformScale, getCoastlin
 
 const threshold = { x: 483, z: 488, halfWidth: 5.8 };
 
-test('Homey garage entry requires a forward vehicle crossing through the open threshold', () => {
+test('Homey garage entry is triggered by an inward crossing whether moving forward or backward', () => {
   assert.equal(didCrossGarageThreshold({ x: 483, z: 487 }, { x: 483, z: 490, heading: 0 }, { ...threshold, direction: 'in' }), true);
-  assert.equal(didCrossGarageThreshold({ x: 483, z: 487 }, { x: 483, z: 490, heading: Math.PI }, { ...threshold, direction: 'in' }), false);
+  assert.equal(didCrossGarageThreshold({ x: 483, z: 487 }, { x: 483, z: 490, heading: Math.PI }, { ...threshold, direction: 'in' }), true);
   assert.equal(didCrossGarageThreshold({ x: 493, z: 487 }, { x: 493, z: 490, heading: 0 }, { ...threshold, direction: 'in' }), false);
   assert.equal(didCrossGarageThreshold({ x: 483, z: 489 }, { x: 483, z: 490, heading: 0 }, { ...threshold, direction: 'in' }), false);
 });
 
-test('garage exit requires a reverse-direction vehicle crossing through the same threshold', () => {
+test('garage exit is triggered by an outward crossing whether moving forward or backward', () => {
   assert.equal(didCrossGarageThreshold({ x: 483, z: 489 }, { x: 483, z: 487, heading: Math.PI }, { ...threshold, direction: 'out' }), true);
-  assert.equal(didCrossGarageThreshold({ x: 483, z: 489 }, { x: 483, z: 487, heading: 0 }, { ...threshold, direction: 'out' }), false);
+  assert.equal(didCrossGarageThreshold({ x: 483, z: 489 }, { x: 483, z: 487, heading: 0 }, { ...threshold, direction: 'out' }), true);
   assert.equal(didCrossGarageThreshold({ x: 483, z: 487 }, { x: 483, z: 489, heading: Math.PI }, { ...threshold, direction: 'out' }), false);
 });
 
