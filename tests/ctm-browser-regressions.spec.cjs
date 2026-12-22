@@ -800,3 +800,74 @@ test('vehicle can be exited safely at the island-side bridge mouth', async ({ pa
   expect(state.playerY).toBeCloseTo(state.bridgeY, 2);
   expect(Math.abs(state.x - 500)).toBeLessThan(2.1);
 });
+
+
+test('on-foot bridge return keeps the player on foot and never reattaches a stale vehicle', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(async () => {
+    const api = window.__coastlineTransitionTest;
+    const test = window.__coastlineTest;
+    await api.transition('city-to-island');
+    const gateZ = api.bridgeZones().islandApproach.z - 5;
+    test.setWalkPosition(500, gateZ + 3, 0);
+    api.updatePrompt();
+    test.setWalkPosition(500, gateZ - 3, 0);
+    api.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
+  const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
+  expect(state.mode).toBe('walk');
+  expect(state.vehicleIndex).toBe(-1);
+});
+
+test('horse rider remains mounted and visible when returning from Homey Island to the city', async ({ page }) => {
+  await openGame(page);
+  await waitForCityHorse(page);
+  expect(await dismountAndEnterHorse(page)).toBe(true);
+  await page.evaluate(async () => {
+    const api = window.__coastlineTransitionTest;
+    await api.transition('city-to-island');
+    const horse = window.__coastlinePlayer.vehicle;
+    const gateZ = api.bridgeZones().islandApproach.z - 5;
+    const move = z => {
+      horse.x = 500; horse.z = z;
+      horse.g.position.set(500, window.__coastlineTest.groundY(500, z), z);
+      window.__coastlinePlayer.x = 500; window.__coastlinePlayer.z = z;
+    };
+    move(gateZ + 3); api.updatePrompt();
+    move(gateZ - 3); api.updatePrompt();
+  });
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
+  const state = await page.evaluate(() => {
+    const horse = window.__coastlinePlayer.vehicle;
+    return {
+      mode: window.__coastlinePlayer.mode,
+      kind: horse?.kind,
+      visible: horse?.g?.visible,
+      riderAttached: window.__coastlineAvatar.parent === horse?.mountSocket,
+    };
+  });
+  expect(state).toEqual({ mode: 'vehicle', kind: 'horse', visible: true, riderAttached: true });
+});
+
+test('player can exit a vehicle on the city-side bridge deck outside ordinary city bounds', async ({ page }) => {
+  await openGame(page);
+  const state = await page.evaluate(() => {
+    const test = window.__coastlineTest;
+    test.setVehiclePosition(0, -800, 0);
+    test.exitVehicle();
+    const player = window.__coastlineTransitionTest.playerState();
+    return {
+      mode: player.mode,
+      vehicleIndex: player.vehicleIndex,
+      bridgeY: window.__coastlineTransitionTest.bridgeSurfaceY(player.position.x, player.position.z),
+      x: player.position.x,
+      z: player.position.z,
+    };
+  });
+  expect(state.mode).toBe('walk');
+  expect(state.vehicleIndex).toBe(-1);
+  expect(state.bridgeY).not.toBeNull();
+  expect(Math.abs(state.x)).toBeLessThan(2);
+  expect(state.z).toBeLessThan(-700);
+});
