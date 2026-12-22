@@ -21,7 +21,7 @@ test('on-foot movement cannot walk through a building boundary', async ({ page }
   await expect(page.locator('canvas').first()).toBeAttached({ timeout: 30000 });
   await page.waitForFunction(() => Boolean(window.__coastlineTest), null, { timeout: 30000 });
 
-  // A known generated building is centered at (-60, -180), with a 70-unit depth.
+  // A known generated building is centered at (-60, -180), with a 49-unit depth.
   // Start outside its southern edge and walk north toward the wall.
   await page.evaluate(() => window.__coastlineTest.setWalkPosition(-60, -210, 0));
   await page.evaluate(() => window.__coastlineTest.keyDown('w'));
