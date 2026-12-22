@@ -834,27 +834,43 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     for (const dx of [-.42, .42]) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .62, 7), shirt); arm.position.set(standX + dx, edgeY + 1.62, standZ - 1.12); arm.rotation.z = dx < 0 ? -.28 : .28; vendor.add(arm); }
     stand.add(vendor); root.add(stand);
     colliders.push({ name: 'coastline-electric-lemonade-counter', x: standX, z: standZ, w: 4.7, d: 1.5 });
-    // A low, broad mountain silhouette surrounds the cave; the cave mouth remains an open corridor.
-    const mountain = new THREE.Group(); mountain.name = 'coastline-waterfront-cave-mountain';
-    const mountainMat = material(0x4d5147, .99), mountainLight = material(0x696b5d, .99);
-    const mountainChunks = [
-      [-15,3.0,-7.0,13,7,11],[-10,6.0,-9.0,16,12,15],[-2,8.2,-12.0,19,15,17],
-      [8,6.0,-10.0,16,12,15],[15,3.5,-7.0,12,7.2,11],[-8,4.5,-15.0,14,9,13],[7,5.0,-16.0,15,10,14]
-    ];
-    mountainChunks.forEach(([dx,y,dz,sx,sy,sz],i)=>{
-      const chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),i%3?mountainMat:mountainLight);
-      chunk.name='coastline-waterfront-cave-mountain-ridge-'+(i+1);
-      chunk.position.set(caveX+dx,edgeY+y,caveZ-dz);chunk.scale.set(sx/2,sy/2,sz/2);
-      chunk.rotation.set(i*.17,i*.39,i*.09);chunk.castShadow=true;chunk.receiveShadow=true;mountain.add(chunk);
-    });
-    const mountainPeakSpecs=[{dx:-9,y:7.2,dz:-12,radius:9.5,height:15.5},{dx:0,y:9,dz:-15,radius:11.5,height:19},{dx:9,y:7,dz:-12,radius:8.8,height:14.5}];
-    mountainPeakSpecs.forEach((peak,i)=>{
-      const mesh=new THREE.Mesh(new THREE.ConeGeometry(peak.radius,peak.height,7,2),i===1?mountainMat:mountainLight);
-      mesh.name='coastline-waterfront-cave-mountain-peak-'+(i+1);
-      mesh.position.set(caveX+peak.dx,edgeY+peak.y,caveZ-peak.dz);
-      mesh.rotation.z=(i-1)*.08;mesh.castShadow=true;mesh.receiveShadow=true;mountain.add(mesh);
-    });
-    root.add(mountain);
+    // One continuous portal-cut rock shell owns the cave entrance. Its front face,
+    // the stone frame, and the threshold all share the same measured world plane.
+    const cavePortalZ = caveZ - 1.6;
+    const mountainShape = new THREE.Shape();
+    mountainShape.moveTo(-18, 0);
+    mountainShape.lineTo(-18, 4.2);
+    mountainShape.quadraticCurveTo(-16.5, 8.0, -13.5, 10.5);
+    mountainShape.lineTo(-9.0, 14.5);
+    mountainShape.lineTo(-4.0, 17.8);
+    mountainShape.lineTo(0, 19.0);
+    mountainShape.lineTo(5.0, 17.2);
+    mountainShape.lineTo(10.0, 14.0);
+    mountainShape.lineTo(14.5, 9.5);
+    mountainShape.quadraticCurveTo(17.2, 6.5, 18, 4.0);
+    mountainShape.lineTo(18, 0);
+    mountainShape.closePath();
+    const portalOpening = new THREE.Path();
+    portalOpening.moveTo(-1.95, 0);
+    portalOpening.lineTo(1.95, 0);
+    portalOpening.lineTo(1.95, 2.28);
+    portalOpening.quadraticCurveTo(1.95, 4.23, 0, 4.23);
+    portalOpening.quadraticCurveTo(-1.95, 4.23, -1.95, 2.28);
+    portalOpening.closePath();
+    mountainShape.holes.push(portalOpening);
+    const mountainMat = material(0x4d5147, .99);
+    mountainMat.flatShading = true;
+    const mountainShell = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(mountainShape, { depth: 16, steps: 1, bevelEnabled: false, curveSegments: 18 }),
+      mountainMat
+    );
+    mountainShell.name = 'coastline-waterfront-cave-mountain-shell';
+    mountainShell.position.set(caveX, edgeY - .02, cavePortalZ);
+    mountainShell.castShadow = true;
+    mountainShell.receiveShadow = true;
+    mountainShell.userData.coastlineCavePortalPlaneZ = cavePortalZ;
+    root.add(mountainShell);
+    root.userData.coastlineCavePortalPlaneZ = cavePortalZ;
     // An irregular stone path blends into the landscape. The old flat rectangular
     // plane looked like the bottom of a missing building, so vary the edges to
     // follow a natural footpath that widens toward shore and narrows at the cave.
@@ -878,7 +894,7 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     );
     caveApproach.name = 'coastline-waterfront-cave-approach-path';
     caveApproach.rotation.x = -Math.PI / 2;
-    caveApproach.position.set(caveX, edgeY + .025, caveZ - 7.8);
+    caveApproach.position.set(caveX, edgeY + .025, caveZ - 7.4);
     caveApproach.receiveShadow = true;
     root.add(caveApproach);
     // Smaller loose stones and hardy coastal plants frame the route, never the doorway.
@@ -900,41 +916,40 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     }
     caveRubble.instanceMatrix.needsUpdate=true; cavePlants.instanceMatrix.needsUpdate=true;
     caveRubble.castShadow=false; cavePlants.castShadow=false; root.add(caveRubble,cavePlants);
-    // Rough boulder shoulders form a cave opening with enough clear width to walk through.
-    const cave = new THREE.Group(); cave.name = 'coastline-electric-lemonade-cave-mouth';
-    const rockMat = material(0x292c2b, .99), rockLight = material(0x41413a, .99), caveBlack = new THREE.MeshBasicMaterial({ color: 0x010203 });
-    const boulders = [
-      [-7, 1.4, -1.4, 5.6, 4.2, 4.2], [-5.5, 4.4, -.4, 5.6, 3.5, 4.0],
-      [7, 1.4, -1.4, 5.6, 4.2, 4.2], [5.5, 4.4, -.4, 5.6, 3.5, 4.0],
-      [0, 6.3, -.65, 9.4, 3.2, 4.5], [-9.2, 3.0, -3.2, 3.4, 5.6, 4.2],
-      [9.2, 3.0, -3.2, 3.4, 5.6, 4.2]
-    ];
-    for (let i = 0; i < boulders.length; i++) {
-      const [dx, y, dz, sx, sy, sz] = boulders[i];
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), i % 3 ? rockMat : rockLight);
-      rock.name = i === 1 ? 'coastline-waterfront-cave-shoulder-left' : i === 3 ? 'coastline-waterfront-cave-shoulder-right' : i === 4 ? 'coastline-waterfront-cave-arch-cap' : `coastline-waterfront-cave-rock-${i}`;
-      rock.position.set(caveX + dx, edgeY + y, caveZ - dz); rock.scale.set(sx / 2, sy / 2, sz / 2); if (i === 1 || i === 3 || i === 4) rock.rotation.set(0, 0, 0); else rock.rotation.set(i * .11, i * .37, i * .08); rock.castShadow = true; rock.receiveShadow = true; cave.add(rock);
-    }
-    const entrancePillarGeometry = new THREE.DodecahedronGeometry(1, 1);
+    // The portal frame is seated against the mountain shell's front face.
+    // The arch and jamb backs terminate exactly at cavePortalZ, so there is no
+    // visible rock lip or detached stone trim at the entrance.
+    const cave = new THREE.Group();
+    cave.name = 'coastline-electric-lemonade-cave-mouth';
+    const rockLight = material(0x696b5d, .99);
+    const entrancePillarGeometry = new THREE.BoxGeometry(.5, 2.28, .56);
     for (const side of [-1, 1]) {
       const pillar = new THREE.Mesh(entrancePillarGeometry, rockLight);
       pillar.name = side < 0 ? 'coastline-waterfront-cave-entrance-pillar-left' : 'coastline-waterfront-cave-entrance-pillar-right';
-      pillar.position.set(caveX + side * 2.2, edgeY + 1.12, caveZ - 1.6);
-      pillar.scale.set(.46, 1.18, .58);
-      pillar.castShadow = true; pillar.receiveShadow = true; cave.add(pillar);
+      pillar.position.set(caveX + side * 2.2, edgeY + 1.14, cavePortalZ - .28);
+      pillar.castShadow = true;
+      pillar.receiveShadow = true;
+      cave.add(pillar);
     }
-    const entranceArch = new THREE.Mesh(new THREE.TorusGeometry(2.25, .48, 6, 16, Math.PI), rockLight);
+    const entranceArch = new THREE.Mesh(new THREE.TorusGeometry(2.35, .4, 8, 24, Math.PI), rockLight);
     entranceArch.name = 'coastline-waterfront-cave-entrance-arch';
-    entranceArch.position.set(caveX, edgeY + 2.28, caveZ - 1.6);
-    entranceArch.castShadow = true; entranceArch.receiveShadow = true; cave.add(entranceArch);
-    const darkness = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9), new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide }));
-    darkness.name = 'coastline-electric-lemonade-cave-dark-opening'; darkness.position.set(caveX, edgeY + 2.2, caveZ - 1.1); cave.add(darkness);
+    entranceArch.position.set(caveX, edgeY + 2.28, cavePortalZ - .4);
+    entranceArch.castShadow = true;
+    entranceArch.receiveShadow = true;
+    cave.add(entranceArch);
+    const darkness = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.9, 4.23),
+      new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide })
+    );
+    darkness.name = 'coastline-electric-lemonade-cave-dark-opening';
+    darkness.position.set(caveX, edgeY + 2.1, cavePortalZ + .06);
+    cave.add(darkness);
     // Keep the cave's absolute-coordinate geometry in the island root. The arch and pillars share the collision portal plane at caveZ - 1.6; translating the entire group would desynchronize the rocks from their colliders.
     root.add(cave);
     // The same explicit cave collider contract is used by foot and vehicle collision.
     // Only the doorway corridor remains traversable; mountain sides and rear are solid.
     colliders.push(...getCoastlineCaveColliders(caveX, caveZ));
-    root.userData.coastlineElectricLemonade = {
+    root.userData.coastlineCavePortalContract = { planeZ: cavePortalZ, openingWidth: 3.9, openingHeight: 4.23, mountainDepth: 16 };\n    root.userData.coastlineElectricLemonade = {
       stand: { x: standX, z: standZ + 2.4, radius: 3.2 },
       cave: { x: caveX, z: caveZ - 2.5, radius: 3.0 },
     };
