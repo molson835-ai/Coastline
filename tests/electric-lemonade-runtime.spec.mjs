@@ -54,3 +54,33 @@ test('dungeon remains dark without a purchased glow and blocks an on-foot route 
   });
   expect(result).toEqual({ world: 'electric-lemonade-dungeon', glow: false, light: 0, sky: false, blocked: true });
 });
+
+test('Waterfront cave side loop is traversable and its discovery is free without Electric Lemonade', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '0'));
+  await enterWaterfront(page);
+  const result = await page.evaluate(async () => {
+    const test = window.__coastlineTest;
+    await window.__coastlineElectricLemonade.interact();
+    const route = {
+      main: test.buildingBlocked(520, 560, .45),
+      side: test.buildingBlocked(531, 560, .45),
+      junction: test.buildingBlocked(526, 552, .45),
+      divider: test.buildingBlocked(526, 560, .45),
+    };
+    test.setWalkPosition(526, 552, 0);
+    test.interact();
+    const afterSeam = test.waterfrontCaveState();
+    test.setWalkPosition(531, 565, 0);
+    test.interact();
+    const afterDiscovery = test.waterfrontCaveState();
+    return { route, afterSeam, afterDiscovery, balance: test.state().cashBalance, glow: window.__coastlineElectricLemonade.state().glowActive };
+  });
+  expect(result.route).toEqual({ main: false, side: false, junction: false, divider: true });
+  expect(result.afterSeam.availableStages).toEqual(['hidden-watercourse']);
+  expect(result.afterSeam.completedStages).toEqual(['mineral-seam']);
+  expect(result.afterDiscovery.availableStages).toEqual([]);
+  expect(result.afterDiscovery.completedStages).toEqual(['mineral-seam', 'hidden-watercourse']);
+  expect(result.afterDiscovery.fieldNoteFound).toBe(true);
+  expect(result.balance).toBe(0);
+  expect(result.glow).toBe(false);
+});
