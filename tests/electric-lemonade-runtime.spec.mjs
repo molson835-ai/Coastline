@@ -10,10 +10,24 @@ async function enterWaterfront(page) {
   });
 }
 
-test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow ends on CTM exit', async ({ page }) => {
+async function enterCaveAutomatically(page) {
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 541, 0));
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 543, Math.PI));
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('electric-lemonade-dungeon');
+}
+
+async function exitCaveAutomatically(page) {
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 544, Math.PI));
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 541, 0));
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('waterfront');
+}
+
+test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow ends on automatic CTM exit', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '25'));
   await enterWaterfront(page);
-  const result = await page.evaluate(async () => {
+  const purchase = await page.evaluate(async () => {
     const test = window.__coastlineTest;
     test.setWalkPosition(520, 531.5, Math.PI);
     const canBuy = window.__coastlineElectricLemonade.canUse();
@@ -21,33 +35,34 @@ test('Electric Lemonade charges exactly 10 CB, illuminates the dungeon, and glow
     await window.__coastlineElectricLemonade.interact();
     document.querySelector('#coastlineLemonadeBuy')?.click();
     const afterPurchase = window.__coastlineElectricLemonade.state();
-    test.setWalkPosition(520, 542.5, 0);
-    await window.__coastlineElectricLemonade.interact();
-    const inDungeon = window.__coastlineTransitionTest.status().activeWorldId;
-    const lit = test.electricLemonadeVisualState();
-    test.setWalkPosition(524, 568, 0);
-    await window.__coastlineElectricLemonade.interact();
-    const boots = window.__coastlineElectricLemonade.state();
-    test.setWalkPosition(520, 542.5, Math.PI);
-    await window.__coastlineElectricLemonade.interact();
-    const exited = window.__coastlineElectricLemonade.state();
-    const afterExitVisual = test.electricLemonadeVisualState();
-    return { canBuy, before, balance: afterPurchase.balance, glowPurchased: afterPurchase.glowPurchased, inDungeon, glowInDungeon: lit.auraVisible && lit.playerLightIntensity > 0 && !lit.skyVisible, boots: boots.rocketBootsActive, exitedWorld: afterExitVisual.world, glowAfterExit: exited.glowActive, bootsAfterExit: exited.rocketBootsActive, skyRestored: afterExitVisual.skyVisible };
+    return { canBuy, before, balance: afterPurchase.balance, glowPurchased: afterPurchase.glowPurchased };
   });
-  expect(result).toEqual({
-    canBuy: true, before: 25, balance: 15, glowPurchased: true,
-    inDungeon: 'electric-lemonade-dungeon', glowInDungeon: true,
-    boots: true, exitedWorld: 'waterfront', glowAfterExit: false,
-    bootsAfterExit: true, skyRestored: true,
+  expect(purchase).toEqual({ canBuy: true, before: 25, balance: 15, glowPurchased: true });
+  await enterCaveAutomatically(page);
+  const lit = await page.evaluate(() => window.__coastlineTest.electricLemonadeVisualState());
+  expect(lit.auraVisible && lit.playerLightIntensity > 0 && !lit.skyVisible).toBe(true);
+  await page.evaluate(async () => {
+    window.__coastlineTest.setWalkPosition(524, 568, 0);
+    await window.__coastlineElectricLemonade.interact();
   });
+  const boots = await page.evaluate(() => window.__coastlineElectricLemonade.state());
+  await exitCaveAutomatically(page);
+  const exited = await page.evaluate(() => ({
+    state: window.__coastlineElectricLemonade.state(),
+    visual: window.__coastlineTest.electricLemonadeVisualState(),
+  }));
+  expect(boots.rocketBootsActive).toBe(true);
+  expect(exited.visual.world).toBe('waterfront');
+  expect(exited.state.glowActive).toBe(false);
+  expect(exited.state.rocketBootsActive).toBe(true);
+  expect(exited.visual.skyVisible).toBe(true);
 });
 
 test('dungeon remains dark without a purchased glow and blocks an on-foot route through the walls', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '0'));
   await enterWaterfront(page);
-  const result = await page.evaluate(async () => {
-    window.__coastlineTest.setWalkPosition(520, 542.5, 0);
-    await window.__coastlineElectricLemonade.interact();
+  await enterCaveAutomatically(page);
+  const result = await page.evaluate(() => {
     const visual = window.__coastlineTest.electricLemonadeVisualState();
     const blocked = window.__coastlineTest.buildingBlocked(504.5, 558, .45);
     return { world: visual.world, glow: visual.auraVisible, light: visual.playerLightIntensity, sky: visual.skyVisible, blocked };
@@ -58,10 +73,9 @@ test('dungeon remains dark without a purchased glow and blocks an on-foot route 
 test('Waterfront cave side loop is traversable and its discovery is free without Electric Lemonade', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('coastline-cash-balance-v1', '0'));
   await enterWaterfront(page);
+  await enterCaveAutomatically(page);
   const result = await page.evaluate(async () => {
     const test = window.__coastlineTest;
-    test.setWalkPosition(520, 542.5, 0);
-    await window.__coastlineElectricLemonade.interact();
     const route = {
       main: test.buildingBlocked(520, 560, .45),
       side: test.buildingBlocked(531, 560, .45),
