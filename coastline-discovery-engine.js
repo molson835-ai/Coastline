@@ -74,6 +74,14 @@ export const DISCOVERY_CATALOG = Object.freeze([
     anchor: { x: -620, z: -100 },
     note: 'The viewfinder frames the road, the tree line, and the distant roofs. A pencilled note says: “It all looks different when you stop for a minute.”',
   }),
+
+  freezeEntry({
+    id: 'waterfront-hidden-watercourse', title: 'The Watercourse Behind the Stone', visual: 'mineral-seam', region: 'waterfront',
+    placeable: false, anchor: { x: 520, z: 560 },
+    note: 'A narrow seam in the rock opened onto a hidden watercourse. The air was cool and carried the sound of water through stone; the passage curved back toward the deeper chamber, as if the cave had kept a second route out of sight.',
+    secretStage: { secretId: 'waterfront-cave', stageId: 'hidden-watercourse', action: { type: 'discover', targetId: 'waterfront-hidden-watercourse' } },
+  }),
+
 ]);
 
 function hashText(value) {
@@ -110,7 +118,7 @@ export function chooseDiscoveryPlacements({
   const spokes = 24;
 
   for (const entry of DISCOVERY_CATALOG) {
-    if (entry.secretReward) continue;
+    if (entry.secretReward || entry.placeable === false) continue;
     const rotation = seededUnit(seed, `${entry.id}:angle`) * Math.PI * 2;
     let accepted = null;
 

@@ -15,12 +15,12 @@ const worldModel = {
   },
 };
 
-test('catalogue contains twelve unique entries, including two gated mysteries and one non-placeable reward', () => {
-  assert.equal(DISCOVERY_CATALOG.length, 12);
-  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 12);
+test('catalogue contains thirteen unique entries, including two gated mysteries and two non-placeable rewards', () => {
+  assert.equal(DISCOVERY_CATALOG.length, 13);
+  assert.equal(new Set(DISCOVERY_CATALOG.map(item => item.id)).size, 13);
   for (const item of DISCOVERY_CATALOG) {
     assert.ok(item.id && item.title && item.note && item.visual);
-    assert.equal(item.region, 'countryside');
+    assert.ok(['countryside', 'waterfront'].includes(item.region));
     assert.ok(Number.isFinite(item.anchor.x) && Number.isFinite(item.anchor.z));
     assert.deepEqual(item.requires, []);
   }
@@ -75,4 +75,18 @@ test('placement fails closed when every candidate is blocked', () => {
 
 test('placement fails closed when the world model is incomplete', () => {
   assert.deepEqual(chooseDiscoveryPlacements({ seed: 'no-world', worldModel: {}, isBlocked: () => false }), []);
+});
+
+test('Waterfront cave Field Notes entry is gated, non-placeable, and uses the stable cave stage', () => {
+  const entry = DISCOVERY_CATALOG.find(item => item.id === 'waterfront-hidden-watercourse');
+  assert.ok(entry, 'expected a Waterfront cave Field Notes entry');
+  assert.equal(entry.region, 'waterfront');
+  assert.equal(entry.placeable, false);
+  assert.deepEqual(entry.secretStage, {
+    secretId: 'waterfront-cave',
+    stageId: 'hidden-watercourse',
+    action: { type: 'discover', targetId: 'waterfront-hidden-watercourse' },
+  });
+  const placements = chooseDiscoveryPlacements({ seed: 'waterfront-cave-test', worldModel, isBlocked: () => false });
+  assert.equal(placements.some(site => site.id === entry.id), false);
 });

@@ -463,29 +463,44 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     add('electric-dungeon-ceiling',520,floorY+8.2,558,32,.4,44,wallMat);
     add('electric-dungeon-entry-left',511,floorY+2.2,538,.5,4.4,.5,wallMat,true);
     add('electric-dungeon-entry-right',529,floorY+2.2,538,.5,4.4,.5,wallMat,true);
-    // Walkable branching labyrinth: offset wall runs create bends, side routes and
-    // dead ends with enough clearance for the player capsule. The entry and boot alcove
-    // remain connected; all wall segments are collidable rather than visual-only.
-    const mazeWall=(name,x,z,w,d)=>add(name,x,floorY+2.1,z,w,4.2,d,rockMat,true);
-    mazeWall('electric-dungeon-maze-west-first',513.5,548,11.5,.7);
-    mazeWall('electric-dungeon-maze-east-first',529.5,548,9.5,.7);
-    mazeWall('electric-dungeon-maze-northwest-turn',520,553,.7,8.5);
-    mazeWall('electric-dungeon-maze-northeast-turn',530,557,.7,8.5);
-    mazeWall('electric-dungeon-maze-center-crossbar',520,562,10,.7);
-    mazeWall('electric-dungeon-maze-southwest-branch',511.5,568,9.5,.7);
-    mazeWall('electric-dungeon-maze-southeast-branch',530.5,572,9.5,.7);
-    mazeWall('electric-dungeon-maze-dead-end-marker',515,575,.7,4.5);
-    // Distinct stone markers make route choices readable in low light.
-    for(const [name,x,z,r] of [
-      ['west-route-crystal',508.5,553,.8],['central-route-stalagmite',523,556,1.05],
-      ['east-route-crystal',532.5,565,.75],['boot-alcove-stalagmite',519,574,.9]
-    ]){
-      const landmark=new THREE.Mesh(new THREE.ConeGeometry(r,2.4,6),rockMat);
-      landmark.name='electric-dungeon-landmark-'+name;
-      landmark.position.set(x,floorY+1.2,z);landmark.castShadow=true;root.add(landmark);
+    // A broad main passage and a narrower parallel watercourse make a true loop.
+    // The irregular rock rib divides the routes but leaves clear openings at both ends.
+    const caveWall=(name,x,z,w,d)=>add(name,x,floorY+2.1,z,w,4.2,d,rockMat,true);
+    caveWall('electric-dungeon-main-passage-west-rib',514.5,560,.8,25);
+    const divider=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rockMat);
+    divider.name='electric-dungeon-natural-watercourse-divider';
+    divider.position.set(526,floorY+2.65,560);
+    divider.scale.set(.9,3.3,6.2);
+    divider.castShadow=true;divider.receiveShadow=true;root.add(divider);
+    colliders.push({name:'electric-dungeon-natural-watercourse-divider-collider',x:526,z:560,w:1.8,d:12.4});
+    // Low-profile boulders sit outside the two walking lanes and share their visible footprint with collision.
+    for(const [x,z,scale] of [[508.5,549,1.8],[508.5,571,1.8],[532.8,549,1.0],[532.8,575,1.0]]){
+      const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rockMat);
+      rock.name='electric-dungeon-natural-boulder';
+      rock.position.set(x,floorY+scale*.42,z);rock.scale.set(scale,scale*.85,scale*1.15);
+      rock.castShadow=true;rock.receiveShadow=true;root.add(rock);
+      colliders.push({name:'electric-dungeon-natural-boulder-collider',x,z,w:scale*2.05,d:scale*2.25});
     }
-    for(const [x,z,scale] of [[508,549,2.4],[531,551,2.1],[513,563,1.7],[529,574,2.4],[507,572,1.6]]){
-      const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rockMat);rock.name='electric-dungeon-obscuring-rock';rock.position.set(x,floorY+scale*.42,z);rock.scale.set(scale,scale*.85,scale*1.15);rock.castShadow=true;rock.receiveShadow=true;root.add(rock);colliders.push({name:'electric-dungeon-rock-collider',x,z,w:scale*1.25,d:scale*1.35});
+    // A mineral seam and shallow reflected-water patch point toward the side loop.
+    // Their ambient emission remains visible without Electric Lemonade; glow only improves contrast.
+    const mineralMat=new THREE.MeshStandardMaterial({color:0x6b9da2,emissive:0x244f56,emissiveIntensity:.52,roughness:.48,metalness:.12});
+    for(const [y,z,height,width] of [[.9,551.65,1.1,.09],[1.25,552.1,.72,.065],[.55,551.25,.48,.055]]){
+      const streak=new THREE.Mesh(new THREE.BoxGeometry(width,height,.075),mineralMat);
+      streak.name='electric-dungeon-watercourse-mineral-seam';
+      streak.position.set(525.02,floorY+y,z);streak.rotation.z=-.18;root.add(streak);
+    }
+    const reflectedWaterMat=new THREE.MeshStandardMaterial({color:0x315e67,emissive:0x102b32,emissiveIntensity:.32,roughness:.24,metalness:.16,transparent:true,opacity:.78});
+    const reflectedWater=new THREE.Mesh(new THREE.PlaneGeometry(3.1,5.4),reflectedWaterMat);
+    reflectedWater.name='electric-dungeon-hidden-watercourse-reflection';
+    reflectedWater.rotation.x=-Math.PI/2;reflectedWater.position.set(531,floorY+.018,560);root.add(reflectedWater);
+    // Distinct natural stone silhouettes preserve depth cues without turning the cave into a maze.
+    for(const [name,x,z,r] of [
+      ['west-entry-stalagmite',509.5,554,.62],['west-wall-stalagmite',509.5,566,.72]
+    ]){
+      const landmark=new THREE.Mesh(new THREE.ConeGeometry(r,2.1,6),rockMat);
+      landmark.name='electric-dungeon-landmark-'+name;
+      landmark.position.set(x,floorY+1.05,z);landmark.castShadow=true;root.add(landmark);
+      colliders.push({name:'electric-dungeon-landmark-collider',x,z,w:r*2.1,d:r*2.1});
     }
     // A small neon boot pair is partially screened by a dark boulder.
     const bootMat=new THREE.MeshStandardMaterial({color:0x62f5ff,emissive:0x18bcd1,emissiveIntensity:1.8,roughness:.38,metalness:.22});

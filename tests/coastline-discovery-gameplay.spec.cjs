@@ -12,7 +12,7 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
 
   const initial = await page.evaluate(() => window.__coastlineTest.discoveryState());
-  expect(initial.catalogueCount).toBe(12);
+  expect(initial.catalogueCount).toBe(13);
   expect(initial.sites).toHaveLength(11);
   expect(initial.found).toEqual([]);
   expect(initial.sites.every(site => !site.discovered && (site.secretId ? site.visible === (['distant-glimmer', 'odd-marker'].includes(site.stageId)) : site.visible))).toBe(true);
