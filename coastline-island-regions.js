@@ -928,6 +928,8 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     entranceArch.castShadow = true; entranceArch.receiveShadow = true; cave.add(entranceArch);
     const darkness = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9), new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide }));
     darkness.name = 'coastline-electric-lemonade-cave-dark-opening'; darkness.position.set(caveX, edgeY + 2.2, caveZ - 1.1); cave.add(darkness);
+    // The authored collision portal sits at caveZ - 1.6. The visible arch was 3.05 units behind that plane, leaving a gap from the approach path; seat the whole mouth on the portal plane.
+    cave.position.z = -3.05;
     root.add(cave);
     // The same explicit cave collider contract is used by foot and vehicle collision.
     // Only the doorway corridor remains traversable; mountain sides and rear are solid.
