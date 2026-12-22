@@ -81,9 +81,12 @@ test('cave mouth meets its approach path and the dungeon provides a visible walk
       sign: Boolean(sign),
       doorZ: frame?.position.z ?? null,
       leafOpen: leaf?.userData?.coastlineDoorOpen === true,
+      leafWidth: leaf?.geometry?.parameters?.width ?? null,
+      leafDepth: leaf?.geometry?.parameters?.depth ?? null,
+      hingeRotation: leaf?.parent?.rotation?.y ?? null,
     };
   });
-  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 543.4, leafOpen: true });
+  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 543.4, leafOpen: true, leafWidth: 3.6, leafDepth: .16, hingeRotation: Math.PI / 2 });
   await exitCaveAutomatically(page);
   expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('waterfront');
 });
