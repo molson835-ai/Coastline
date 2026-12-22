@@ -731,6 +731,18 @@ function createDiscoveryProp(site){
     box(discoveryMaterials.brass,.12,.2,0,.38,.045,.045);
     box(discoveryMaterials.brass,.27,.15,0,.045,.12,.045);
     box(discoveryMaterials.brass,.03,.15,0,.045,.1,.045);
+  }else if(site.visual==='bell'){
+    const bell=new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,.32,10),discoveryMaterials.brass);
+    bell.position.set(0,.94,0);group.add(bell);
+    addDiscoveryPart(group,discoveryGeometry.ring,discoveryMaterials.brass,0,1.13,0,[1.35,1.35,1.35]);
+    addDiscoveryPart(group,discoveryGeometry.sphere,discoveryMaterials.paper,0,.72,.02,[.07,.07,.07]);
+    box(discoveryMaterials.blue,0,.48,.02,.32,.06,.08);
+    addDiscoveryPart(group,discoveryGeometry.sphere,discoveryMaterials.glow,0,1.28,0,[.055,.055,.055]);
+  }else if(site.visual==='mosaic'){
+    box(discoveryMaterials.wood,0,.08,0,.95,.08,.78);
+    for(const [x,z,mat] of [[-.28,-.12,discoveryMaterials.brass],[0,.12,discoveryMaterials.paper],[.28,-.12,discoveryMaterials.blue]]){
+      addDiscoveryPart(group,discoveryGeometry.sphere,mat,x,.16,z,[.19,.075,.13]);
+    }
   }else if(site.visual==='postcard'){
     box(discoveryMaterials.wood,0,.31,0,.5,.34,.08);
     addDiscoveryPart(group,discoveryGeometry.card,discoveryMaterials.paper,0,.32,.045,[1,1,1]);
