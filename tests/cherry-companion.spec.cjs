@@ -11,7 +11,10 @@ test('Cherry follows the explorer and offers grounded touch-friendly chat', asyn
   await page.locator('#cherryCompanionButton').click();
   await expect(page.locator('#cherryCompanionChat')).toBeVisible();
   await page.locator('[data-cherry-prompt="journal"]').click();
-  await expect(page.locator('.cherry-messages')).toContainText(/haven[’']t made any discoveries yet/i);
+  // World observations can legitimately create journal entries during startup
+  // (for example, a meaningful sunset transition). Accept either an empty
+  // journal or a concrete observation rather than assuming no world events.
+  await expect(page.locator('.cherry-messages')).toContainText(/haven[’']t made any discoveries yet|I noticed .+ around /i);
   await page.locator('[aria-label="Message Cherry"]').fill('hello');
   await page.locator('.cherry-compose button[type="submit"]').click();
   await expect(page.locator('.cherry-messages')).toContainText(/Hi! I’m Cherry/);
