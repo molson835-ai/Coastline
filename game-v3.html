@@ -199,12 +199,20 @@ const gridRoadCoordinates=[...CITY_ROAD_COORDINATES];
 const nearestCityRoadCoordinate=value=>gridRoadCoordinates.reduce((best,coordinate)=>Math.abs(coordinate-value)<Math.abs(best-value)?coordinate:best,gridRoadCoordinates[0]);
 const nextCityRoadCoordinate=(value,direction)=>{const candidates=gridRoadCoordinates.filter(coordinate=>direction>0?coordinate>value+.001:coordinate<value-.001);return direction>0?(candidates[0]??null):(candidates[candidates.length-1]??null)};
 const gridRoadWidth=v=>CITY_ROAD_PURPOSES.find(route=>route.coordinate===v)?.width??ROADW;
+const cityBridgeApproachBlend=t=>THREE.MathUtils.smoothstep(t,0,.06);
+const cityBridgeApproachWidth=t=>THREE.MathUtils.lerp(5.2,CITY_BRIDGE_APPROACH.width,cityBridgeApproachBlend(t));
+const cityBridgeApproachOffset=t=>THREE.MathUtils.lerp(.02,.085,cityBridgeApproachBlend(t));
+const cityBridgeApproachGround=(x,z,t)=>THREE.MathUtils.lerp(
+  groundY(CITY_BRIDGE_APPROACH.coordinate,CITY_BRIDGE_APPROACH.start),
+  groundY(x,z),
+  cityBridgeApproachBlend(t)
+);
 function buildCityRoad(route){
   const length=route.end-route.start;
   let geometry,mesh;
   if(route.kind==='bridge-approach'){
     const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(route.coordinate,3.13,route.start),new THREE.Vector3(route.coordinate,3.13,route.end)],false,'catmullrom',.12);
-    geometry=ribbonGeometry(curve,route.width,Math.max(256,Math.ceil(length/2)),.085,true);
+    geometry=ribbonGeometry(curve,cityBridgeApproachWidth,Math.max(256,Math.ceil(length/2)),cityBridgeApproachOffset,cityBridgeApproachGround);
     mesh=new THREE.Mesh(geometry,roadMat);
   }else{
     geometry=route.axis==='north-south'?new THREE.BoxGeometry(route.width,.16,length):new THREE.BoxGeometry(length,.16,route.width);
@@ -250,14 +258,14 @@ function buildGridRoadMarkings(){
 }
 const gridRoadMarkings=buildGridRoadMarkings();
 function buildBridgeApproachMarkings(){
-  const length=CITY_BRIDGE_APPROACH.end-CITY_BRIDGE_APPROACH.start,halfWidth=CITY_BRIDGE_APPROACH.width/2-.55;
+  const length=CITY_BRIDGE_APPROACH.end-CITY_BRIDGE_APPROACH.start;
   const dashGeo=new THREE.BoxGeometry(.16,.035,11),dashCount=Math.ceil(length/30),dashes=new THREE.InstancedMesh(dashGeo,centerStripe,dashCount),dummy=new THREE.Object3D();
-  let index=0;for(let z=CITY_BRIDGE_APPROACH.start+15;z<CITY_BRIDGE_APPROACH.end-8;z+=30){dummy.position.set(CITY_BRIDGE_APPROACH.coordinate,groundY(CITY_BRIDGE_APPROACH.coordinate,z)+.16,z);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(index++,dummy.matrix)}
+  let index=0;for(let z=CITY_BRIDGE_APPROACH.start+15;z<CITY_BRIDGE_APPROACH.end-8;z+=30){const t=(z-CITY_BRIDGE_APPROACH.start)/length,x=CITY_BRIDGE_APPROACH.coordinate;dummy.position.set(x,cityBridgeApproachGround(x,z,t)+cityBridgeApproachOffset(t)+.075,z);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(index++,dummy.matrix)}
   dashes.count=index;dashes.instanceMatrix.needsUpdate=true;dashes.userData.coastlineStaticRoadMarkings=true;protectRoadLayer(dashes);
   const edges=[];
   for(const side of [-1,1]){
-    const x=CITY_BRIDGE_APPROACH.coordinate+side*halfWidth,points=[];
-    for(let z=CITY_BRIDGE_APPROACH.start;z<=CITY_BRIDGE_APPROACH.end;z+=8)points.push(new THREE.Vector3(x,groundY(x,z)+.18,z));
+    const points=[];
+    for(let z=CITY_BRIDGE_APPROACH.start;z<=CITY_BRIDGE_APPROACH.end;z+=8){const t=(z-CITY_BRIDGE_APPROACH.start)/length,x=CITY_BRIDGE_APPROACH.coordinate+side*(cityBridgeApproachWidth(t)/2-.55);points.push(new THREE.Vector3(x,cityBridgeApproachGround(x,z,t)+cityBridgeApproachOffset(t)+.085,z))}
     const edgeCurve=new THREE.CatmullRomCurve3(points,false,'catmullrom',.12),edge=new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,Math.ceil(length/8),.055,4,false),edgeStripe);
     protectRoadLayer(edge);edges.push(edge);scene.add(edge);
   }
@@ -295,7 +303,7 @@ buildStreetDetails();
 function regionalCurve(points,y=3.18){return new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,y,z)),false,'catmullrom',.12)}
 function ribbonGeometry(curve,width,segments=100,yOffset=0,followTerrain=false){
  const positions=[],indices=[];
- for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPoint(t),tan=curve.getTangent(t);const len=Math.hypot(tan.x,tan.z)||1,nx=-tan.z/len,nz=tan.x/len;const lx=p.x+nx*width/2,lz=p.z+nz*width/2,rx=p.x-nx*width/2,rz=p.z-nz*width/2;const ly=followTerrain?groundY(lx,lz)+yOffset:p.y+yOffset,ry=followTerrain?groundY(rx,rz)+yOffset:p.y+yOffset;positions.push(lx,ly,lz,rx,ry,rz);if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d)}}
+ for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPoint(t),tan=curve.getTangent(t),sampleWidth=typeof width==='function'?width(t):width,offsetAt=(x,z)=>typeof yOffset==='function'?yOffset(x,z,t):yOffset,terrainAt=(x,z)=>typeof followTerrain==='function'?followTerrain(x,z,t):groundY(x,z);const len=Math.hypot(tan.x,tan.z)||1,nx=-tan.z/len,nz=tan.x/len;const lx=p.x+nx*sampleWidth/2,lz=p.z+nz*sampleWidth/2,rx=p.x-nx*sampleWidth/2,rz=p.z-nz*sampleWidth/2;const ly=followTerrain?terrainAt(lx,lz)+offsetAt(lx,lz):p.y+offsetAt(lx,lz),ry=followTerrain?terrainAt(rx,rz)+offsetAt(rx,rz):p.y+offsetAt(rx,rz);positions.push(lx,ly,lz,rx,ry,rz);if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d)}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
 function buildRegionalRoads(){
