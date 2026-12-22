@@ -107,6 +107,7 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.doesNotMatch(loader, /loadWarhorseFromArchive|Warhorse_Lite_v1\.0\.0\.zip/);
   assert.match(loader, /__COASTLINE_WARHORSE_ASSET_AVAILABLE__ === true/);
   assert.match(packageBuilder, /window\.__COASTLINE_PACKAGED_ASSETS__=true/);
+  assert.doesNotMatch(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/, 'retired cave asset must not be shipped in the mobile package');
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.license, 'CC0');
   assert.match(transitions, /coastlineWildlifeAssets\?\.attachWorld/);
   assert.match(transitions, /coastlineWildlifeAssets\?\.detachWorld/);
