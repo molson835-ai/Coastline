@@ -98,6 +98,8 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   sprite.position.set(follow.x, 1.24, follow.z);
   sprite.renderOrder = 12;
   sprite.userData.isCherryCompanion = true;
+  // Generic gameplay raycasters may not carry a camera; Cherry is decorative, never a pick target.
+  sprite.raycast = () => {};
   avatar.add(sprite);
 
   const style = element(documentRef, 'style');
