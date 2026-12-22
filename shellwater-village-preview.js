@@ -30,10 +30,10 @@ sun.castShadow = !lowPower;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
-const ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 250), basic(palette.deepLagoon));
-ocean.rotation.x = -Math.PI / 2; ocean.position.y = -2.2; scene.add(ocean);
+const outdoorRoot = new THREE.Group(); outdoorRoot.name = 'shellwater-outdoor-world'; scene.add(outdoorRoot);\nconst ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 250), basic(palette.deepLagoon));
+ocean.rotation.x = -Math.PI / 2; ocean.position.y = -2.2; outdoorRoot.add(ocean);
 const land = new THREE.Mesh(new THREE.PlaneGeometry(district.bounds.width, district.bounds.depth), material('#a7d99d'));
-land.rotation.x = -Math.PI / 2; land.position.y = -.15; scene.add(land);
+land.rotation.x = -Math.PI / 2; land.position.y = -.15; outdoorRoot.add(land);
 
 const pathMaterials = {
   timber: material('#dcae83'), stone: material(palette.seaFoam),
@@ -48,11 +48,11 @@ for (const edge of district.routes.edges) {
   path.rotation.y = Math.atan2(dx, dz);
   path.receiveShadow = true;
   path.userData.routeId = edge.id;
-  scene.add(path);
+  outdoorRoot.add(path);
 }
 for (const node of district.routes.nodes) {
   const tile = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, .12, 8), material('#fff0d5'));
-  tile.position.set(node.x, .02, node.z); scene.add(tile);
+  tile.position.set(node.x, .02, node.z); outdoorRoot.add(tile);
 }
 
 const buildings = [];
@@ -84,23 +84,23 @@ district.buildings.forEach((site, index) => {
   const signTexture = new THREE.CanvasTexture(signCanvas); signTexture.magFilter = THREE.NearestFilter; signTexture.minFilter = THREE.NearestFilter; signTexture.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(site.width * .8, 11), 2.4), new THREE.MeshBasicMaterial({ map: signTexture, side: THREE.DoubleSide }));
   sign.position.set(0, Math.min(site.height - 1, 5), site.depth / 2 + .2); group.add(sign);
-  scene.add(group);
+  outdoorRoot.add(group);
   buildings.push({ ...site, group, signTexture, doorX: site.x, doorZ: site.z + site.depth / 2 + 2.1, interior: false });
 });
 
 function addTree(x, z, size = 1) {
   const trunk = new THREE.Mesh(new THREE.BoxGeometry(.65 * size, 2.1 * size, .65 * size), material('#9a684f'));
-  trunk.position.set(x, 1.05 * size, z); scene.add(trunk);
+  trunk.position.set(x, 1.05 * size, z); outdoorRoot.add(trunk);
   const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0 * size, 0), material('#69ad83'));
-  crown.position.set(x, 3.1 * size, z); crown.scale.set(1.1, .9, 1); crown.castShadow = true; scene.add(crown);
+  crown.position.set(x, 3.1 * size, z); crown.scale.set(1.1, .9, 1); crown.castShadow = true; outdoorRoot.add(crown);
   const bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(.75 * size, 0), material('#ff9fbd'));
-  bloom.position.set(x + .85 * size, 3.45 * size, z + .2 * size); scene.add(bloom);
+  bloom.position.set(x + .85 * size, 3.45 * size, z + .2 * size); outdoorRoot.add(bloom);
 }
 [[-82,-48],[-78,-36],[78,-48],[82,-28],[65,70],[42,68],[-12,70],[-84,4]].forEach(([x,z],i)=>addTree(x,z,.72+(i%3)*.12));
 
 function addFlower(x, z, petal) {
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(.12, .9, .12), material('#69ad83')); stem.position.set(x, .45, z); scene.add(stem);
-  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(.48, 0), material(petal)); head.position.set(x, 1, z); scene.add(head);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(.12, .9, .12), material('#69ad83')); stem.position.set(x, .45, z); outdoorRoot.add(stem);
+  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(.48, 0), material(petal)); head.position.set(x, 1, z); outdoorRoot.add(head);
 }
 for (let i = 0; i < 26; i++) {
   const x = -5 + (i % 7) * 2.1, z = 34 + Math.floor(i / 7) * 2.3;
@@ -111,18 +111,56 @@ const lampMaterial = new THREE.MeshBasicMaterial({ color: color('#ffe6a6') });
 for (const nodeId of ['boardwalk','shell-square','main-street','garden-lane','old-quarter']) {
   const node = nodeById.get(nodeId);
   const pole = new THREE.Mesh(new THREE.BoxGeometry(.22, 3.2, .22), material(palette.inkBerry));
-  pole.position.set(node.x + 4.4, 1.6, node.z); scene.add(pole);
+  pole.position.set(node.x + 4.4, 1.6, node.z); outdoorRoot.add(pole);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(.55, 6, 5), lampMaterial);
-  lamp.position.set(node.x + 4.4, 3.4, node.z); scene.add(lamp);
+  lamp.position.set(node.x + 4.4, 3.4, node.z); outdoorRoot.add(lamp);
 }
 
 const discoveryMeshes = new Map();
 for (const item of district.discoveries) {
   const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.7, 0), new THREE.MeshBasicMaterial({ color: color(palette.buttercream) }));
-  gem.position.set(item.x, 1.25, item.z); gem.name = 'discovery-' + item.id; scene.add(gem);
-  const glow = new THREE.PointLight(color(palette.shellPink), .8, 6); glow.position.copy(gem.position); scene.add(glow);
+  gem.position.set(item.x, 1.25, item.z); gem.name = 'discovery-' + item.id; outdoorRoot.add(gem);
+  const glow = new THREE.PointLight(color(palette.shellPink), .8, 6); glow.position.copy(gem.position); outdoorRoot.add(glow);
   discoveryMeshes.set(item.id, { gem, glow, found: false, data: item });
 }
+
+const interiorRoot = new THREE.Group();
+interiorRoot.name = 'shellwater-pearl-cafe-interior';
+interiorRoot.visible = false;
+const interiorFloor = new THREE.Mesh(new THREE.BoxGeometry(16, .35, 12), material('#f4d8a0'));
+interiorFloor.position.y = -.2; interiorRoot.add(interiorFloor);
+const wallMaterial = material('#fff0d5');
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 6, .35), wallMaterial);
+backWall.position.set(0, 3, -6); interiorRoot.add(backWall);
+for (const side of [-1, 1]) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(.35, 6, 12), wallMaterial);
+  wall.position.set(side * 8, 3, 0); interiorRoot.add(wall);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(.65, 3.4, 4.8), material('#9a684f'));
+  shelf.position.set(side * 6.8, 1.8, -1.8); interiorRoot.add(shelf);
+  for (let level = 0; level < 3; level++) for (let jar = 0; jar < 3; jar++) {
+    const item = new THREE.Mesh(new THREE.BoxGeometry(.55, .65, .55), material(jar % 2 ? palette.seaGlass : palette.shellPink));
+    item.position.set(side * 6.25, .8 + level * 1.05, -3.6 + jar * 1.45); interiorRoot.add(item);
+  }
+}
+const counter = new THREE.Mesh(new THREE.BoxGeometry(7, 1.3, 1.3), material('#9a684f'));
+counter.position.set(0, .65, -3.8); interiorRoot.add(counter);
+const counterTop = new THREE.Mesh(new THREE.BoxGeometry(7.3, .18, 1.5), material(palette.coralPop));
+counterTop.position.set(0, 1.38, -3.8); interiorRoot.add(counterTop);
+const table = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, .2, 8), material(palette.buttercream));
+table.position.set(0, 1.25, 2); interiorRoot.add(table);
+const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, 1.25, 6), material('#9a684f'));
+tableLeg.position.set(0, .62, 2); interiorRoot.add(tableLeg);
+for (const x of [-1.7, 1.7]) {
+  const stool = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, .28, 8), material(palette.shellPink));
+  stool.position.set(x, .85, 2); interiorRoot.add(stool);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.12, .15, .8, 5), material('#9a684f'));
+  leg.position.set(x, .4, 2); interiorRoot.add(leg);
+}
+const windowGlow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.5), new THREE.MeshBasicMaterial({ color: color('#b9e8e1') }));
+windowGlow.position.set(0, 3.7, -5.78); interiorRoot.add(windowGlow);
+const interiorSign = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.1), new THREE.MeshBasicMaterial({ color: color(palette.shellPink) }));
+interiorSign.position.set(0, 5.1, -5.78); interiorRoot.add(interiorSign);
+scene.add(interiorRoot);
 
 const playerCanvas = document.createElement('canvas'); playerCanvas.width = 16; playerCanvas.height = 24;
 const px = playerCanvas.getContext('2d'); px.imageSmoothingEnabled = false;
@@ -132,8 +170,8 @@ pixel(6,7,4,1,'#ff9fbd'); pixel(3,9,10,7,'#73cbd0'); pixel(2,10,2,5,'#49364f'); 
 pixel(4,16,3,6,'#49364f'); pixel(9,16,3,6,'#49364f'); pixel(3,21,4,2,'#ffe6a6'); pixel(9,21,4,2,'#ffe6a6');
 const playerTexture = new THREE.CanvasTexture(playerCanvas); playerTexture.magFilter = THREE.NearestFilter; playerTexture.minFilter = THREE.NearestFilter; playerTexture.colorSpace = THREE.SRGBColorSpace;
 const player = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.2), new THREE.MeshBasicMaterial({ map: playerTexture, transparent: true, side: THREE.DoubleSide }));
-player.position.set(0, 1.6, -70); scene.add(player);
-const playerState = { x: 0, z: -70, speed: 12, discovered: [], inside: null };
+player.position.set(0, 1.6, -70); outdoorRoot.add(player);
+const playerState = { x: 0, z: -70, speed: 12, discovered: [], inside: null, returnPosition: null };
 const keys = new Set();
 const directions = new Set();
 const toast = document.getElementById('toast');
@@ -161,17 +199,34 @@ function interact() {
   const building = nearestBuilding();
   if (building && building.distance <= 5.5) {
     playerState.inside = building.item.id;
-    document.getElementById('interior-title').textContent = building.item.name;
-    document.getElementById('interior-copy').textContent = 'A cozy little ' + building.item.kind + ' in Shellwater Village. This preview uses a simple interior placeholder; the full room will be authored in the next slice.';
-    modal.classList.add('show');
+    playerState.returnPosition = { x: playerState.x, z: playerState.z };
+    outdoorRoot.visible = false;
+    interiorRoot.visible = true;
+    playerState.x = 0; playerState.z = 2.5;
+    player.position.set(0, 1.6, 2.5);
+    announce('Welcome to Pearl Cafe. Have a look around, then press E to head outside.');
+    updateHint();
     return 'entered';
   }
   announce('Nothing close by yet. Try the boardwalk, little shops, or the cove path.');
   return 'nothing';
 }
-function exitInterior() { playerState.inside = null; modal.classList.remove('show'); return 'exited'; }
+function exitInterior() {
+  if (!playerState.inside) return 'outside';
+  playerState.inside = null;
+  interiorRoot.visible = false;
+  outdoorRoot.visible = true;
+  if (playerState.returnPosition) {
+    playerState.x = playerState.returnPosition.x; playerState.z = playerState.returnPosition.z;
+  }
+  playerState.returnPosition = null;
+  player.position.set(playerState.x, 1.6, playerState.z);
+  announce('Back outside in Shellwater Village.');
+  updateHint();
+  return 'exited';
+}
 function updateHint() {
-  if (playerState.inside) hint.textContent = 'Inside ' + playerState.inside;
+  if (playerState.inside) hint.textContent = 'Inside Pearl Cafe · E to leave';
   else {
     const d = nearestBuilding();
     const discovery = [...discoveryMeshes.values()].some(entry => !entry.found && Math.hypot(playerState.x-entry.data.x, playerState.z-entry.data.z) < 5);
@@ -206,16 +261,16 @@ function animate(now) {
   const dt = Math.min(.05, Math.max(0, (now - (animate.last || now)) / 1000)); animate.last = now;
   move(dt);
   const target = new THREE.Vector3(playerState.x, 1.3, playerState.z);
-  camera.position.lerp(new THREE.Vector3(playerState.x + 1, 15, playerState.z + 19), .12);
+  const cameraOffset = playerState.inside ? new THREE.Vector3(0, 8, 13) : new THREE.Vector3(1, 15, 19);\n  camera.position.lerp(new THREE.Vector3(playerState.x + cameraOffset.x, playerState.y || 0 + cameraOffset.y, playerState.z + cameraOffset.z), .12);
   camera.lookAt(target);
-  player.quaternion.copy(camera.quaternion); player.rotateY(Math.PI);
+  player.quaternion.copy(camera.quaternion);
   for (const entry of discoveryMeshes.values()) {
     const distance = Math.hypot(playerState.x-entry.data.x, playerState.z-entry.data.z);
     entry.gem.visible = !entry.found && distance < 18;
     entry.glow.visible = !entry.found && distance < 10;
     if (entry.gem.visible) entry.gem.rotation.y += dt * 1.5;
   }
-  if (performance.now() > toastUntil) toast.classList.remove('show');
+  if (now >= hintRefreshAt) { updateHint(); hintRefreshAt = now + 300; }\n  if (performance.now() > toastUntil) toast.classList.remove('show');
   renderer.render(scene, camera);
 }
 camera.position.set(0, 15, -51); camera.lookAt(0, 0, -70);
