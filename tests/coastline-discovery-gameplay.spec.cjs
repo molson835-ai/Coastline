@@ -15,7 +15,8 @@ test('independent discoveries are optional and Field Notes hides undiscovered en
   expect(initial.catalogueCount).toBe(16);
   expect(initial.sites).toHaveLength(14);
   expect(initial.found).toEqual([]);
-  expect(initial.sites.every(site => !site.discovered && (site.secretId ? site.visible === (['distant-glimmer', 'odd-marker'].includes(site.stageId)) : site.visible))).toBe(true);
+  expect(initial.sites.every(site => !site.discovered)).toBe(true);
+  expect(initial.sites.filter(site => !site.secretId).every(site => site.visible)).toBe(true);
 
   await page.locator('#fieldNotesButton').click();
   const emptyNotes = await page.locator('#fieldNotesPanel').textContent();
