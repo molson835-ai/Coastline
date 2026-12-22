@@ -6,7 +6,7 @@
 export const DOUGLASSVILLE_LAYOUT = Object.freeze({
   name: 'Douglassville, Pennsylvania',
   roads: [
-    { id:'monocacy-creek-road', name:'Monocacy Creek Road', kind:'rural', width:9, destinations:['Creekside Overlook','Monocacy Hill woodland'], points:[[-700,490],[-570,440],[-470,365],[-400,275],[-350,180],[-270,90],[-185,35],[-100,15]] }
+    { id:'monocacy-creek-road', name:'Monocacy Creek Road', kind:'rural', width:9, destinations:['Creekside Overlook','Monocacy Hill woodland'], points:[[-700,490],[-570,440],[-470,365],[-400,275],[-350,180],[-270,90],[-185,35],[-120,0]] }
   ],
   creek: { name:'Monocacy Creek', points:[[-700,520],[-600,445],[-520,365],[-455,275],[-405,190],[-350,115],[-290,70],[-220,48],[-150,42],[-90,20]] },
   river: { name:'Schuylkill River', points:[[-760,-720],[-580,-708],[-400,-718],[-220,-705],[-40,-720],[140,-708],[320,-725],[500,-714],[680,-730],[760,-720]] },
