@@ -80,4 +80,5 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.match(game, /environmentWeather=\['clear'\]/);
   assert.match(game, /const rainCount=0/);
   assert.match(layout, /landmarks:\s*\[\]/);
+  assert.doesNotMatch(game, /parkGround|fieldLineMat/, 'the unserved field landmark outside the compact city must stay removed');
 });
