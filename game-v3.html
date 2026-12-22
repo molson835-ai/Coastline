@@ -554,8 +554,8 @@ function makeRideable(x,z,kind,color=0x247b8a){
     const prop=new THREE.Mesh(new THREE.BoxGeometry(.12,1.5,.12),chrome);prop.position.set(0,1.05,2.55);g.add(prop);
   }
   g.position.set(x,groundY(x,z),z);scene.add(g);
-  const v={g,x,z,heading:kind==='aircraft'?Math.PI/2:0,speed:0,parked:true,drivable:true,occupied:false,ai:false,kind,flightHeight:0};
-  g.rotation.y=v.heading;v.worldEntityId='rideable:'+kind;v.worldX=v.x;v.worldZ=v.z;vehicles.push(v);worldArchitecture.runtime.register({id:v.worldEntityId,type:'vehicle',x:v.x,z:v.z,parked:true,kind:v.kind});return v;
+  const v={g,x,z,heading:kind==='aircraft'?Math.PI/2:0,speed:0,parked:true,drivable:false,occupied:false,ai:false,kind,flightHeight:0};
+  g.visible=false;g.rotation.y=v.heading;v.worldEntityId='rideable:'+kind;v.worldX=v.x;v.worldZ=v.z;vehicles.push(v);worldArchitecture.runtime.register({id:v.worldEntityId,type:'vehicle',x:v.x,z:v.z,parked:true,kind:v.kind});return v;
 }
 makeRideable(-680,100,'bicycle',0x247b8a);
 makeRideable(-650,100,'motorcycle',0xb74638);
