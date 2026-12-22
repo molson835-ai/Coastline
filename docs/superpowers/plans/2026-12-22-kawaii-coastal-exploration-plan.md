@@ -19,12 +19,12 @@ Branch: feat/kawaii-coastal-district-foundation
 - [ ] Add focused unit tests to the engine suite and verify on CI.
 
 ## Phase 2 — Reversible rendered prototype
-- [ ] Audit world-root creation, building factories, collision registration, camera/spawn, and scene disposal.
-- [ ] Add a dedicated preview root/entry point that renders the village from the manifest.
-- [ ] Use original procedural pixel-art geometry/materials; no external assets.
-- [ ] Include one enterable interior and simple interactions.
-- [ ] Preserve mobile touch controls, camera framing, and low-power quality settings.
-- [ ] Add browser test hooks and desktop/mobile screenshots.
+- [x] Audit current scene ownership, building construction, player collision, camera/spawn, and scene separation.
+- [x] Add a dedicated, reversible preview entry point that renders the village from the manifest.
+- [x] Use original procedural chunky geometry, nearest-neighbor pixel textures, and existing toon material helpers; no external assets.
+- [x] Include one enterable 3D cafe interior and simple discovery interactions.
+- [x] Add mobile touch controls, camera framing, and a low-power renderer path.
+- [ ] Add browser test hooks and capture/review desktop/mobile screenshots (test hooks added; screenshots still pending).
 
 ## Phase 3 — Exploration gameplay
 - [ ] Connect discovery pockets to existing discovery/secret graph adapters.
