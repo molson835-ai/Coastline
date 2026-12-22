@@ -78,6 +78,8 @@ test('cave mouth is seated on its portal and dungeon contains a visible open exi
   assert.match(transitions, /coastline-electric-dungeon-exit-sign/);
   assert.match(transitions, /coastlineDoorOpen\s*=\s*true/);
   assert.match(transitions, /position\.set\(520,floorY,543\.4\)/, 'interior exit door must sit on the same plane as the cave mouth');
+  assert.match(transitions, /exitSign\.userData\.coastlineOwnedTextures=\[exitSignTexture\]/);
+  assert.match(transitions, /for\(const texture of data\.coastlineOwnedTextures\|\|\[\]\)texture\.dispose\?\.\(\)/, 'the generated exit-sign texture must be disposed with its streamed world');
 });
 
 test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-owned root lifecycle', async () => {
