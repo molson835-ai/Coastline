@@ -20,4 +20,8 @@ test('city bridge approach road follows the terrain continuously into the bridge
   expect(state.maxGroundOffsetError).toBeLessThan(0.025);
   expect(state.startZ).toBe(-750);
   expect(state.endZ).toBe(-240);
+  expect(state.startWidth).toBeCloseTo(5.2, 1);
+  expect(state.endWidth).toBeCloseTo(9, 1);
+  expect(state.landingSeamError).not.toBeNull();
+  expect(state.landingSeamError).toBeLessThan(0.025);
 });
