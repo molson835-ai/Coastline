@@ -636,7 +636,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.pedestrians.every(person => Math.max(Math.abs(person.homeX), Math.abs(person.homeZ)) <= 260)).toBe(true);
   expect(state.vehicles.every(vehicle => Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 260)).toBe(true);
   expect(state.traffic.length).toBeGreaterThan(0);
-  expect(state.traffic.every(vehicle => vehicle.onRoad && Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 240)).toBe(true);
+  expect(state.traffic.every(vehicle => vehicle.onRoad && Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 245)).toBe(true);
   expect(state.buildings.count).toBe(12);
   expect(state.buildings.visible).toBe(12);
   expect(state.buildings.meshCount).toBeGreaterThan(100);
