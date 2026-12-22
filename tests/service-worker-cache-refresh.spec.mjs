@@ -73,3 +73,18 @@ test('retro-comic renderer module is precached and required for offline startup'
   assert.ok(core.includes("'./coastline-retro-comic.js'"), 'retro-comic module belongs in the static cache');
   assert.ok(required.includes("'./coastline-retro-comic.js'"), 'retro-comic module is required before cache activation');
 });
+
+
+test('Shellwater Village preview and its local modules are required cached assets', async () => {
+  const preview = await readFile(new URL('../shellwater-village-preview.html', import.meta.url), 'utf8');
+  const entry = await readFile(new URL('../shellwater-village-preview.js', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../coastline-sw.js', import.meta.url), 'utf8');
+  assert.match(preview, /src=["']\.\/shellwater-village-preview\.js["']/);
+  for (const path of ['shellwater-village-preview.html', 'shellwater-village-preview.js', 'coastline-kawaii-district.js']) {
+    assert.ok(worker.includes("'./" + path + "'"), path + ' must be in the static cache');
+    const required = worker.match(/const REQUIRED_CORE=\[([\s\S]*?)\];/)?.[1] || '';
+    assert.ok(required.includes("'./" + path + "'"), path + ' must be required before cache activation');
+  }
+  assert.match(entry, /from ['"]\.\/coastline-kawaii-district\.js['"]/);
+  assert.match(entry, /from ['"]\.\/coastline-retro-comic\.js['"]/);
+});
