@@ -151,9 +151,12 @@ test('Homey garage threshold automatically carries cars and mounted horses in bo
     const horse = window.__coastlinePlayer.vehicle?.g;
     let attached = false;
     for (let node = window.__coastlineAvatar.parent; node; node = node.parent) if (node === horse) attached = true;
-    return { mode: window.__coastlinePlayer.mode, kind: window.__coastlinePlayer.vehicle?.kind, attached, visible: horse?.visible };
+    const avatar = window.__coastlineAvatar;
+    const hair = avatar?.getObjectByName('coastline-wardrobe-hair-overlay');
+    const headwear = avatar?.getObjectByName('coastline-wardrobe-headwear-overlay');
+    return { mode: window.__coastlinePlayer.mode, kind: window.__coastlinePlayer.vehicle?.kind, attached, visible: horse?.visible, hairPresent: !!hair, headwearPresent: !!headwear };
   });
-  expect(mounted).toEqual({ mode: 'vehicle', kind: 'horse', attached: true, visible: true });
+  expect(mounted).toEqual({ mode: 'vehicle', kind: 'horse', attached: true, visible: true, hairPresent: true, headwearPresent: false });
   await page.evaluate(() => {
     const horse = window.__coastlinePlayer.vehicle;
     horse.x = 483; horse.z = 490; horse.heading = 0;
