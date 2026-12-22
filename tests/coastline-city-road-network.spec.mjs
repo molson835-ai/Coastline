@@ -64,3 +64,20 @@ test('compact city road module ships in the downloadable package and offline cor
   assert.match(builder, /'coastline-city-road-network\.js'/);
   assert.match(serviceWorker, /'\.\/coastline-city-road-network\.js'/);
 });
+
+test('compact city keeps only functional buildings and a static clear environment', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  const layout = readFileSync(new URL('../douglassville-layout.js', import.meta.url), 'utf8');
+  const sites = game.match(/const CITY_BUILDING_SITES=Object\.freeze\(\[([\s\S]*?)\]\);/);
+  assert.ok(sites, 'the city building roster must remain explicit');
+  const functionalSites = [...sites[1].matchAll(/name:'([^']+)',purpose:'([^']+)'/g)];
+  assert.equal(functionalSites.length, 10, 'only the ten named service destinations belong in the site roster');
+  assert.ok(functionalSites.every(([, name, purpose]) => name && purpose && purpose !== 'exploration'));
+  assert.match(game, /building\(-60,60,79,72,55,'CITY HALL',99,'civic-services'\)/);
+  assert.match(game, /building\(60,-60,72,72,42,'MARINA MARKET',98,'shopping'\)/);
+  assert.match(game, /for\(const b of buildings\)b\.interior=createInterior\(b\)/);
+  assert.match(game, /const rowhomePositions=\[\];\\s*\/\/ Decorative rowhomes are no longer instantiated/);
+  assert.match(game, /environmentWeather=\['clear'\]/);
+  assert.match(game, /const rainCount=0/);
+  assert.match(layout, /landmarks:\s*\[\]/);
+});
