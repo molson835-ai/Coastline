@@ -37,3 +37,15 @@ test('validator rejects disconnected routes, overlapping buildings and out-of-bo
   assert.ok(errors.some(error => /overlap/.test(error)));
   assert.ok(errors.some(error => /outside/.test(error)));
 });
+
+test('live building style selection is deterministic and uses the shared kawaii palette', async () => {
+  const { chooseKawaiiBuildingStyle } = await import('../coastline-kawaii-district.js');
+  const first = chooseKawaiiBuildingStyle('Pearl Cafe', 4);
+  assert.deepEqual(first, chooseKawaiiBuildingStyle('Pearl Cafe', 4));
+  assert.equal(first.styleVersion, KAWAII_COASTAL_STYLE_VERSION);
+  assert.equal(typeof first.facade, 'number');
+  assert.equal(typeof first.roof, 'number');
+  assert.equal(typeof first.accent, 'number');
+  assert.equal(Object.isFrozen(first), true);
+  assert.equal(chooseKawaiiBuildingStyle('Tiny Lighthouse', 4).landmark, true);
+});
