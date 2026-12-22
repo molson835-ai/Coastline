@@ -19,10 +19,14 @@ test('foundation build omits waypoint selection and route drawing', () => {
   assert.doesNotMatch(html, /Waypoint set — follow the cyan route on your map/);
 });
 
-test('removing the map leaves the shared world street grid intact', () => {
+test('removing the map leaves the shared authored road network intact', () => {
   assert.match(worldModel, /roadSpacing = 200/);
-  assert.match(worldModel, /Math\.round\(x\/roadSpacing\)\*roadSpacing/);
-  assert.match(worldModel, /Math\.round\(z\/roadSpacing\)\*roadSpacing/);
+  assert.match(worldModel, /roadCoordinates = null/);
+  assert.match(worldModel, /defaultRoadCoordinates/);
+  assert.match(worldModel, /authoredRoadCoordinates/);
+  assert.match(worldModel, /nearestCoordinate = value => authoredRoadCoordinates\.reduce/);
+  assert.match(worldModel, /withinVertical/);
+  assert.match(worldModel, /withinHorizontal/);
 });
 
 test('foundation phase keeps courier missions and landmark discovery inactive', () => {
