@@ -66,7 +66,7 @@ function paintCherry(canvas, blink = false) {
   if (blink) { pixel(11, 16, 3, 1, eye); pixel(19, 16, 3, 1, eye); }
   else { pixel(11, 15, 2, 4, eye); pixel(19, 15, 2, 4, eye); pixel(11, 15, 1, 1, cream); pixel(19, 15, 1, 1, cream); }
   // Tiny smile and feet.
-  pixel(15, 20, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye);
+  pixel(15, 22, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye);
   pixel(10, 28, 3, 2, outline); pixel(19, 28, 3, 2, outline);
   pixel(11, 28, 2, 1, light); pixel(20, 28, 2, 1, light);
   // Sparkles.
