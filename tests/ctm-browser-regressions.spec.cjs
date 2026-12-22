@@ -660,6 +660,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
     performance: window.__coastlineTest.worldPerformanceState(),
+    renderMetrics: window.__coastlineTest.performanceSnapshot(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
     buildingNames: window.__coastlineTest.buildingRoster().map(building => building.name),
@@ -670,6 +671,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     traffic: window.__coastlineTest.trafficState(),
     rowhomes: window.__coastlineTest.rowhomeState(),
   }));
+  console.log('CITY_RENDER_METRICS', JSON.stringify({ drawCalls: state.renderMetrics.drawCalls, passes: state.renderMetrics.renderPassMetrics, culling: state.renderMetrics.renderCulling, entities: state.renderMetrics.entities }));
   expect(state.environment.weather).toBe('clear');
   expect(state.environment.weatherInterval).toBe(Infinity);
   expect(state.environment.rainParticleCount).toBe(0);
