@@ -368,7 +368,6 @@ building(60,-60,72,72,42,'MARINA MARKET',98,'shopping');
 // Historic display buildings, duplicate infill shops, and decorative fuel pumps were removed.
 // Their old road frontage is no longer part of the active city; the retained road grid
 // links the functional destinations above and joins the named regional routes.
-const parkGround=new THREE.Mesh(new THREE.BoxGeometry(100,.12,72),M(0x49734a,.98));parkGround.position.set(110,groundY(110,410)+.04,410);scene.add(parkGround);const fieldLineMat=M(0xdedfc7,.8);for(const zz of [385,410,435]){const line=new THREE.Mesh(new THREE.BoxGeometry(78,.035,.14),fieldLineMat);line.position.set(110,groundY(110,410)+.12,zz);scene.add(line)}
 const hillMats=[M(0x4b6844,.98),M(0x5a7449,.98),M(0x6d8050,.98)],hillGeo=new THREE.DodecahedronGeometry(1,1);
 for(let i=0;i<16;i++){const hx=-650+(i%7)*28,hz=470+Math.floor(i/7)*34;const mound=new THREE.Mesh(hillGeo,hillMats[i%hillMats.length]);mound.position.set(hx,groundY(hx,hz)+1.5,hz);mound.scale.set(8+(i%3)*3,2.4+(i%4),10+(i%2)*4);scene.add(mound)}
 
