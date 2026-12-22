@@ -116,12 +116,15 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
 
 test('replacement: reaching the real cave threshold invokes the existing CTM and returns coherently', async ({ page }) => {
   await openGame(page, 'replacement-ctm');
-  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(520, 542.5, Math.PI); await window.__coastlineElectricLemonade.interact(); });
+  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(520, 541, Math.PI); });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 544, Math.PI));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
-  const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(inside.mode).toBe('walk');
-  expect(Number.isFinite(inside.position?.x)).toBe(true);
-  await page.evaluate(() => window.__coastlineElectricLemonade.interact());
+  const inside = await page.evaluate(() => ({ player: window.__coastlineTransitionTest.playerState(), door: (() => { const root = window.__coastlineActiveWorldRoot; const frame = root?.getObjectByName('coastline-electric-dungeon-exit-doorway'); const leaf = root?.getObjectByName('coastline-electric-dungeon-exit-door-leaf'); const sign = root?.getObjectByName('coastline-electric-dungeon-exit-sign'); return { frame: Boolean(frame), leaf: Boolean(leaf), sign: Boolean(sign), open: leaf?.userData?.coastlineDoorOpen === true }; })() }));
+  expect(inside.door).toEqual({ frame: true, leaf: true, sign: true, open: true });
+  expect(inside.player.mode).toBe('walk');
+  expect(Number.isFinite(inside.player.position?.x)).toBe(true);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 541, Math.PI));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
   const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(outside.mode).toBe('walk');
