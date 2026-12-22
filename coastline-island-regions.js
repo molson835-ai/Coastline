@@ -851,8 +851,8 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     mountainShape.lineTo(18, 0);
     mountainShape.closePath();
     const portalOpening = new THREE.Path();
-    portalOpening.moveTo(-1.95, 0);
-    portalOpening.lineTo(1.95, 0);
+    portalOpening.moveTo(-1.95, .02);
+    portalOpening.lineTo(1.95, .02);
     portalOpening.lineTo(1.95, 2.28);
     portalOpening.quadraticCurveTo(1.95, 4.23, 0, 4.23);
     portalOpening.quadraticCurveTo(-1.95, 4.23, -1.95, 2.28);
@@ -942,11 +942,11 @@ export function createCoastlineIslandRoot({ THREE, region, groundY = () => 0, ad
     archShape.lineTo(2.35, 0);
     archShape.closePath();
     const archOpening = new THREE.Path();
-    archOpening.moveTo(-1.95, 0);
+    archOpening.moveTo(-1.95, .02);
     archOpening.lineTo(-1.95, 2.28);
     archOpening.quadraticCurveTo(-1.95, 4.23, 0, 4.23);
     archOpening.quadraticCurveTo(1.95, 4.23, 1.95, 2.28);
-    archOpening.lineTo(1.95, 0);
+    archOpening.lineTo(1.95, .02);
     archOpening.closePath();
     archShape.holes.push(archOpening);
     const entranceArch = new THREE.Mesh(
