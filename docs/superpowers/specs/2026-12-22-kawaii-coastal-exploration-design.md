@@ -71,7 +71,7 @@ The previous city street grid was visually oversized for its actual gameplay foo
 
 - Five street coordinates at -240, -120, 0, 120, and 240 form a 480-unit core.
 - Each of the ten block streets terminates at the outer block corners; no street mesh continues hundreds of units beyond the last useful block.
-- The only long city-exit road is the clearly marked approach to the Residential Island bridge. Outside the compact core, the only remaining regional road is Monocacy Creek Road, which leads to the active Creekside Overlook / Monocacy Hill exploration area; boundary dead ends and inactive bypass roads are removed.
+- The only long city-exit road is the clearly marked approach to the Residential Island bridge. Outside the compact core, the only remaining regional road is Monocacy Creek Road, which leads to the active Creekside Overlook / Monocacy Hill exploration area; boundary dead ends, inactive bypass roads, and the non-playable rail corridor are removed.
 - Buildings and parking are moved into the compact footprint while retaining the same twelve functional destinations and their interiors/garage links.
 - Sidewalks, curbs, drains, and road markings are sized from the same compact grid so they do not preserve the old oversized layout.
 - Dynamic weather remains disabled; clear sky/day-night visuals remain.
@@ -82,7 +82,7 @@ Future world expansion should favor separate, smaller islands or districts activ
 
 - All ten city streets have explicit destinations and stop at +/-240.
 - The bridge approach is the only long city-exit road and names Residential Island as its destination; the sole regional road leads to the active Creekside Overlook discovery.
-- The city road coordinates, building positions, sidewalks, and parking remain within the compact hub.
+- The city road coordinates, building positions, sidewalks, parking, street lighting, traffic signals, parked cars, traffic, and pedestrians remain within the compact hub.
 - All twelve functional buildings remain enterable/visible and the three garage sites remain assigned to their intended buildings.
 - Road, node, building, and render counts are exposed to browser regression tests.
 - Service-worker core cache includes the city-road module and uses a bumped cache version.
