@@ -72,7 +72,9 @@ test('cave mouth is seated on its portal and dungeon contains a visible open exi
     read('coastline-island-regions.js'),
     read('coastline-world-transitions.js'),
   ]);
-  assert.match(regions, /cave\.position\.z\s*=\s*-3\.05/, 'visual cave mouth must align with its existing portal jamb/collision plane');
+  assert.match(regions, /pillar\.position\.set\(caveX \+ side \* 2\.2, edgeY \+ 1\.12, caveZ - 1\.6\)/, 'entrance pillars must sit on the portal plane');
+  assert.match(regions, /entranceArch\.position\.set\(caveX, edgeY \+ 2\.28, caveZ - 1\.6\)/, 'arch must sit on the portal plane');
+  assert.doesNotMatch(regions, /cave\.position\.z\s*=/, 'do not translate absolute-coordinate cave geometry away from its colliders');
   assert.match(transitions, /coastline-electric-dungeon-exit-doorway/);
   assert.match(transitions, /coastline-electric-dungeon-exit-door-leaf/);
   assert.match(transitions, /coastline-electric-dungeon-exit-sign/);
