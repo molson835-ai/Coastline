@@ -606,6 +606,13 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.environment.rainParticleCount).toBe(0);
   expect(state.roads.gridRoadCoordinates).toEqual([-400, -200, 0, 200, 400]);
   expect(state.roads.roadHalfLength).toBe(490);
+  expect(state.roads.roadPurposes).toHaveLength(10);
+  expect(state.roads.roadPurposes.every(route => route.purpose && route.destinations.length > 0)).toBe(true);
+  expect(state.buildingNames.every(name => state.roads.roadPurposes.some(route => route.destinations.includes(name)))).toBe(true);
+  expect(state.buildingRoster.every(building => Math.min(
+    ...state.roads.gridRoadCoordinates.map(coordinate => Math.abs(coordinate - building.x)),
+    ...state.roads.gridRoadCoordinates.map(coordinate => Math.abs(coordinate - building.z))
+  ) <= 100)).toBe(true);
   expect(state.buildings.count).toBe(12);
   expect(state.rowhomes.count).toBe(0);
   expect(state.buildingNames).toContain('Auto Works');
