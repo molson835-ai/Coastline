@@ -100,6 +100,55 @@ function installReplacementRuntimeCorrections() {
         node.userData.coastlineReplacementCave = true;
       });
       mouth.add(cave);
+      cave.updateMatrixWorld(true);
+
+      // The source GLB's cave-bearing mountain has a shallow solid face where
+      // the doorway belongs. Measure that face from the actual -Z approach,
+      // then seat a dark arched aperture and its stone trim just in front of it.
+      // World collision/CTM still owns traversal; this overlay makes the visible
+      // opening read as a cave instead of showing the solid back of the mesh.
+      const approachRay = new THREE.Raycaster(
+        new THREE.Vector3(520, floorY + 2.15, 537),
+        new THREE.Vector3(0, 0, 1),
+        0,
+        12
+      );
+      const faceHit = approachRay.intersectObject(caveBearingMesh, false).find(hit => hit.face);
+      if (!faceHit) throw new Error('Replacement cave mountain has no measurable front face for its doorway');
+      const portalZ = faceHit.point.z - 0.08;
+      const portal = new THREE.Group();
+      portal.name = 'coastline-waterfront-cave-portal-overlay';
+      portal.userData.coastlineAlwaysVisible = true;
+      const apertureShape = new THREE.Shape();
+      apertureShape.moveTo(-1.75, 0);
+      apertureShape.lineTo(1.75, 0);
+      apertureShape.lineTo(1.75, 2.15);
+      apertureShape.absarc(0, 2.15, 1.75, 0, Math.PI, false);
+      apertureShape.lineTo(-1.75, 0);
+      const aperture = new THREE.Mesh(
+        new THREE.ShapeGeometry(apertureShape, 18),
+        new THREE.MeshBasicMaterial({ color: 0x010203, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })
+      );
+      aperture.name = 'coastline-waterfront-cave-dark-aperture';
+      aperture.position.set(520, floorY, portalZ);
+      aperture.renderOrder = 12;
+      portal.add(aperture);
+      const portalStone = new THREE.MeshStandardMaterial({ color: 0x343733, roughness: 0.98, flatShading: true });
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.34, 7, 20, Math.PI), portalStone);
+      arch.name = 'coastline-waterfront-cave-portal-arch';
+      arch.position.set(520, floorY + 2.15, portalZ - 0.08);
+      arch.renderOrder = 13;
+      portal.add(arch);
+      for (const side of [-1, 1]) {
+        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.52, 2.15, 0.56), portalStone);
+        jamb.name = side < 0 ? 'coastline-waterfront-cave-portal-left-jamb' : 'coastline-waterfront-cave-portal-right-jamb';
+        jamb.position.set(520 + side * 1.75, floorY + 1.075, portalZ - 0.08);
+        jamb.renderOrder = 13;
+        portal.add(jamb);
+      }
+      mouth.add(portal);
+      root.userData.coastlineCavePortalZ = portalZ;
+      root.userData.coastlineCavePortalOverlay = portal;
       for (const child of fallbackChildren) child.visible = false;
       if (mountain) mountain.visible = false;
       root.userData.coastlineCaveVisualOwner = 'replacement-glb';
