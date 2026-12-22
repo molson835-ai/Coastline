@@ -152,3 +152,29 @@ test('Waterfront cave side loop is traversable and its discovery is free without
   expect(result.balance).toBe(0);
   expect(result.glow).toBe(false);
 });
+
+
+test('waterfront cave uses a single portal-cut mountain shell seated flush to the entrance arch', async ({ page }) => {
+  await enterWaterfront(page);
+  const state = await page.evaluate(() => {
+    const root = window.__coastlineActiveWorldRoot;
+    const mountain = root?.getObjectByName('coastline-waterfront-cave-mountain-shell');
+    const arch = root?.getObjectByName('coastline-waterfront-cave-entrance-arch');
+    const oldMountain = root?.getObjectByName('coastline-waterfront-cave-mountain');
+    return {
+      mountain: Boolean(mountain),
+      geometryType: mountain?.geometry?.type ?? null,
+      depth: mountain?.geometry?.parameters?.depth ?? null,
+      frontZ: mountain?.position?.z ?? null,
+      archZ: arch?.position?.z ?? null,
+      portalHoleCount: mountain?.geometry?.parameters?.shapes?.holes?.length ?? null,
+      oldMountain: Boolean(oldMountain),
+    };
+  });
+  expect(state.mountain).toBe(true);
+  expect(state.geometryType).toBe('ExtrudeGeometry');
+  expect(state.depth).toBeGreaterThan(8);
+  expect(state.frontZ).toBeCloseTo(state.archZ, 3);
+  expect(state.portalHoleCount).toBeGreaterThan(0);
+  expect(state.oldMountain).toBe(false);
+});
