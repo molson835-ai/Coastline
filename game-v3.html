@@ -199,11 +199,16 @@ const gridRoadCoordinates=[...CITY_ROAD_COORDINATES];
 const gridRoadWidth=v=>CITY_ROAD_PURPOSES.find(route=>route.coordinate===v)?.width??ROADW;
 function buildCityRoad(route){
   const length=route.end-route.start;
-  const geometry=route.axis==='north-south'
-    ?new THREE.BoxGeometry(route.width,.16,length)
-    :new THREE.BoxGeometry(length,.16,route.width);
-  const mesh=new THREE.Mesh(geometry,roadMat);
-  mesh.position.set(route.axis==='north-south'?route.coordinate:(route.start+route.end)/2,3.05,route.axis==='north-south'?(route.start+route.end)/2:route.coordinate);
+  let geometry,mesh;
+  if(route.kind==='bridge-approach'){
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(route.coordinate,3.13,route.start),new THREE.Vector3(route.coordinate,3.13,route.end)],false,'catmullrom',.12);
+    geometry=ribbonGeometry(curve,route.width,Math.max(60,Math.ceil(length/5)),.085,true);
+    mesh=new THREE.Mesh(geometry,roadMat);
+  }else{
+    geometry=route.axis==='north-south'?new THREE.BoxGeometry(route.width,.16,length):new THREE.BoxGeometry(length,.16,route.width);
+    mesh=new THREE.Mesh(geometry,roadMat);
+    mesh.position.set(route.axis==='north-south'?route.coordinate:(route.start+route.end)/2,3.05,route.axis==='north-south'?(route.start+route.end)/2:route.coordinate);
+  }
   mesh.receiveShadow=true;mesh.renderOrder=8;scene.add(protectRoadLayer(mesh));return mesh;
 }
 CITY_ROAD_PURPOSES.forEach(buildCityRoad);
@@ -243,13 +248,18 @@ function buildGridRoadMarkings(){
 }
 const gridRoadMarkings=buildGridRoadMarkings();
 function buildBridgeApproachMarkings(){
-  const length=CITY_BRIDGE_APPROACH.end-CITY_BRIDGE_APPROACH.start,mid=(CITY_BRIDGE_APPROACH.start+CITY_BRIDGE_APPROACH.end)/2,halfWidth=CITY_BRIDGE_APPROACH.width/2-.55;
+  const length=CITY_BRIDGE_APPROACH.end-CITY_BRIDGE_APPROACH.start,halfWidth=CITY_BRIDGE_APPROACH.width/2-.55;
   const dashGeo=new THREE.BoxGeometry(.16,.035,11),dashCount=Math.ceil(length/30),dashes=new THREE.InstancedMesh(dashGeo,centerStripe,dashCount),dummy=new THREE.Object3D();
-  let index=0;for(let z=CITY_BRIDGE_APPROACH.start+15;z<CITY_BRIDGE_APPROACH.end-8;z+=30){dummy.position.set(CITY_BRIDGE_APPROACH.coordinate,3.15,z);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(index++,dummy.matrix)}
+  let index=0;for(let z=CITY_BRIDGE_APPROACH.start+15;z<CITY_BRIDGE_APPROACH.end-8;z+=30){dummy.position.set(CITY_BRIDGE_APPROACH.coordinate,groundY(CITY_BRIDGE_APPROACH.coordinate,z)+.16,z);dummy.rotation.set(0,0,0);dummy.updateMatrix();dashes.setMatrixAt(index++,dummy.matrix)}
   dashes.count=index;dashes.instanceMatrix.needsUpdate=true;dashes.userData.coastlineStaticRoadMarkings=true;protectRoadLayer(dashes);
-  const edgeGeo=new THREE.BoxGeometry(.11,.025,length),edges=new THREE.InstancedMesh(edgeGeo,edgeStripe,2);
-  for(const side of [-1,1]){dummy.position.set(CITY_BRIDGE_APPROACH.coordinate+side*halfWidth,3.145,mid);dummy.rotation.set(0,0,0);dummy.updateMatrix();edges.setMatrixAt(side<0?0:1,dummy.matrix)}
-  edges.instanceMatrix.needsUpdate=true;protectRoadLayer(edges);scene.add(dashes,edges);return{dashes,edges};
+  const edges=[];
+  for(const side of [-1,1]){
+    const x=CITY_BRIDGE_APPROACH.coordinate+side*halfWidth,points=[];
+    for(let z=CITY_BRIDGE_APPROACH.start;z<=CITY_BRIDGE_APPROACH.end;z+=8)points.push(new THREE.Vector3(x,groundY(x,z)+.18,z));
+    const edgeCurve=new THREE.CatmullRomCurve3(points,false,'catmullrom',.12),edge=new THREE.Mesh(new THREE.TubeGeometry(edgeCurve,Math.ceil(length/8),.055,4,false),edgeStripe);
+    protectRoadLayer(edge);edges.push(edge);scene.add(edge);
+  }
+  scene.add(dashes);return{dashes,edges};
 }
 const bridgeApproachMarkings=buildBridgeApproachMarkings();
 const streetDetails={sidewalkSegments:0,curbSegments:0,stormDrains:0};
