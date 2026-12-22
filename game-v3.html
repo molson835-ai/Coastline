@@ -50,6 +50,7 @@ import { createCherryCompanionView } from './cherry-companion-view.js';
 import { createSocialRumorEngine } from './social-rumor-engine.js';
 import { createNpcWorldSlice } from './npc-world-slice.js';
 import { createWorldRootRegistry, createCoastlineWorldTransitions } from './coastline-world-transitions.js';
+import { didCrossGarageThreshold } from './coastline-homey-garage.js';
 import { createElectricLemonadeState, isFacingElectricLemonadeVendor } from './coastline-electric-lemonade-adventure.js';
 import { createRenderCuller } from './render-culling.js';
 import { COASTLINE_CAVE_THRESHOLD } from './coastline-island-regions.js';
@@ -1029,8 +1030,8 @@ function refreshElectricLemonadeEffects(){
   const pickup=window.__coastlineElectricDungeonPickup;
   if(pickup)pickup.visible=state.pickupAvailable;
 }
-const electricLemonadePoints={stand:{x:520,z:531.5,radius:3.2},vendor:{x:520,z:528.8,maxDistance:3.2},cave:{...COASTLINE_CAVE_THRESHOLD},exit:{x:520,z:542.5,radius:3.2},boots:{x:524,z:568,radius:2.8}};
-const electricLemonadeNear=point=>point===electricLemonadePoints.cave?isCoastlineCaveThreshold({worldId:window.__coastlineActiveWorldId,mode:player.mode,x:player.x,z:player.z,threshold:point}):player.mode==='walk'&&Math.hypot(player.x-point.x,player.z-point.z)<=point.radius;
+const electricLemonadePoints={stand:{x:520,z:531.5,radius:3.2},vendor:{x:520,z:528.8,maxDistance:3.2},cave:{...COASTLINE_CAVE_THRESHOLD},boots:{x:524,z:568,radius:2.8}};
+const electricLemonadeNear=point=>player.mode==='walk'&&Math.hypot(player.x-point.x,player.z-point.z)<=point.radius;
 const electricLemonadeFacingVendor=()=>player.mode==='walk'&&isFacingElectricLemonadeVendor({x:player.x,z:player.z,heading:player.heading},electricLemonadePoints.vendor,{maxDistance:electricLemonadePoints.vendor.maxDistance});
 function openElectricLemonadeTransaction(){
   let panel=document.getElementById('coastlineLemonadeTransaction');
@@ -1065,16 +1066,10 @@ window.__coastlineElectricLemonade={
     if(world==='waterfront'&&electricLemonadeNear(electricLemonadePoints.stand)&&electricLemonadeFacingVendor()){
       openElectricLemonadeTransaction();return true;
     }
-    if(world==='waterfront'&&electricLemonadeNear(electricLemonadePoints.cave)){
-      try{await coastlineTransitions.transition('waterfront-to-electric-dungeon');if(window.__coastlineActiveWorldId==='electric-lemonade-dungeon'){electricLemonadeState.enterDungeon();setElectricDungeonLighting(true);refreshElectricLemonadeEffects();toast(electricLemonadeState.snapshot().glowActive?'The glow reveals the cave. Look for the hidden rocket boots.':'The cave is almost completely dark. A glow from Electric Lemonade will help you see.');diagEvent('entered Electric Lemonade dungeon')}}catch(error){toast('The cave entrance is unavailable right now.');diagEvent('cave transition failed: '+String(error?.message||error))}updateTouchControls();return true;
-    }
     if(world==='electric-lemonade-dungeon'&&electricLemonadeNear(electricLemonadePoints.boots)&&electricLemonadeState.snapshot().pickupAvailable){
       const pickup=electricLemonadeState.collectRocketBoots();
       if(pickup.ok){refreshElectricLemonadeEffects();toast('Rocket boots equipped — fast on-foot movement for 5 minutes.');diagEvent('rocket boots activated until '+new Date(pickup.expiresAt).toISOString())}
       updateTouchControls();return true;
-    }
-    if(world==='electric-lemonade-dungeon'&&electricLemonadeNear(electricLemonadePoints.exit)){
-      try{await coastlineTransitions.transition('electric-dungeon-to-waterfront');if(window.__coastlineActiveWorldId==='waterfront'){electricLemonadeState.exitDungeon();setElectricDungeonLighting(false);refreshElectricLemonadeEffects();toast('You emerge from the cave. The glow fades, but your rocket boots keep their remaining time.');diagEvent('exited Electric Lemonade dungeon')}}catch(error){toast('The cave exit is unavailable right now.');diagEvent('cave exit failed: '+String(error?.message||error))}updateTouchControls();return true;
     }
     return false;
   },
@@ -1088,9 +1083,10 @@ function updateAutomaticCaveThreshold(){
   const current={x:player.x,z:player.z,heading:player.heading},previous=caveThresholdPrevious;
   caveThresholdPrevious=current;
   if(!previous||caveThresholdTransition)return;
-  const threshold=COASTLINE_CAVE_THRESHOLD,centered=Math.abs(current.x-threshold.x)<=threshold.radius;
-  const entered=world==='waterfront'&&previous.z<threshold.z&&current.z>=threshold.z&&centered&&Math.cos(current.heading)>.45&&isCoastlineCaveThreshold({worldId:world,mode:player.mode,x:current.x,z:current.z,threshold});
-  const exited=world==='electric-lemonade-dungeon'&&previous.z>threshold.z&&current.z<=threshold.z&&centered&&Math.cos(current.heading)<-.45;
+  const threshold=COASTLINE_CAVE_THRESHOLD;
+  const caveOpeningClear=isCoastlineCaveThreshold({worldId:'waterfront',mode:'walk',x:threshold.x,z:threshold.z,threshold});
+  const entered=world==='waterfront'&&caveOpeningClear&&didCrossGarageThreshold(previous,current,{...threshold,halfWidth:threshold.radius,direction:'in'});
+  const exited=world==='electric-lemonade-dungeon'&&caveOpeningClear&&didCrossGarageThreshold(previous,current,{...threshold,halfWidth:threshold.radius,direction:'out'});
   if(!entered&&!exited)return;
   caveThresholdTransition=(async()=>{
     if(entered){
