@@ -15,13 +15,17 @@ async function waitForCityHorse(page) {
 }
 
 async function dismountAndEnterHorse(page) {
-  return page.evaluate(() => {
+  const horsePosition = await page.evaluate(() => {
     const test = window.__coastlineTest;
     const horse = test.wildlifeRoster().find(animal => animal.kind === 'horse' && animal.worldId === 'city');
-    if (!horse) return false;
+    if (!horse) return null;
     test.setWalkPosition(horse.x, horse.z, 0);
-    return test.enterRideable('horse') && window.__coastlinePlayer.vehicle?.kind === 'horse';
+    return { x: horse.x, z: horse.z };
   });
+  if (!horsePosition) return false;
+  // Let the 75 ms render-culling slice make the nearby horse visible before mounting.
+  await page.waitForTimeout(180);
+  return page.evaluate(() => window.__coastlineTest.enterRideable('horse') && window.__coastlinePlayer.vehicle?.kind === 'horse');
 }
 
 test('City-first startup keeps the active vehicle visible and movable after CTM activation', async ({ page }) => {
