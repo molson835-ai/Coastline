@@ -1165,10 +1165,10 @@ function updateAutomaticCaveThreshold(){
   caveThresholdTransition=(async()=>{
     if(entered){
       await coastlineTransitions.transition('waterfront-to-electric-dungeon');
-      if(window.__coastlineActiveWorldId==='electric-lemonade-dungeon'){electricLemonadeState.enterDungeon();setElectricDungeonLighting(true);refreshElectricLemonadeEffects();toast(electricLemonadeState.snapshot().glowActive?'The glow reveals the cave. Look for the hidden rocket boots.':'The cave is almost completely dark. A glow from Electric Lemonade will help you see.');diagEvent('entered Electric Lemonade dungeon automatically');}
+      if(window.__coastlineActiveWorldId==='electric-lemonade-dungeon'){caveThresholdPrevious={x:player.x,z:player.z,heading:player.heading};electricLemonadeState.enterDungeon();setElectricDungeonLighting(true);refreshElectricLemonadeEffects();toast(electricLemonadeState.snapshot().glowActive?'The glow reveals the cave. Look for the hidden rocket boots.':'The cave is almost completely dark. A glow from Electric Lemonade will help you see.');diagEvent('entered Electric Lemonade dungeon automatically');}
     }else{
       await coastlineTransitions.transition('electric-dungeon-to-waterfront');
-      if(window.__coastlineActiveWorldId==='waterfront'){electricLemonadeState.exitDungeon();setElectricDungeonLighting(false);refreshElectricLemonadeEffects();toast('You emerge from the cave.');diagEvent('exited Electric Lemonade dungeon automatically');}
+      if(window.__coastlineActiveWorldId==='waterfront'){caveThresholdPrevious={x:player.x,z:player.z,heading:player.heading};electricLemonadeState.exitDungeon();setElectricDungeonLighting(false);refreshElectricLemonadeEffects();toast('You emerge from the cave.');diagEvent('exited Electric Lemonade dungeon automatically');}
     }
   })().catch(error=>{toast('The cave passage is unavailable right now.');diagEvent('automatic cave transition failed: '+String(error?.message||error));}).finally(()=>{caveThresholdTransition=null});
 }
