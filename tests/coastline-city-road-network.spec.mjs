@@ -72,6 +72,9 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.ok(sites, 'the city building roster must remain explicit');
   const functionalSites = [...sites[1].matchAll(/name:'([^']+)',purpose:'([^']+)'/g)];
   assert.equal(functionalSites.length, 10, 'only the ten named service destinations belong in the site roster');
+  const positionedSites = [...sites[1].matchAll(/\{x:(-?\d+),z:(-?\d+),[^}]*name:'([^']+)',purpose:'([^']+)'/g)];
+  assert.equal(positionedSites.length, 10);
+  assert.ok(positionedSites.every(([, x, z]) => Math.abs(Number(x)) <= 180 && Math.abs(Number(z)) <= 180), 'all city services must stay inside the compact four-block core');
   assert.ok(functionalSites.every(([, name, purpose]) => name && purpose && purpose !== 'exploration'));
   assert.match(game, /building\(-60,60,79,72,55,'CITY HALL',99,'civic-services'\)/);
   assert.match(game, /building\(60,-60,72,72,42,'MARINA MARKET',98,'shopping'\)/);
