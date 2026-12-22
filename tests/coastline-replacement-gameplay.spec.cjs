@@ -64,7 +64,7 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
     cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
     // Test the actual model aperture from the lemonade-stand (-Z) approach.
     // This checks the visible triangles, not a fixed Euler-angle value.
-    const aperture = cave.getObjectByName('coastline-waterfront-cave-dark-aperture');
+    const aperture = mouth.getObjectByName('coastline-waterfront-cave-dark-aperture');
     const apertureWorld = aperture ? aperture.getWorldPosition(new THREE.Vector3()) : null;
     const faceRay = new THREE.Raycaster(
       new THREE.Vector3(520, floorY + 2, 537),
