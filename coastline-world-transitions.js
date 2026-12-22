@@ -463,6 +463,33 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     add('electric-dungeon-ceiling',520,floorY+8.2,558,32,.4,44,wallMat);
     add('electric-dungeon-entry-left',511,floorY+2.2,538,.5,4.4,.5,wallMat,true);
     add('electric-dungeon-entry-right',529,floorY+2.2,538,.5,4.4,.5,wallMat,true);
+    // A clearly marked, permanently open exit door is seated on the same plane
+    // as the exterior cave arch and its portal colliders. The leaf is swung
+    // against the left wall so the full walking corridor stays unobstructed.
+    const exitDoorway=new THREE.Group();
+    exitDoorway.name='coastline-electric-dungeon-exit-doorway';
+    exitDoorway.position.set(520,floorY,543.4);
+    const exitFrameMat=new THREE.MeshStandardMaterial({color:0x6d9f8d,emissive:0x164b3e,emissiveIntensity:.48,roughness:.72});
+    const exitLeafMat=new THREE.MeshStandardMaterial({color:0x79563a,roughness:.9});
+    const exitTrimMat=new THREE.MeshStandardMaterial({color:0xb4d8a0,emissive:0x376c4c,emissiveIntensity:.5,roughness:.6});
+    const exitPart=(name,geometry,material,x,y,z)=>{const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;exitDoorway.add(mesh);return mesh;};
+    exitPart('electric-dungeon-exit-left-jamb',new THREE.BoxGeometry(.34,4.1,.42),exitFrameMat,-1.95,2.05,0);
+    exitPart('electric-dungeon-exit-right-jamb',new THREE.BoxGeometry(.34,4.1,.42),exitFrameMat,1.95,2.05,0);
+    exitPart('electric-dungeon-exit-header',new THREE.BoxGeometry(4.24,.38,.44),exitFrameMat,0,4.0,0);
+    const exitLeaf=exitPart('coastline-electric-dungeon-exit-door-leaf',new THREE.BoxGeometry(.16,3.62,3.25),exitLeafMat,-1.73,1.81,1.62);
+    exitLeaf.userData.coastlineDoorOpen=true;
+    exitPart('electric-dungeon-exit-threshold',new THREE.BoxGeometry(3.5,.055,.24),exitTrimMat,0,.035,-.12);
+    const exitSignCanvas=document.createElement('canvas');
+    exitSignCanvas.width=256;exitSignCanvas.height=96;
+    const exitSignContext=exitSignCanvas.getContext('2d');
+    exitSignContext.fillStyle='#153c35';exitSignContext.fillRect(0,0,256,96);
+    exitSignContext.fillStyle='#e7ffbd';exitSignContext.font='bold 66px sans-serif';
+    exitSignContext.textAlign='center';exitSignContext.textBaseline='middle';exitSignContext.fillText('EXIT',128,49);
+    const exitSignTexture=new THREE.CanvasTexture(exitSignCanvas);
+    const exitSign=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.62),new THREE.MeshBasicMaterial({map:exitSignTexture,side:THREE.DoubleSide}));
+    exitSign.name='coastline-electric-dungeon-exit-sign';exitSign.position.set(0,4.63,-.24);
+    exitSign.userData.label='EXIT';exitDoorway.add(exitSign);
+    root.add(exitDoorway);
     // A broad main passage and a narrower parallel watercourse make a true loop.
     // The irregular rock rib divides the routes but leaves clear openings at both ends.
     const caveWall=(name,x,z,w,d)=>add(name,x,floorY+2.1,z,w,4.2,d,rockMat,true);
