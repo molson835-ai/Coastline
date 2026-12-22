@@ -617,9 +617,12 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.graphics.skyVisible).toBe(true);
   expect(state.graphics.skyClouds).toBe(true);
   expect(state.graphics.cloudContrast).toBeGreaterThan(0.23);
-  expect(state.roads.gridRoadCoordinates).toEqual([-400, -200, 0, 200, 400]);
-  expect(state.roads.roadHalfLength).toBe(490);
+  expect(state.roads.gridRoadCoordinates).toEqual([-240, -120, 0, 120, 240]);
+  expect(state.roads.roadHalfLength).toBe(240);
+  expect(state.roads.markingHalfLength).toBe(222);
   expect(state.roads.roadPurposes).toHaveLength(10);
+  expect(state.roads.bridgeApproach).toMatchObject({ kind: 'bridge-approach', start: -750, end: -240, destinations: ['Residential Island'] });
+  expect(state.roads.roadPurposes.every(route => Math.abs(route.start) === 240 && Math.abs(route.end) === 240)).toBe(true);
   expect(state.roads.roadPurposes.every(route => route.purpose && route.destinations.length > 0)).toBe(true);
   expect(state.buildingNames.every(name => state.roads.roadPurposes.some(route => route.destinations.includes(name)))).toBe(true);
   expect(state.buildingRoster.every(building => Math.min(
@@ -631,7 +634,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.buildings.meshCount).toBeGreaterThan(100);
   expect(state.performance.buildingCount).toBe(12);
   expect(state.performance.rowhomeCount).toBe(0);
-  expect(state.performance.roadSegmentCount).toBe(10);
+  expect(state.performance.roadSegmentCount).toBe(11);
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.streetLampCount).toBe(56);
   expect(state.performance.treeCount).toBeGreaterThan(60);
