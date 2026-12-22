@@ -11,7 +11,7 @@ test('Cherry follows the explorer and offers grounded touch-friendly chat', asyn
   await page.locator('#cherryCompanionButton').click();
   await expect(page.locator('#cherryCompanionChat')).toBeVisible();
   await page.locator('[data-cherry-prompt="journal"]').click();
-  await expect(page.locator('.cherry-messages')).toContainText(/haven't made any discoveries yet/i);
+  await expect(page.locator('.cherry-messages')).toContainText(/haven[’']t made any discoveries yet/i);
   await page.locator('[aria-label="Message Cherry"]').fill('hello');
   await page.locator('.cherry-compose button[type="submit"]').click();
   await expect(page.locator('.cherry-messages')).toContainText(/Hi! I’m Cherry/);
