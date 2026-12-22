@@ -137,7 +137,7 @@ test('Homey garage threshold automatically carries cars and mounted horses in bo
     const horse = window.__coastlinePlayer.vehicle;
     const moveHorse = (z, heading) => {
       horse.x = 483; horse.z = z; horse.heading = heading;
-      horse.g.position.set(483, window.__coastlineTest.groundY(483, z), z);
+      horse.g.position.set(483, horse.g.position.y, z);
       horse.g.rotation.y = heading;
       window.__coastlinePlayer.x = 483; window.__coastlinePlayer.z = z; window.__coastlinePlayer.heading = heading;
     };
@@ -157,10 +157,10 @@ test('Homey garage threshold automatically carries cars and mounted horses in bo
   await page.evaluate(() => {
     const horse = window.__coastlinePlayer.vehicle;
     horse.x = 483; horse.z = 490; horse.heading = 0;
-    horse.g.position.set(483, window.__coastlineTest.groundY(483, 490), 490);
+    horse.g.position.set(483, horse.g.position.y, 490);
     window.__coastlineTransitionTest.updatePrompt();
     horse.x = 483; horse.z = 487; horse.heading = Math.PI;
-    horse.g.position.set(483, window.__coastlineTest.groundY(483, 487), 487);
+    horse.g.position.set(483, horse.g.position.y, 487);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('island');
