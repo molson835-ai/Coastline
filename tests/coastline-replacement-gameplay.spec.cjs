@@ -64,7 +64,7 @@ test('replacement: portal-cut mountain shell is flush and its doorway stays trav
       replacementLoaded: root.userData.coastlineReplacementCaveLoaded,
       shellVisible: shell?.visible === true,
       shellFrontZ: shell?.position.z ?? null,
-      shellDepth: shell?.geometry?.parameters?.depth ?? null,
+      shellDepth: shell?.geometry?.parameters?.options?.depth ?? null,
       portalHoles: shell?.geometry?.parameters?.shapes?.holes?.length ?? 0,
       archBackZ: arch ? arch.position.z + .4 : null,
       apertureZ: aperture?.position.z ?? null,
