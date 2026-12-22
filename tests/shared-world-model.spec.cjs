@@ -7,21 +7,21 @@ test('shared world model provides deterministic terrain, road corridors, and reg
     const world = window.__coastlineTest.worldModel;
     return {
       sameGround: world.groundY(123, 237) === world.groundY(123, 237),
-      buildingPadHeights: [[-540,-540],[-500,-500],[-460,-460],[-440,-500]].map(([x,z]) => world.groundY(x,z)),
-      roadCenterHeight: world.groundY(200, 237),
-      roadCorridor: world.isRoadCorridor(200, 237),
-      offRoadCorridor: world.isRoadCorridor(123, 237),
+      buildingPads: window.__coastlineTest.buildingRoster().map(b => ({ terrainY: world.groundY(b.x,b.z), groupY: b.groundY })),
+      roadCenterHeight: world.groundY(237, 200),
+      roadCorridor: world.isRoadCorridor(237, 200),
+      offRoadCorridor: world.isRoadCorridor(73, 81),
       city: world.regionAt(0, 0),
       suburbs: world.regionAt(350, 0),
       countryside: world.regionAt(550, 0),
       chunkStable: world.regionKey(10, 20) === world.regionKey(10, 20),
-      nearestRoad: world.nearestRoad(203, 237),
+      nearestRoad: world.nearestRoad(237, 203),
       inBounds: world.inBounds(0, 0),
       outOfBounds: world.inBounds(900, 0)
     };
   });
   expect(result.sameGround).toBe(true);
-  expect(Math.max(...result.buildingPadHeights) - Math.min(...result.buildingPadHeights)).toBeLessThan(0.001);
+  expect(result.buildingPads.every(p => Math.abs(p.terrainY - p.groupY) < 0.001)).toBe(true);
   expect(result.roadCenterHeight).toBeCloseTo(3, 3);
   expect(result.roadCorridor).toBe(true);
   expect(result.offRoadCorridor).toBe(false);
