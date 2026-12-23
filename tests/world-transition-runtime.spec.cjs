@@ -292,7 +292,10 @@ test('four-region CTM route reaches distinct Residential, Waterfront and Port wo
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('waterfront');
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(290, 500, -Math.PI / 2);
+    // Prime the previous actor position on the port side, then cross the waterfront-to-residential gate.
+    window.__coastlineTest.setVehiclePosition(293, 500, -Math.PI / 2);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(287, 500, -Math.PI / 2);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('island');
