@@ -88,7 +88,7 @@ test('compact city keeps only functional buildings and a static clear environmen
 });
 
 
-test('residential city plan adds four houses with safe yard gates, paths, and solid fence collision', async () => {
+test('residential city plan adds two homes with safe yard gates, paths, and solid fence collision', async () => {
   const layout = await import('../coastline-city-residential.js').catch(() => null);
   assert.ok(layout, 'the residential city layout module must exist');
   assert.equal(layout.CITY_RESIDENTIAL_SITES.length, 2);
