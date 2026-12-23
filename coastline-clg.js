@@ -35,7 +35,7 @@ const seededNoise = (x, z, seed) => {
   return value;
 };
 
-/** The north-facing shoreline is authored exactly at z=-500 for the bridge landing. */
+/** The north-facing green-land edge is authored exactly at z=-500 for the bridge landing. */
 export function clgCityIslandRadiusAtAngle(angle) {
   const north = -Math.PI / 2;
   const radius = CLG_CITY_ISLAND_PROFILE.nominalRadius +
@@ -68,7 +68,7 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
     gaussian(x, z, 315, 315, 88, 8.4) +
     gaussian(x, z, -320, 305, 74, 7.8);
   const urbanDamp = 1 - smoothstep(235, 335, distance);
-  const landHeight = Math.max(baseHeight, baseHeight + rolling + hills * (1 - urbanDamp));
+  const landHeight = Math.max(baseHeight, baseHeight + (rolling + hills) * (1 - urbanDamp));
   const height = isLand
     ? CLG_CITY_ISLAND_PROFILE.seaLevel + (landHeight - CLG_CITY_ISLAND_PROFILE.seaLevel) * coast
     : CLG_CITY_ISLAND_PROFILE.seaLevel - 4.5;
