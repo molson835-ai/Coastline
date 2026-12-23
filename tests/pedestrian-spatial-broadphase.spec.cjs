@@ -13,8 +13,8 @@ test('pedestrian population is bounded and spatial-query runtime remains healthy
     state: window.__coastlineTest.state(),
     engine: window.__coastlineTest.worldEngineState()
   }));
-  expect(initial.state.pedestrianCount).toBe(16);
-  expect(initial.engine.trackedPedestrians).toBe(16);
+  expect(initial.state.pedestrianCount).toBe(22);
+  expect(initial.engine.trackedPedestrians).toBe(22);
   expect(initial.engine.trackedVehicles).toBe(initial.state.vehicleCount);
   expect(initial.state.vehicleCount).toBeGreaterThan(1);
 
