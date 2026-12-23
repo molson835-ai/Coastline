@@ -660,6 +660,15 @@ function addCityResidentialDetails(){
   }
   root.add(fence);
  }
+ // One compact palm per front yard gives the homes a planted coastal identity without touching the terrain.
+ for(const site of CITY_RESIDENTIAL_SITES){
+  const x=site.x-site.width/2-4,z=site.z-10,y=groundY(x,z),height=4.5,scale=.76,leaf=treeLeaf[(site.colorIndex+1)%treeLeaf.length];
+  const tree=new THREE.Group(),trunk=new THREE.Mesh(treeTrunkGeo,treeBark);trunk.scale.set(.72,height,.72);trunk.position.y=height*.5;tree.add(trunk);
+  const canopy=new THREE.Mesh(treePalmCanopyGeo,leaf);canopy.position.y=height*.94;canopy.scale.set(.72,.72,.68);tree.add(canopy);
+  const crown=new THREE.Mesh(treePalmCrownGeo,leaf);crown.position.y=height*.94;crown.scale.set(.62,.56,.62);tree.add(crown);
+  tree.position.set(x,y,z);tree.rotation.y=site.colorIndex*.73;tree.scale.setScalar(scale);root.add(tree);
+  treePositions.push({g:tree,x,z,variant:'palm',height:height*scale,leaf:leaf.color.getHex()});treeCount++;
+ }
  for(const path of CITY_YARD_PATHS){
   const length=path.endZ-path.startZ,midZ=(path.startZ+path.endZ)/2;
   const walk=new THREE.Mesh(new THREE.BoxGeometry(path.width,.075,length),pathStone);
