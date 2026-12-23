@@ -243,52 +243,10 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   const addCityBoundaryScenery=()=>{
     if(roots.world1Root.getObjectByName('coastline-city-map-edge-boundary'))return;
     const boundary=new THREE.Group();boundary.name='coastline-city-map-edge-boundary';
-    const rockMat=new THREE.MeshStandardMaterial({color:0x77766e,roughness:.98});
-    const scrubMat=new THREE.MeshStandardMaterial({color:0x405b38,roughness:1});
-    const rockGeo=new THREE.DodecahedronGeometry(1,0),scrubGeo=new THREE.ConeGeometry(1,3.6,5);
-    const positions=[];
-    for(let v=-700;v<=700;v+=22){
-      positions.push({x:v,z:-714,edge:'north'},{x:v,z:714,edge:'south'},{x:-714,z:v,edge:'west'},{x:714,z:v,edge:'east'});
-    }
-    const filtered=positions.filter(p=>!(p.edge==='north'&&Math.abs(p.x)<=13));
-    const rocks=new THREE.InstancedMesh(rockGeo,rockMat,filtered.length),scrub=new THREE.InstancedMesh(scrubGeo,scrubMat,filtered.length);
-    rocks.name='coastline-city-map-edge-rocks';scrub.name='coastline-city-map-edge-tall-scrub';
-    const dummy=new THREE.Object3D();
-    filtered.forEach((p,i)=>{
-      const y=finiteOr(groundY(p.x,p.z));
-      dummy.position.set(p.x,y+.25+(i%3)*.04,p.z);dummy.rotation.set((i%3)*.07,(i%7)*.61,(i%2)*.06);
-      dummy.scale.set(1.5+(i%4)*.42,.7+(i%3)*.18,1.3+(i%2)*.35);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
-      dummy.position.set(p.x+(i%2?4:-4),y+1.75,p.z+(p.edge==='north'?3:p.edge==='south'?-3:p.edge==='west'?3:-3));
-      dummy.rotation.set(0,(i%5)*.7,(i%3)*.04);dummy.scale.set(.7+(i%3)*.25,.85+(i%4)*.18,.7+(i%2)*.2);dummy.updateMatrix();scrub.setMatrixAt(i,dummy.matrix);
-    });
-    rocks.instanceMatrix.needsUpdate=true;scrub.instanceMatrix.needsUpdate=true;
-    rocks.castShadow=false;rocks.receiveShadow=true;scrub.castShadow=false;scrub.receiveShadow=true;
-
-    // The City collision limit sits around +/-710 while the decorative edge
-    // rocks were spaced 22 units apart. Add a continuous rock course so blocked
-    // outer-edge ground has visible landscape coverage. Keep the north bridge
-    // portal only as wide as the 5.2-unit deck plus a small clearance.
-    const coursePoints=[];
-    for(let v=-714;v<=714;v+=2.3){
-      coursePoints.push(
-        {x:v,z:-714,edge:'north'},
-        {x:v,z:714,edge:'south'},
-        {x:-714,z:v,edge:'west'},
-        {x:714,z:v,edge:'east'}
-      );
-    }
-    const courseFiltered=coursePoints.filter(p=>!(p.edge==='north'&&Math.abs(p.x)<6.5));
-    const course=new THREE.InstancedMesh(rockGeo,rockMat,courseFiltered.length);
-    course.name='coastline-city-map-edge-continuous-rock-course';
-    courseFiltered.forEach((p,i)=>{
-      const y=finiteOr(groundY(p.x,p.z));
-      dummy.position.set(p.x,y+.72,p.z);
-      dummy.rotation.set((i%3-1)*.025,p.edge==='east'||p.edge==='west'?Math.PI/2:0,(i%2?1:-1)*.015);
-      dummy.scale.set(1.48,.72,.82);
-      dummy.updateMatrix();course.setMatrixAt(i,dummy.matrix);
-    });
-    course.instanceMatrix.needsUpdate=true;course.castShadow=false;course.receiveShadow=true;
-    boundary.add(rocks,scrub,course);roots.world1Root.add(boundary);
+    boundary.userData.coastlineCLGShorelineDressing=true;
+    // The live City terrain owns its CLG shoreline rocks; do not also build the old
+    // square map-edge rock/scrub course hundreds of units beyond the new coastline.
+    roots.world1Root.add(boundary);
   };
   let pendingIslandRoot=null,pendingGarageRoot=null,pendingHouseRoot=null,pendingDungeonRoot=null,garageVehicle=null,garageBoardButton=null,garageEntryButton=null,previousVehiclePosition=null,previousFootPosition=null,previousBridgeActorPosition=null,failNextIslandLoad=false,updatePromptCallback=()=>{},autoTransitionPromise=null,lastAutoTrigger={eligible:false,reason:'not-checked',world:null,x:null,z:null,heading:null,error:null};
   const setIslandCollisionScope=active=>{window.__coastlineWorld2Active=Boolean(active);};
