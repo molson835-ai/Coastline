@@ -24,6 +24,7 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(240, 240), true);
   assert.equal(isCLGCityIslandLand(0, -750), true);
   assert.equal(isCLGCityIslandLand(0, -770), true, 'the rendered sandy beach slope remains walkable');
+  assert.equal(isCLGCityIslandLand(0, -790), false, 'movement stops beyond the outer beach slope');
   assert.equal(isCLGCityIslandLand(0, -800), false);
   assert.equal(isCLGCityIslandLand(800, 0), false);
   assert.equal(isCLGCityIslandLand(0, 0, 501), false);
@@ -64,6 +65,9 @@ test('CLG is integrated into the live game, offline cache, and downloadable pack
   ]);
   assert.match(game, /from '\.\/coastline-clg\.js'/);
   assert.match(game, /sampleCLGCityIsland\(x,z/);
+  assert.match(game, /const CITY=1500,ROADW=12,CLG_TERRAIN_SIZE=1680,CLG_TERRAIN_MIN=-840/);
+  assert.match(game, /new THREE\.PlaneGeometry\(CLG_TERRAIN_SIZE,CLG_TERRAIN_SIZE,terrainSegments,terrainSegments\)/);
+  assert.match(game, /minX:CLG_TERRAIN_MIN,minZ:CLG_TERRAIN_MIN,stepX:CLG_TERRAIN_SIZE\/terrainSegments,stepZ:CLG_TERRAIN_SIZE\/terrainSegments/);
   assert.match(game, /coastline-clg-city-shoreline-rocks/);
   assert.match(game, /coastline-clg-kawaii-flower-petals/);
   assert.match(game, /coastline-clg-city-island-ocean/);
