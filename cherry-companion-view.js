@@ -187,7 +187,9 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   const prompts = [
     ['interests', 'What are you curious about?'],
     ['journal', 'What have you found?'],
-    ['goals', 'What should we explore?'],\n    ['summon', 'Come here!'],\n    ['activity', 'What are you doing?'],
+    ['goals', 'What should we explore?'],
+    ['summon', 'Come here!'],
+    ['activity', 'What are you doing?'],
   ];
   const addMessage = (who, text) => {
     const message = element(documentRef, 'div', 'cherry-message' + (who === 'player' ? ' player' : ''), text);
