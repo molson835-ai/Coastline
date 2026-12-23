@@ -462,10 +462,16 @@ test('walking across the physical bridge automatically hands off through CTM wit
   await openGame(page);
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
   await page.evaluate(() => {
-    window.__coastlineTest.setWalkPosition(500, 300, Math.PI);
-    window.__coastlineTransitionTest.updatePrompt();
+    const api = window.__coastlineTest;
+    const ctm = window.__coastlineTransitionTest;
+    api.setWalkPosition(500, 293, Math.PI);
+    ctm.updatePrompt();
+    api.setWalkPosition(500, 287, Math.PI);
+    ctm.updatePrompt();
   });
+  await page.evaluate(() => window.__coastlineTransitionTest.flushAutoTransition());
   const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
+  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city', JSON.stringify(transitionDiagnostics));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   expect(await page.evaluate(() => window.__coastlineTransitionTest.bridgePromptVisible())).toBe(false);
 });
