@@ -224,7 +224,7 @@ function buildCityRoad(route){
   mesh.receiveShadow=true;mesh.renderOrder=8;scene.add(protectRoadLayer(mesh));return mesh;
 }
 CITY_ROAD_PURPOSES.forEach(buildCityRoad);
-const cityIntersectionPads=[];const intersectionPadGeo=new THREE.BoxGeometry(1,.18,1);for(const x of gridRoadCoordinates)for(const z of gridRoadCoordinates){const intersectionPad=new THREE.Mesh(intersectionPadGeo,roadMat);intersectionPad.name='coastline-city-intersection-pad';intersectionPad.position.set(x,3.055,z);intersectionPad.scale.set(gridRoadWidth(x)+.08,1,gridRoadWidth(z)+.08);intersectionPad.receiveShadow=true;intersectionPad.renderOrder=9;scene.add(protectRoadLayer(intersectionPad));cityIntersectionPads.push(intersectionPad)}
+const intersectionPadGeo=new THREE.BoxGeometry(1,.18,1),cityIntersectionPads=new THREE.InstancedMesh(intersectionPadGeo,roadMat,gridRoadCoordinates.length*gridRoadCoordinates.length),intersectionPadDummy=new THREE.Object3D();cityIntersectionPads.name='coastline-city-intersection-pads';let intersectionPadIndex=0;for(const x of gridRoadCoordinates)for(const z of gridRoadCoordinates){intersectionPadDummy.position.set(x,3.055,z);intersectionPadDummy.scale.set(gridRoadWidth(x)+.08,1,gridRoadWidth(z)+.08);intersectionPadDummy.updateMatrix();cityIntersectionPads.setMatrixAt(intersectionPadIndex++,intersectionPadDummy.matrix)}cityIntersectionPads.instanceMatrix.needsUpdate=true;cityIntersectionPads.receiveShadow=true;cityIntersectionPads.renderOrder=9;scene.add(protectRoadLayer(cityIntersectionPads));
 const bridgeApproachRoad=buildCityRoad(CITY_BRIDGE_APPROACH);
 
 // Batch static lane dashes and edge lines: same appearance, far fewer draw calls.
