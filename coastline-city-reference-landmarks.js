@@ -57,6 +57,20 @@ export function validateCityReferenceLandmarks() {
       if (overlaps(landmark, building, 4)) errors.push(landmark.id + ' overlaps a functional building');
     }
   }
+  for (const collider of CITY_REFERENCE_SOLID_COLLIDERS) {
+    for (const road of ROAD_LINES) {
+      const distance = road.axis === 'x'
+        ? Math.abs(collider.x - road.value) - collider.width / 2
+        : Math.abs(collider.z - road.value) - collider.depth / 2;
+      const along = road.axis === 'x' ? collider.z : collider.x;
+      if (along >= road.start - collider.depth / 2 && along <= road.end + collider.depth / 2 && distance < road.width / 2 + 4) {
+        errors.push(collider.id + ' obstructs road ' + road.axis + '=' + road.value);
+      }
+    }
+    for (const building of FUNCTIONAL_BUILDINGS) {
+      if (overlaps(collider, building, 2)) errors.push(collider.id + ' overlaps a functional building');
+    }
+  }
   for (let i = 0; i < CITY_REFERENCE_LANDMARKS.length; i++) {
     for (let j = i + 1; j < CITY_REFERENCE_LANDMARKS.length; j++) {
       if (overlaps(CITY_REFERENCE_LANDMARKS[i], CITY_REFERENCE_LANDMARKS[j], 3)) {
