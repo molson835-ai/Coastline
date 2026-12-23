@@ -86,3 +86,30 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.match(layout, /landmarks:\s*\[\]/);
   assert.doesNotMatch(game, /parkGround|fieldLineMat/, 'the unserved field landmark outside the compact city must stay removed');
 });
+
+
+test('residential city plan adds four houses with safe yard gates, paths, and solid fence collision', async () => {
+  const layout = await import('../coastline-city-residential.js').catch(() => null);
+  assert.ok(layout, 'the residential city layout module must exist');
+  assert.equal(layout.CITY_RESIDENTIAL_SITES.length, 4);
+  assert.deepEqual(layout.validateCityResidentialLayout(), []);
+  for (const site of layout.CITY_RESIDENTIAL_SITES) {
+    const gate = layout.CITY_YARD_GATES.find(item => item.siteId === site.id);
+    const path = layout.CITY_YARD_PATHS.find(item => item.siteId === site.id);
+    assert.ok(gate, site.id + ' must have a visible, accessible yard gate');
+    assert.ok(path, site.id + ' must have a walkable path from the house to the street');
+    assert.equal(layout.isCityFenceBlocked(gate.x, gate.z, 0.5), false, site.id + ' gate must remain open');
+    assert.equal(layout.isCityFenceBlocked(site.x, site.z - site.depth / 2 - site.yardMargin, 0.5), true, site.id + ' rear fence must be solid');
+  }
+});
+
+test('residential yards are integrated into the live Three.js city without changing world controls or transitions', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /from '\.\/coastline-city-residential\.js'/);
+  assert.match(game, /for\(const site of CITY_RESIDENTIAL_SITES\)building\(/);
+  assert.match(game, /CITY_YARD_FENCE_SEGMENTS/);
+  assert.match(game, /CITY_YARD_GARDENS/);
+  assert.match(game, /CITY_YARD_PATHS/);
+  assert.match(game, /isCityFenceBlocked\(x,z,r\)/);
+  assert.match(game, /addCityResidentialDetails/);
+});
