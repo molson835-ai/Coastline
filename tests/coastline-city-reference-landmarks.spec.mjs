@@ -4,6 +4,7 @@ import {
   CITY_REFERENCE_LANDMARKS,
   validateCityReferenceLandmarks,
   CITY_REFERENCE_SOLID_COLLIDERS,
+  CITY_REFERENCE_BRIDGE_CLEARANCE,
 } from '../coastline-city-reference-landmarks.js';
 
 test('reference landmarks include the lighthouse, fountain plaza, heart garden, and waterfall cave', () => {
@@ -18,7 +19,7 @@ test('reference landmark footprints stay clear of roads and functional building 
 });
 
 test('the bridge landing remains an unobstructed approach to the central avenue', () => {
-  const landing = CITY_REFERENCE_LANDMARKS.find(item => item.id === 'bridge-landing-clearance');
+  const landing = CITY_REFERENCE_BRIDGE_CLEARANCE;
   assert.ok(landing);
   assert.equal(landing.axis, 'north-south');
   assert.equal(landing.centerX, 0);
