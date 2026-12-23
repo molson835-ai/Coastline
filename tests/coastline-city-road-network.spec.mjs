@@ -91,7 +91,13 @@ test('compact city keeps only functional buildings and a static clear environmen
 test('residential city plan adds four houses with safe yard gates, paths, and solid fence collision', async () => {
   const layout = await import('../coastline-city-residential.js').catch(() => null);
   assert.ok(layout, 'the residential city layout module must exist');
-  assert.equal(layout.CITY_RESIDENTIAL_SITES.length, 4);
+  assert.equal(layout.CITY_RESIDENTIAL_SITES.length, 2);
+  assert.equal(layout.CITY_PRESERVED_PARKING_LOTS.length, 2);
+  for (const house of layout.CITY_RESIDENTIAL_SITES) {
+    for (const lot of layout.CITY_PRESERVED_PARKING_LOTS) {
+      assert.ok(Math.abs(house.x - lot.x) >= (house.width + lot.width) / 2 || Math.abs(house.z - lot.z) >= (house.depth + lot.depth) / 2, 'residential infill must preserve active parking lots');
+    }
+  }
   assert.deepEqual(layout.validateCityResidentialLayout(), []);
   for (const site of layout.CITY_RESIDENTIAL_SITES) {
     const gate = layout.CITY_YARD_GATES.find(item => item.siteId === site.id);
