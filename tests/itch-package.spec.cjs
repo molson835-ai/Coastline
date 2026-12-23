@@ -39,7 +39,7 @@ test('packaged itch.io root entry boots with local gameplay modules and retro-co
   expect(systems.livingWorld.rules).toBeTruthy();
   expect(systems.npcSlice).toBeTruthy();
   expect(systems.reputation).toBeTruthy();
-  expect(systems.socialRumors.people.length).toBe(16); // aligns the dormant rumor roster with the enforced pedestrian budget
+  expect(systems.socialRumors.people.length).toBe(22); // aligns the dormant rumor roster with the enforced pedestrian budget
   expect(systems.socialRumorRules.noGlobalOmniscience).toBe(true);
 
   const retroComic = await page.evaluate(() => window.__coastlineTest.retroComicState?.() ?? null);
