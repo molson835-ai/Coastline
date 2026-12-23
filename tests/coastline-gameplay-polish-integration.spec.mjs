@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('city ground queries sample the same triangulated surface used for rendering', async () => {
+  const game = await read('game-v3.html');
+  assert.match(game, /terrainSurfaceSampler=createTerrainGridSampler/);
+  assert.match(game, /terrainSurfaceSampler\.heightAt\(x,z\)/);
+  assert.match(game, /function vehicleGroundY\(x,z,kind=null\)/);
+  assert.match(game, /vehicleGroundY\(v\.x,v\.z,kind\)/);
+});
+
+test('road crossings have a single raised asphalt cap above overlapping road strips', async () => {
+  const game = await read('game-v3.html');
+  assert.match(game, /coastline-city-intersection-pad/);
+  assert.match(game, /intersectionPad\.position\.set\(x,3\.055,z\)/);
+  assert.match(game, /intersectionPadGeo=new THREE\.BoxGeometry\(1,\.18,1\)/);
+});
+
+test('pedestrians use pre-impact evasions, varied knockback and meaningful destinations', async () => {
+  const game = await read('game-v3.html');
+  assert.match(game, /choosePedestrianEvasion\(/);
+  assert.match(game, /p\.state==='evade'/);
+  assert.match(game, /createPedestrianImpactReaction\(/);
+  assert.match(game, /chooseResidentDestination\(/);
+  assert.match(game, /residentDestinations=buildings/);
+});
+
+test('new gameplay modules are included in offline and downloadable builds', async () => {
+  const sw = await read('coastline-sw.js');
+  const build = await read('scripts/build-itch.mjs');
+  for (const file of ['coastline-ground-surface.js', 'coastline-pedestrian-reactions.js']) {
+    assert.ok(sw.includes('./' + file), file + ' must be precached');
+    assert.ok(build.includes("'" + file + "'"), file + ' must be packaged');
+  }
+});
