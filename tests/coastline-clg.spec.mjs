@@ -49,3 +49,29 @@ test('CLG rejects invalid coordinates and invalid shoreline sample counts', () =
   assert.equal(isCLGCityIslandLand(Infinity, 0), false);
   assert.throws(() => getCLGCityIslandShorelinePoints(12), /32 to 4096/);
 });
+
+test('CLG is integrated into the live game, offline cache, and downloadable package', async () => {
+  const fs = await import('node:fs/promises');
+  const read = path => fs.readFile(new URL('../' + path, import.meta.url), 'utf8');
+  const [game, packageBuilder, serviceWorker, roads, bridges, transitions] = await Promise.all([
+    read('game-v3.html'),
+    read('scripts/build-itch.mjs'),
+    read('coastline-sw.js'),
+    read('coastline-city-road-network.js'),
+    read('coastline-traversal-contracts.js'),
+    read('coastline-world-transitions.js'),
+  ]);
+  assert.match(game, /from '\.\/coastline-clg\.js'/);
+  assert.match(game, /sampleCLGCityIsland\(x,z/);
+  assert.match(game, /coastline-clg-city-shoreline-rocks/);
+  assert.match(game, /coastline-clg-kawaii-flower-petals/);
+  assert.match(game, /coastline-clg-city-island-ocean/);
+  assert.match(game, /!isCLGCityIslandLand\(x,z,r\)/);
+  assert.match(packageBuilder, /'coastline-clg\.js'/);
+  assert.match(serviceWorker, /coastline-static-v83/);
+  assert.equal((serviceWorker.match(/'\.\/coastline-clg\.js'/g) || []).length, 2);
+  assert.match(roads, /start: -500,[\s\S]*?width: 16/);
+  assert.match(bridges, /start: Object\.freeze\(\{ city: -500, island: 390 \}\)/);
+  assert.match(bridges, /width: 9\.5/);
+  assert.match(transitions, /CITY_MAP_EDGE_Z=-500/);
+});
