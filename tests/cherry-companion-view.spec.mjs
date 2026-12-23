@@ -65,3 +65,20 @@ test('live Coastline world observations trigger Cherry expressions and walking a
   assert.match(game, /cherryView\.update\(now,\{moving:player\.mode==='walk'/);
   assert.match(game, /summon:\(\)=>cherryView\.summon\(\)/);
 });
+
+
+test('Cherry has a small independent life while the player is idle and returns when called', async () => {
+  const fs = await import('node:fs/promises');
+  const view = await fs.readFile(new URL('../cherry-companion-view.js', import.meta.url), 'utf8');
+  assert.match(view, /nextWanderAt/);
+  assert.match(view, /activity = 'exploring'/);
+  assert.match(view, /activity = 'nearby'/);
+  assert.match(view, /wanderTarget\.x - sprite\.position\.x/);
+  assert.match(view, /summon\(\) \{ summonCherry\(\); activity = 'nearby'/);
+  assert.match(view, /What are you doing\?/);
+});
+
+test('Cherry can explain her independent exploring and reassure the player she stays close', () => {
+  assert.match(buildCherryReply({ text: 'what are you doing', activity: 'exploring' }), /wandered over|spotted something/i);
+  assert.match(buildCherryReply({ text: 'come here' }), /catch up|right beside/i);
+});
