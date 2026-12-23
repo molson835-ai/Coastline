@@ -11,10 +11,10 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
     worlds: Object.freeze(['city', 'island']),
     axis: 'z',
     center: Object.freeze({ city: 0, island: 500 }),
-    start: Object.freeze({ city: -750, island: 390 }),
+    start: Object.freeze({ city: -500, island: 390 }),
     direction: -1,
     length: 100,
-    width: 5.2,
+    width: 9.5,
   }),
   Object.freeze({
     id: 'island-waterfront',
@@ -24,7 +24,7 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
     start: 610,
     direction: 1,
     length: 100,
-    width: 5.2,
+    width: 9.5,
   }),
   Object.freeze({
     id: 'waterfront-port',
@@ -34,7 +34,7 @@ export const COASTLINE_BRIDGE_SPANS = Object.freeze([
     start: 390,
     direction: -1,
     length: 100,
-    width: 5.2,
+    width: 9.5,
   }),
 ]);
 
