@@ -155,6 +155,7 @@ test('live runtime starts in populated City and crosses the bridge into World 2'
     spawn: window.__coastlineTransitionTest.world2Spawn(),
     visual: window.__coastlineTransitionTest.visualIdentity(),
     vehicleVisible: window.__coastlineTransitionTest.activeVehicleVisible(),
+    clg: window.__coastlineTest.clgLandscapeState(),
   }));
   expect(initial.status.activeWorldId).toBe('city');
   expect(initial.status.residentWorldIds).toEqual(['city']);
@@ -170,6 +171,13 @@ test('live runtime starts in populated City and crosses the bridge into World 2'
   expect(initial.layout.bridgeCityEdge).toBeCloseTo(initial.layout.bounds.minZ - 100, 0);
   expect(initial.layout.spawnToIslandBridge).toBeLessThanOrEqual(50);
   expect(initial.vehicleVisible).toBe(true);
+  expect(initial.clg.inside).toBe(true);
+  expect(initial.clg.outside).toBe(false);
+  expect(initial.clg.shorelineRockCount).toBeGreaterThan(300);
+  expect(initial.clg.flowerCount).toBeGreaterThan(0);
+  expect(initial.clg.northLandingHeight).toBeGreaterThan(2.5);
+  expect(initial.clg.beachHeight).toBeLessThan(initial.clg.northLandingHeight);
+  expect(initial.clg.outsideHeight).toBeLessThan(0);
 
   const cityStart = await page.evaluate(() => window.__coastlineTransitionTest.cityBridgeContract());
   expect(cityStart.bridgeLength).toBe(100);
