@@ -211,7 +211,7 @@ function buildCityRoad(route){
   const length=route.end-route.start;
   let geometry,mesh;
   if(route.kind==='bridge-approach'){
-    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(route.coordinate,3.13,route.start),new THREE.Vector3(route.coordinate,3.13,route.end)],false,'catmullrom',.12);
+    const curve=new THREE.LineCurve3(new THREE.Vector3(route.coordinate,3.13,route.start),new THREE.Vector3(route.coordinate,3.13,route.end));
     geometry=ribbonGeometry(curve,cityBridgeApproachWidth,Math.max(256,Math.ceil(length/2)),cityBridgeApproachOffset,cityBridgeApproachGround);
     mesh=new THREE.Mesh(geometry,roadMat);
   }else{
