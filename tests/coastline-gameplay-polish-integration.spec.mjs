@@ -50,3 +50,9 @@ test('every vehicle placement path uses the shared terrain and wheel support fun
   assert.doesNotMatch(game, /v\.g\.position\.set\(x,groundY\(/);
   assert.match(game, /road\.withinVertical&&road\.withinHorizontal/);
 });
+
+test('vehicles use the terrain-following bridge approach surface as support', async () => {
+  const game = await read('game-v3.html');
+  assert.match(game, /cityBridgeApproachGround\(x,z,approachT\)/);
+  assert.match(game, /cityBridgeApproachOffset\(approachT\)/);
+});
