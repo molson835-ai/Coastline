@@ -61,7 +61,8 @@ test('City boundary scenery leaves the north bridge corridor open and vehicle gr
   const transitions = await fs.readFile(new URL('../coastline-world-transitions.js', import.meta.url), 'utf8');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.match(transitions, /coastline-city-map-edge-boundary/);
-  assert.match(transitions, /p\.edge==='north'&&Math\.abs\(p\.x\)<=13/);
+  assert.match(transitions, /coastlineCLGShorelineDressing/);
+  assert.match(game, /coastline-clg-city-shoreline-rocks/);
   assert.match(transitions, /window\.__coastlineBridgeGroundY=bridgeGroundY/);
   assert.match(game, /function vehicleGroundY\(x,z,kind=null\)/);
   assert.match(game, /vehicleGroundY\(v\.x,v\.z,kind\)/);
