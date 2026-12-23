@@ -67,7 +67,8 @@ test('cave mouth meets its portal-cut mountain shell and the dungeon provides a 
     const mountain = root?.getObjectByName('coastline-waterfront-cave-mountain-shell');
     const opening = root?.getObjectByName('coastline-electric-lemonade-cave-dark-opening');
     return {
-      archBackZ: arch ? arch.position.z + .4 : null,
+      archBackZ: arch ? arch.position.z + .22 : null,
+      portalPlaneZ: root?.userData?.coastlineCavePortalPlaneZ ?? null,
       pathZ: path?.position.z ?? null,
       pathFrontZ: path ? path.position.z + 5.8 : null,
       mountainFrontZ: mountain?.position.z ?? null,
@@ -77,10 +78,10 @@ test('cave mouth meets its portal-cut mountain shell and the dungeon provides a 
       legacyMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
     };
   });
-  expect(mouth.archBackZ).toBeCloseTo(543.4, 2);
-  expect(mouth.pathZ).toBeCloseTo(537.6, 1);
-  expect(mouth.pathFrontZ).toBeCloseTo(543.4, 1);
-  expect(mouth.mountainFrontZ).toBeCloseTo(543.4, 2);
+  expect(mouth.archBackZ).toBeCloseTo(mouth.portalPlaneZ, 3);
+  expect(mouth.pathZ).toBeCloseTo(mouth.portalPlaneZ - 5.8, 1);
+  expect(mouth.pathFrontZ).toBeCloseTo(mouth.portalPlaneZ, 1);
+  expect(mouth.mountainFrontZ).toBeCloseTo(mouth.portalPlaneZ, 3);
   expect(mouth.mountainDepth).toBe(16);
   expect(mouth.portalHoleCount).toBeGreaterThan(0);
   expect(mouth.openingVisible).toBe(true);
