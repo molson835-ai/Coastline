@@ -435,7 +435,7 @@ test('Waterfront uses the approved GLB vendor, natural cave props, and automatic
     return {
       activeWorld: window.__coastlineTransitionTest.status().activeWorldId,
       glbVendor: Boolean(root?.getObjectByName('coastline-waterfront-lemonade-vendor-glb')),
-      caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain')),
+      caveMountain: Boolean(root?.getObjectByName('coastline-waterfront-cave-mountain-shell')),
       caveEntranceArch: Boolean(root?.getObjectByName('coastline-waterfront-cave-entrance-arch')),
       caveDarkOpening: Boolean(root?.getObjectByName('coastline-electric-lemonade-cave-dark-opening')),
       approachPath: Boolean(root?.getObjectByName('coastline-waterfront-cave-approach-path')),
