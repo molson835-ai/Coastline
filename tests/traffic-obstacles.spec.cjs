@@ -46,7 +46,7 @@ test('traffic stays in road lanes and vehicles collide with trees and streetligh
       errors: api.state().errors
     };
   });
-  expect(moving.trafficCount).toBe(12);
+  expect(moving.trafficCount).toBe(14);
   expect(moving.trafficOnRoad).toBe(moving.trafficCount);
   expect(moving.movingCount).toBeGreaterThan(0);
   expect(moving.errors).toEqual([]);
