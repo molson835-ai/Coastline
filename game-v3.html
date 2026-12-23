@@ -1236,22 +1236,29 @@ for(const b of buildings){
   roofProxy.position.y=roofY;roofProxy.castShadow=false;roofProxy.receiveShadow=false;
   proxy.add(roofProxy);
   // Keep doors and storefront windows readable at distance without rendering every detailed facade mesh.
-  const facadeFeatures=[{x:0,y:1.3,w:1.8,h:2.6}];
-  if(b.h>7){for(let sx=-b.w/2+5;sx<b.w/2-3;sx+=9){if(Math.abs(sx)<3.2)continue;facadeFeatures.push({x:sx,y:1.65,w:5.8,h:2.05});}}
-  const facadeDetailMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,.08),windowMat,facadeFeatures.length);
-  facadeDetailMesh.name='coastline-building-facade-detail-proxy';
-  const facadeDummy=new THREE.Object3D();
-  for(let featureIndex=0;featureIndex<facadeFeatures.length;featureIndex++){
-    const feature=facadeFeatures[featureIndex];
-    facadeDummy.position.set(feature.x,feature.y,b.d/2+.1);
-    facadeDummy.scale.set(feature.w,feature.h,1);
-    facadeDummy.updateMatrix();
-    facadeDetailMesh.setMatrixAt(featureIndex,facadeDummy.matrix);
+  const doorProxy=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,.08),wood);
+  doorProxy.name='coastline-building-door-proxy';
+  doorProxy.position.set(0,1.3,b.d/2+.1);
+  doorProxy.castShadow=false;doorProxy.receiveShadow=false;
+  proxy.add(doorProxy);
+  const facadeFeatures=[];
+  if(b.h>7){for(const face of [-1,1])for(let sx=-b.w/2+5;sx<b.w/2-3;sx+=9){if(Math.abs(sx)<3.2)continue;facadeFeatures.push({x:sx,y:1.65,z:face*(b.d/2+.1),w:5.8,h:2.05});}}
+  if(facadeFeatures.length){
+    const facadeDetailMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,.08),windowMat,facadeFeatures.length);
+    facadeDetailMesh.name='coastline-building-facade-detail-proxy';
+    const facadeDummy=new THREE.Object3D();
+    for(let featureIndex=0;featureIndex<facadeFeatures.length;featureIndex++){
+      const feature=facadeFeatures[featureIndex];
+      facadeDummy.position.set(feature.x,feature.y,feature.z);
+      facadeDummy.scale.set(feature.w,feature.h,1);
+      facadeDummy.updateMatrix();
+      facadeDetailMesh.setMatrixAt(featureIndex,facadeDummy.matrix);
+    }
+    facadeDetailMesh.instanceMatrix.needsUpdate=true;
+    facadeDetailMesh.computeBoundingSphere();
+    facadeDetailMesh.castShadow=false;facadeDetailMesh.receiveShadow=false;
+    proxy.add(facadeDetailMesh);
   }
-  facadeDetailMesh.instanceMatrix.needsUpdate=true;
-  facadeDetailMesh.computeBoundingSphere();
-  facadeDetailMesh.castShadow=false;facadeDetailMesh.receiveShadow=false;
-  proxy.add(facadeDetailMesh);
   proxy.position.set(b.x,b.group.position.y,b.z);proxy.rotation.y=b.group.rotation.y;
   proxy.visible=false;proxy.userData.coastlineRenderProxy=true;
   scene.add(proxy);b.lodProxy=proxy;
