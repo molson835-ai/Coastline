@@ -13,6 +13,12 @@ test('storybook city preview boots as a walkable mobile-ready 3D island', async 
   expect(state.buildings).toBeGreaterThanOrEqual(9);
   expect(state.objects).toBeGreaterThan(100);
   expect(state.start.z).toBeLessThan(-140);
+  await expect(page.locator('#currentCityLink')).toBeVisible();
   expect(await page.locator('#controls button').count()).toBe(4);
+  await page.keyboard.down('w');
+  await page.waitForTimeout(400);
+  await page.keyboard.up('w');
+  const movedZ = await page.evaluate(() => window.__coastlineStorybookPreview.playerState().z);
+  expect(movedZ).toBeGreaterThan(state.start.z);
   expect(pageErrors).toEqual([]);
 });
