@@ -1325,7 +1325,7 @@ for(const t of treePositions){
 }
 const renderCullingEntries=[
   // Keep detailed shadows close to the player; retain full nearby geometry and materials.
-  ...buildings.map((b,i)=>({id:'building:'+i,kind:'building',detailRoot:b.group,proxyRoot:b.lodProxy,position:{x:b.x,z:b.z},detailDistance:lowPowerDevice?140:180,renderDistance:680,shadowDistance:65,isSuppressed:()=>player.interiorBuilding===b})),
+  ...buildings.map((b,i)=>({id:'building:'+i,kind:'building',detailRoot:b.group,proxyRoot:b.lodProxy,position:{x:b.x,z:b.z},detailDistance:lowPowerDevice?65:75,renderDistance:680,shadowDistance:65,isSuppressed:()=>player.interiorBuilding===b})),
   ...treePositions.map((t,i)=>({id:'tree:'+i,kind:'tree',detailRoot:t.g,proxyRoot:t.proxy,getPosition:()=>({x:t.g.position.x,z:t.g.position.z}),detailDistance:150,renderDistance:420,shadowDistance:65})),
   ...vehicles.map((v,i)=>({id:'vehicle:'+i,kind:'vehicle',detailRoot:v.g,getPosition:()=>({x:v.x,z:v.z}),detailDistance:105,renderDistance:115,shadowDistance:55,alwaysVisible:()=>player.vehicle===v||nearestParkedCityCars.has(v)})),
   ...pedestrians.map((p,i)=>({id:'pedestrian:'+i,kind:'pedestrian',detailRoot:p.g,getPosition:()=>({x:p.x,z:p.z}),detailDistance:120,renderDistance:130,shadowDistance:40})),
