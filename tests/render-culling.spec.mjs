@@ -88,7 +88,7 @@ test('city LOD keeps distant building silhouettes and trees in proxy range with 
   assert.match(game, /coastline-building-silhouette-proxy/);
   assert.match(game, /coastline-building-roof-silhouette/);
   assert.match(game, /coastline-building-facade-detail-proxy/);
-  assert.match(game, /new THREE\\.InstancedMesh\\(new THREE\\.BoxGeometry\\(1,1,\\.08\\),windowMat,facadeFeatures\\.length\\)/, 'distant building proxies retain simplified doors and windows');
+  assert.match(game, /new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(1,1,\.08\),windowMat,facadeFeatures\.length\)/, 'distant building proxies retain simplified doors and windows');
   assert.match(game, /proxy\.add\(roofProxy\)/);
 });
 
