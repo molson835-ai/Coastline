@@ -29,7 +29,7 @@ test('traffic stays in road lanes and vehicles collide with trees and streetligh
   expect(initial.signs).toBeGreaterThanOrEqual(17);
   expect(initial.treeBlocked).toBe(true);
   expect(initial.lampBlocked).toBe(true);
-  expect(initial.trafficCount).toBe(12);
+  expect(initial.trafficCount).toBe(14);
   expect(initial.trafficOnRoad, JSON.stringify(initial.offRoadTraffic)).toBe(initial.trafficCount);
   expect(initial.trafficAxes).toContain('z');
   expect(initial.trafficAxes).toContain('x');
