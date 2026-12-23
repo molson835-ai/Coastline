@@ -47,7 +47,7 @@ test('live runtime starts in populated City and transitions to Island and back',
   }));
   expect(returned.roots).toMatchObject({ cityVisible: true, cityCachedInScene: true, islandVisible: false, islandRootResident: false });
   expect(returned.roots.cityContent.visibleMeshes).toBeGreaterThan(100);
-  expect(returned.player.position.z).toBe(-600);
+  expect(returned.player.position.z).toBe(-850);
   expect(returned.player.heading).toBe(0);
   expect(returned.player.vehicleIndex).toBe(initial.player.vehicleIndex);
   expect(errors).toEqual([]);
@@ -60,7 +60,7 @@ test('City bridge crossing returns to the island bridge buffer instead of spawni
 
   await page.evaluate(async () => {
     const api = window.__coastlineTest;
-    api.setVehiclePosition(0, -590, Math.PI);
+    api.setVehiclePosition(0, -840, Math.PI);
     api.keyDown('w');
     for (let i = 0; i < 35; i += 1) {
       api.advanceTestFrame(1 / 60, 10);
@@ -133,7 +133,7 @@ test('bridge handoffs are automatic and never expose a manual transition prompt'
 async function driveAcrossBridge(page) {
   await page.evaluate(async () => {
     const api = window.__coastlineTest;
-    api.setVehiclePosition(0, -590, Math.PI);
+    api.setVehiclePosition(0, -840, Math.PI);
     api.keyDown('w');
     for (let i = 0; i < 40; i += 1) {
       api.advanceTestFrame(1 / 60, 10);
@@ -230,7 +230,7 @@ test('crossing back from World 2 restores the populated City buffer', async ({ p
   }));
   expect(returned.status.activeWorldId).toBe('city');
   expect(returned.status.residentWorldIds).toEqual(['city']);
-  expect(returned.player.position.z).toBe(-600);
+  expect(returned.player.position.z).toBe(-850);
   expect(returned.player.heading).toBe(0);
   expect(returned.roots).toMatchObject({ cityVisible: true, cityCachedInScene: true, islandVisible: false, islandRootResident: false });
   expect(errors).toEqual([]);
