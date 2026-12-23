@@ -101,7 +101,7 @@ export function isCLGCityIslandLand(x, z, padding = 0) {
   const dz = z - CLG_CITY_ISLAND_PROFILE.centerZ;
   const distance = Math.hypot(dx, dz);
   const angle = distance < 1e-8 ? -Math.PI / 2 : Math.atan2(dz, dx);
-  return distance + padding <= clgCityIslandRadiusAtAngle(angle);
+  return distance + padding <= clgCityIslandRadiusAtAngle(angle) + CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth;
 }
 
 /** Evenly sampled coastline points for visible shore/cliff dressing. */
