@@ -15,6 +15,7 @@ test('City grid roads and markings stop before the landscape boundary while the 
 test('city bridge approach road follows the terrain continuously into the bridge landing', async ({ page }) => {
   await page.goto('/game-v3.html?beta=city-road-ground-follow', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => typeof window.__coastlineTest?.cityBridgeApproachState === 'function', null, { timeout: 30000 });
+  const state = await page.evaluate(() => window.__coastlineTest.cityBridgeApproachState());
   expect(state.maxGroundOffsetError, JSON.stringify(state)).toBeLessThan(0.025);
   expect(state.segmentCount).toBeGreaterThan(200);
   expect(state.maxGroundOffsetError).toBeLessThan(0.025);
