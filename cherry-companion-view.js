@@ -13,7 +13,7 @@ export function getCherryFollowOffset(heading, distance = 1.4, side = 0.8) {
   };
 }
 
-export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [], mood = 'happy' } = {}) {
+export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [], mood = 'happy', activity = 'nearby' } = {}) {
   const question = String(text).trim().toLowerCase();
   if (/how do you feel|how are you|your mood|feeling right now/.test(question)) {
     const feelings = { happy: 'I feel bright and bouncy! I’m glad we get to explore together.', curious: 'My curiosity is doing little somersaults. I wonder what is around the next corner.', surprised: 'Oh! That gave me a tiny jolt. I love when Coastline surprises us.', proud: 'I feel proud of what we found together. I’m saving this moment in my little heart.', thoughtful: 'I’m feeling thoughtful. There are so many little stories tucked around this coast.' };
@@ -40,7 +40,12 @@ export function buildCherryReply({ text = '', profile = {}, journal = [], goals 
     if (nextGoal?.text) return 'I have a little idea: ' + nextGoal.text;
     return 'I’m still looking for my next little mystery. Maybe we should wander somewhere we haven’t visited yet?';
   }
-  if (/come here|follow me|where are you/.test(question)) return 'I’m right beside you! Let’s go together!';
+  if (/what are you doing|where did you go|what are you up to/.test(question)) {
+    if (activity === 'exploring') return 'I spotted something interesting nearby, so I wandered over for a closer look. I’m still close!';
+    if (activity === 'resting') return 'I’m taking a tiny breather and enjoying the view. It’s nice just being here with you.';
+    return 'I’m keeping you company and looking around. There’s always something small worth noticing!';
+  }
+  if (/come here|follow me|where are you/.test(question)) return 'Coming! I like having little adventures on my own, but I’m always happy to catch up with you.';
   if (/who are you|your name|what are you/.test(question)) {
     return 'I’m Cherry! I’m Coastline’s little resident explorer. I keep a journal, collect curiosities, and love finding places with stories.';
   }
@@ -178,7 +183,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   const prompts = [
     ['interests', 'What are you curious about?'],
     ['journal', 'What have you found?'],
-    ['goals', 'What should we explore?'],
+    ['goals', 'What should we explore?'],\n    ['summon', 'Come here!'],\n    ['activity', 'What are you doing?'],
   ];
   const addMessage = (who, text) => {
     const message = element(documentRef, 'div', 'cherry-message' + (who === 'player' ? ' player' : ''), text);
@@ -210,7 +215,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   for (const [kind, label] of prompts) {
     const button = element(documentRef, 'button', '', label);
     button.type = 'button'; button.dataset.cherryPrompt = kind;
-    button.addEventListener('click', () => { if (kind === 'summon') summonCherry(); send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : kind === 'summon' ? 'Come here!' : 'What should we explore?'); });
+    button.addEventListener('click', () => { if (kind === 'summon') summonCherry(); send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : kind === 'summon' ? 'Come here!' : kind === 'activity' ? 'What are you doing?' : 'What should we explore?'); });
     quick.append(button);
   }
 
@@ -258,7 +263,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
       lastPaintKey = '';
       return mood;
     },
-    summon() { summonCherry(); },
+    summon() { summonCherry(); activity = 'nearby'; playerMoving = false; },
     mood() { return mood; },
     update(timeMs = 0, { moving = false } = {}) {
       const time = Number.isFinite(timeMs) ? timeMs : 0;
@@ -269,11 +274,34 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
       }
       const phase = time % 4300;
       const blink = phase < 125;
-      const step = moving ? Math.floor(time / 145) % 2 : 0;
-      const bob = Math.sin(time * (moving ? 0.012 : 0.0024)) * (moving ? 0.11 : 0.055);
+      const step = (moving || activity === 'exploring') ? Math.floor(time / 145) % 2 : 0;
+      const bob = Math.sin(time * ((moving || activity === 'exploring') ? 0.012 : 0.0024)) * ((moving || activity === 'exploring') ? 0.11 : 0.055);
+      playerMoving = moving;
+      if (moving) {
+        activity = 'nearby';
+        wanderTarget = { x: 0.82, z: -1.1 };
+      } else if (!panel.hidden) {
+        activity = 'resting';
+        wanderTarget = { x: 0.82, z: -1.1 };
+      } else {
+        if (!nextWanderAt || time >= nextWanderAt) {
+          const angle = Math.sin(time * 0.00031) * 2.4;
+          const radius = 1.0 + (Math.sin(time * 0.00017) + 1) * 0.48;
+          wanderTarget = { x: Math.sin(angle) * radius, z: -Math.cos(angle) * radius };
+          nextWanderAt = time + 4200 + Math.abs(Math.sin(time * 0.00023)) * 2800;
+          activity = 'exploring';
+          if (moodUntil < time) {
+            mood = 'curious';
+            moodUntil = time + 1800;
+            subtitle.textContent = 'CURIOUS · TAKING A LITTLE LOOK AROUND';
+          }
+        }
+      }
+      const ease = moving ? 0.16 : 0.035;
+      sprite.position.x += (wanderTarget.x - sprite.position.x) * ease;
+      sprite.position.z += (wanderTarget.z - sprite.position.z) * ease;
       sprite.position.y = 1.24 + bob;
-      sprite.position.x = 0.82 + Math.sin(time * 0.00115) * 0.045;
-      sprite.scale.set(0.9 + (moving ? Math.sin(time * 0.012) * 0.035 : 0), 0.9 + (moving ? Math.cos(time * 0.012) * 0.045 : 0), 1);
+      sprite.scale.set(0.9 + ((moving || activity === 'exploring') ? Math.sin(time * 0.012) * 0.035 : 0), 0.9 + ((moving || activity === 'exploring') ? Math.cos(time * 0.012) * 0.045 : 0), 1);
       const paintKey = mood + ':' + blink + ':' + step;
       if (paintKey !== lastPaintKey) {
         lastPaintKey = paintKey;
