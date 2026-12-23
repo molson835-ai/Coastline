@@ -8,6 +8,13 @@ export const CITY_REFERENCE_LANDMARKS = Object.freeze([
   Object.freeze({ id: 'waterfall-cave', x: 0, z: 340, width: 46, depth: 42, kind: 'exploration-landmark' }),
 ]);
 
+export const CITY_REFERENCE_SOLID_COLLIDERS = Object.freeze([
+  Object.freeze({ id: 'lighthouse-base', x: -90, z: -680, width: 9, depth: 9 }),
+  Object.freeze({ id: 'fountain-basin', x: 60, z: 60, width: 20, depth: 20 }),
+  Object.freeze({ id: 'waterfall-rock-west', x: -15, z: 340, width: 12, depth: 26 }),
+  Object.freeze({ id: 'waterfall-rock-east', x: 15, z: 340, width: 12, depth: 26 }),
+]);
+
 export const CITY_REFERENCE_BRIDGE_CLEARANCE = Object.freeze({
   id: 'bridge-landing-clearance',
   axis: 'north-south',
@@ -134,10 +141,10 @@ export function createCityReferenceLandmarks({ THREE, scene, groundY }) {
     }
     add(root, new THREE.BoxGeometry(6, 17, .8), water, 0, 12, -20, 'waterfall-ribbon');
     add(root, new THREE.BoxGeometry(9, .6, 5), water, 0, 3.2, -16, 'waterfall-pool');
-    add(root, new THREE.CircleGeometry(5.2, 16), cave, 0, 5.2, 20.2, 'waterfall-cave-mouth').rotation.x = -Math.PI / 2;
-    add(root, new THREE.TorusGeometry(5.5, .85, 7, 18), rockLight, 0, 5.2, 20, 'waterfall-cave-rock-arch').rotation.x = Math.PI / 2;
+    add(root, new THREE.CircleGeometry(5.2, 16), cave, 0, 5.2, 20.2, 'waterfall-cave-mouth');
+    add(root, new THREE.TorusGeometry(5.5, .85, 7, 18), rockLight, 0, 5.2, 20, 'waterfall-cave-rock-arch');
     for (let i = 0; i < 9; i++) {
-      const step = add(root, new THREE.BoxGeometry(5.5, .2, 3), mat(0xb9a58a), 0, .12 + i * .03, -31 + i * 3.5, 'waterfall-stone-path');
+      const step = add(root, new THREE.BoxGeometry(5.5, .2, 10.5), mat(0xb9a58a), 0, .12 + i * .03, -92 + i * 10.5, 'waterfall-stone-path');
       step.rotation.y = (i % 2 ? .04 : -.04);
     }
   }
