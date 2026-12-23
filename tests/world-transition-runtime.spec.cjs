@@ -133,7 +133,7 @@ test('bridge handoffs are automatic and never expose a manual transition prompt'
 async function driveAcrossBridge(page) {
   await page.evaluate(async () => {
     const api = window.__coastlineTest;
-    api.setVehiclePosition(0, -740, Math.PI);
+    api.setVehiclePosition(0, -840, Math.PI);
     api.keyDown('w');
     for (let i = 0; i < 40; i += 1) {
       api.advanceTestFrame(1 / 60, 10);
