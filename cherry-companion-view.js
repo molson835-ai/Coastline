@@ -13,7 +13,7 @@ export function getCherryFollowOffset(heading, distance = 1.4, side = 0.8) {
   };
 }
 
-export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [] } = {}) {
+export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [], mood = 'happy' } = {}) {
   const question = String(text).trim().toLowerCase();
   if (/^(hi|hello|hey|hiya|good morning|good evening)\b/.test(question)) {
     return 'Hi! I’m Cherry. I’m so happy you’re here. Where shall we wander today?';
@@ -103,7 +103,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   if (!THREE || !avatar || !companion || !documentRef) throw new TypeError('Cherry view requires THREE, avatar, companion, and document');
   const canvas = documentRef.createElement('canvas');
   canvas.width = 32; canvas.height = 32;
-  paintCherry(canvas);
+  let mood = 'happy';\n  let moodUntil = 0;\n  let lastPaintKey = '';\n  paintCherry(canvas, mood);
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
@@ -158,7 +158,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   const header = element(documentRef, 'header', 'cherry-chat-head');
   const heading = element(documentRef, 'div');
   const name = element(documentRef, 'strong', '', '🍒 Cherry');
-  const subtitle = element(documentRef, 'small', '', 'YOUR LITTLE COASTLINE COMPANION');
+  const subtitle = element(documentRef, 'small', '', 'HAPPY · YOUR LITTLE COASTLINE COMPANION');
   heading.append(name, subtitle);
   const close = element(documentRef, 'button', 'cherry-chat-close', '×');
   close.type = 'button'; close.setAttribute('aria-label', 'Close Cherry chat');
@@ -224,13 +224,51 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   return Object.freeze({
     sprite,
     open() { setOpen(true); },
-    update(timeMs = 0) {
+    react(eventType = 'quiet_observation') {
+      const reactions = {
+        secret_discovered: 'surprised',
+        wildlife_observed: 'curious',
+        player_helped_resident: 'proud',
+        resident_conversation: 'happy',
+        landmark_visited: 'curious',
+        environment_observed: 'thoughtful',
+        difficult_route_explored: 'proud',
+        playful_moment: 'happy',
+      };
+      mood = reactions[eventType] || 'curious';
+      moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 2600;
+      subtitle.textContent = mood.toUpperCase() + ' · YOUR LITTLE COASTLINE COMPANION';
+      lastPaintKey = '';
+      return mood;
+    },
+    summon() {
+      mood = 'happy';
+      moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;
+      const offset = getCherryFollowOffset(0, 1.1, 0.82);
+      sprite.position.x = offset.x;
+      sprite.position.z = offset.z;
+      subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';
+      lastPaintKey = '';
+    },
+    mood() { return mood; },
+    update(timeMs = 0, { moving = false } = {}) {
       const time = Number.isFinite(timeMs) ? timeMs : 0;
-      sprite.position.y = 1.24 + Math.sin(time * 0.0024) * 0.065;
-      const blink = Math.sin(time * 0.0017) > 0.997;
-      if (blink !== Boolean(sprite.userData.blink)) {
-        sprite.userData.blink = blink;
-        paintCherry(canvas, blink);
+      if (moodUntil && time > moodUntil) {
+        mood = 'happy';
+        moodUntil = 0;
+        subtitle.textContent = 'HAPPY · YOUR LITTLE COASTLINE COMPANION';
+      }
+      const phase = time % 4300;
+      const blink = phase < 125;
+      const step = moving ? Math.floor(time / 145) % 2 : 0;
+      const bob = Math.sin(time * (moving ? 0.012 : 0.0024)) * (moving ? 0.11 : 0.055);
+      sprite.position.y = 1.24 + bob;
+      sprite.position.x = 0.82 + Math.sin(time * 0.00115) * 0.045;
+      sprite.scale.set(0.9 + (moving ? Math.sin(time * 0.012) * 0.035 : 0), 0.9 + (moving ? Math.cos(time * 0.012) * 0.045 : 0), 1);
+      const paintKey = mood + ':' + blink + ':' + step;
+      if (paintKey !== lastPaintKey) {
+        lastPaintKey = paintKey;
+        paintCherry(canvas, mood, blink, step);
         texture.needsUpdate = true;
       }
     },
