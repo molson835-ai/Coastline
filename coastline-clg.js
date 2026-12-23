@@ -11,13 +11,13 @@ export const CLG_CITY_ISLAND_PROFILE = Object.freeze({
   seed: 271828,
   centerX: 0,
   centerZ: 0,
-  northBridgeLandingZ: -500,
+  northBridgeLandingZ: -750,
   seaLevel: 0.2,
   plateauHeight: 3.05,
   shorelineSlopeWidth: 38,
-  nominalRadius: 500,
-  minRadius: 438,
-  maxRadius: 526,
+  nominalRadius: 750,
+  minRadius: 688,
+  maxRadius: 776,
 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -35,7 +35,7 @@ const seededNoise = (x, z, seed) => {
   return value;
 };
 
-/** The north-facing green-land edge is authored exactly at z=-500 for the bridge landing. */
+/** The north-facing green-land edge is authored exactly at z=-750 for the bridge landing. */
 export function clgCityIslandRadiusAtAngle(angle) {
   const north = -Math.PI / 2;
   const radius = CLG_CITY_ISLAND_PROFILE.nominalRadius +
@@ -67,7 +67,7 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
     gaussian(x, z, 330, -260, 76, 9.2) +
     gaussian(x, z, 315, 315, 88, 8.4) +
     gaussian(x, z, -320, 305, 74, 7.8);
-  const urbanDamp = 1 - smoothstep(235, 335, distance);
+  const urbanDamp = 1 - smoothstep(335, 430, distance);
   const landHeight = Math.max(baseHeight, baseHeight + (rolling + hills) * (1 - urbanDamp));
   const height = isLand
     ? CLG_CITY_ISLAND_PROFILE.seaLevel + (landHeight - CLG_CITY_ISLAND_PROFILE.seaLevel) * coast
