@@ -670,7 +670,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     environment: window.__coastlineTest.environmentState(),
     graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
-    performance: window.__coastlineTest.worldPerformanceState(),
+    performance: window.__coastlineTest.worldPerformanceState(),\n    lampRendering: window.__coastlineTest.lampInstancingState(),
     renderMetrics: window.__coastlineTest.performanceSnapshot(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
@@ -717,7 +717,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.performance.regionalRoadCount).toBe(1);
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.parkingLotCount).toBe(2);
-  expect(state.performance.streetLampCount).toBe(40);
+  expect(state.performance.streetLampCount).toBe(40);\n  expect(state.lampRendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 0 });
   expect(state.performance.treeCount).toBeGreaterThan(60);
   expect(state.performance.treeCount).toBeLessThan(140);
   expect(state.performance.treeMeshCount).toBeLessThan(420);
