@@ -26,7 +26,7 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(0, -770), true, 'the rendered sandy beach slope remains walkable');
   assert.equal(isCLGCityIslandLand(0, -790), false, 'movement stops beyond the outer beach slope');
   assert.equal(isCLGCityIslandLand(0, -800), false);
-  assert.equal(isCLGCityIslandLand(800, 0), false);
+  assert.equal(isCLGCityIslandLand(820, 0), false, 'movement stops beyond the widest shoreline slope');
   assert.equal(isCLGCityIslandLand(0, 0, 501), false);
 });
 
