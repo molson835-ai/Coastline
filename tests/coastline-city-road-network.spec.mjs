@@ -112,4 +112,9 @@ test('residential yards are integrated into the live Three.js city without chang
   assert.match(game, /CITY_YARD_PATHS/);
   assert.match(game, /isCityFenceBlocked\(x,z,r\)/);
   assert.match(game, /addCityResidentialDetails/);
+  const builder = readFileSync(new URL('../scripts/build-itch.mjs', import.meta.url), 'utf8');
+  const serviceWorker = readFileSync(new URL('../coastline-sw.js', import.meta.url), 'utf8');
+  assert.match(builder, /coastline-city-residential\\.js/);
+  assert.match(serviceWorker, /coastline-city-residential\\.js/);
+  assert.match(serviceWorker, /coastline-static-v83/);
 });
