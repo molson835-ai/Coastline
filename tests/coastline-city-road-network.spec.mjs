@@ -117,6 +117,11 @@ test('residential yards are integrated into the live Three.js city without chang
   const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.match(game, /from '\.\/coastline-city-residential\.js'/);
   assert.match(game, /for\(const site of CITY_RESIDENTIAL_SITES\)building\(/);
+  assert.match(game, /if\(h<21&&purpose!=='residential'\)/);
+  assert.match(game, /if\(purpose==='residential'\)\{const plaque=/);
+  assert.match(game, /else if\(purpose==='residential'\)\{\s*const porchFloor=/);
+  assert.match(game, /purpose==='residential'\?\.48:\.72/);
+  assert.match(game, /if\(purpose!=='residential'&&\(style==='retail'\|\|style==='heritage'\)\)/);
   assert.match(game, /CITY_YARD_FENCE_SEGMENTS/);
   assert.match(game, /CITY_YARD_GARDENS/);
   assert.match(game, /CITY_YARD_PATHS/);
