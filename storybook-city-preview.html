@@ -15,7 +15,7 @@
 <div id="hud"><strong>COASTLINE · STORYBOOK CITY</strong><span>Independent playable city prototype · CLG</span></div>
 <div id="help">WASD / arrow keys to explore · follow the bridge to the town square</div>
 <div id="controls" aria-label="Touch movement"><button data-key="w" aria-label="Forward">▲</button><button data-key="a" aria-label="Left">◀</button><button data-key="s" aria-label="Back">▼</button><button data-key="d" aria-label="Right">▶</button></div>
-<button id="reset" type="button">RESET WALK</button>
+<a id="currentCityLink" href="./game-v3.html" style="position:fixed;right:14px;top:66px;z-index:3;padding:10px 13px;border:1px solid #fff9;border-radius:14px;background:#fff9;color:#214954;font-size:12px;font-weight:800;text-decoration:none">CURRENT CITY ↗</a><button id="reset" type="button">RESET WALK</button>
 <script type="module">
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91dce1);scene.fog=new THREE.Fog(0x91dce1,170,390);
