@@ -51,10 +51,10 @@ test('walking and vehicle clearance share the visible bridge deck envelope', () 
 
 
 test('bridge position clamping follows each authored span and preserves its longitudinal coordinate', () => {
-  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0), { x: 4.63, z: -550 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0), { x: 4.63, z: -800 });
   assert.deepEqual(clampCoastlineBridgePosition('island', 490, 340, 0), { x: 495.37, z: 340 });
   assert.deepEqual(clampCoastlineBridgePosition('waterfront', 660, 510, 0), { x: 660, z: 504.63 });
   assert.deepEqual(clampCoastlineBridgePosition('port', 340, 490, 0), { x: 340, z: 495.37 });
-  assert.deepEqual(clampCoastlineBridgePosition('city', 20, -800, 0), { x: 20, z: -550 });
-  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0.5), { x: 4.13, z: -550 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 20, -800, 0), { x: 20, z: -800 });
+  assert.deepEqual(clampCoastlineBridgePosition('city', 9, -800, 0.5), { x: 4.13, z: -800 });
 });
