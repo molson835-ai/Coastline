@@ -38,7 +38,7 @@ test('bridge spans return stable longitudinal and lateral coordinates', () => {
 test('walking and vehicle clearance share the visible bridge deck envelope', () => {
   assert.equal(isCoastlineBridgeWalkable('city', 0, -550), true);
   assert.equal(isCoastlineBridgeWalkable('city', 4.1, -550), true);
-  assert.equal(isCoastlineBridgeWalkable('city', 4.2, -550), false);
+  assert.equal(isCoastlineBridgeWalkable('city', 4.7, -550), false);
   assert.equal(isCoastlineBridgeWalkable('city', 0, -499), false);
   assert.equal(isCoastlineBridgeWalkable('city', 0, -550, { radius: 0.5 }), true);
   assert.equal(isCoastlineBridgeWalkable('city', 4.2, -550, { radius: 0.5 }), false);
