@@ -9,6 +9,7 @@ import {
   getCityRoadRouteLength,
 } from '../coastline-city-road-network.js';
 import { DOUGLASSVILLE_LAYOUT } from '../douglassville-layout.js';
+import { CITY_RESIDENTIAL_SITES } from '../coastline-city-residential.js';
 
 test('the walkable city core uses a compact 120-unit street grid', () => {
   assert.deepEqual(CITY_ROAD_COORDINATES, [-240, -120, 0, 120, 240]);
@@ -43,6 +44,7 @@ test('the retained city buildings all have a street destination', () => {
     'Auto Works', 'Westside Customs', 'Coastal Performance', 'Harbor Hotel',
     'Sunset Diner', 'Arcade', 'Coastal General Hospital', 'Fire Station',
     'Harbor Police', 'Public Library', 'CITY HALL', 'MARINA MARKET',
+    ...CITY_RESIDENTIAL_SITES.map(site => site.name),
   ]) assert.ok(served.has(name), name + ' must be served by a city street');
 });
 
