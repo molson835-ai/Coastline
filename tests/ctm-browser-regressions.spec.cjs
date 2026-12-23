@@ -880,3 +880,26 @@ test('player can exit a vehicle on the city-side bridge deck outside ordinary ci
   expect(Math.abs(state.x)).toBeLessThan(2);
   expect(state.z).toBeLessThan(-700);
 });
+
+
+test('residential city homes keep driveway gates and walks open while fences and raised gardens block movement', async ({ page }) => {
+  await openGame(page);
+  const state = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    const houses = api.buildingRoster().filter(building => building.purpose === 'residential');
+    return {
+      houses: houses.map(building => building.name).sort(),
+      gates: [api.buildingBlocked(-180, -156, 0.5), api.buildingBlocked(180, -37, 0.5)],
+      rearFences: [api.buildingBlocked(-180, -204, 0.5), api.buildingBlocked(180, -83, 0.5)],
+      gardenBeds: [api.buildingBlocked(-202, -181, 0.25), api.buildingBlocked(159, -61, 0.25)],
+      frontWalks: [api.buildingBlocked(-180, -140, 0.5), api.buildingBlocked(180, -20, 0.5)],
+      parkingLotCount: api.worldPerformanceState().parkingLotCount,
+    };
+  });
+  expect(state.houses).toEqual(['Bayview Cottage', 'Seabreeze Home']);
+  expect(state.gates).toEqual([false, false]);
+  expect(state.rearFences).toEqual([true, true]);
+  expect(state.gardenBeds).toEqual([true, true]);
+  expect(state.frontWalks).toEqual([false, false]);
+  expect(state.parkingLotCount).toBe(2);
+});
