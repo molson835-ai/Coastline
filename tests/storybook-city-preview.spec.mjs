@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const page = readFileSync(new URL('../storybook-city-preview.html', import.meta.url), 'utf8');
+
+test('storybook city is an independent real Three.js scene', () => {
+  assert.match(page, /from 'three'/);
+  assert.match(page, /new THREE\.Scene\(\)/);
+  assert.match(page, /new THREE\.ShapeGeometry/);
+  assert.match(page, /new THREE\.PlaneGeometry/);
+});
+
+test('storybook city includes the bridge, plaza, civic destinations and varied shopfronts', () => {
+  for (const label of ['Post Office', 'Poppy Cafe', 'Shell & Sail', 'Seaglass Hotel', 'Town Hall', 'Flower Shop', 'Little Library', 'Boardwalk Market', 'Bridge Bakery']) {
+    assert.ok(page.includes(label), `missing city destination: ${label}`);
+  }
+  assert.match(page, /bridgeDeck/);
+  assert.match(page, /fountain/);
+  assert.match(page, /lighthouse/);
+  assert.match(page, /buildingBounds\.push/);
+});
+
+test('storybook city supports keyboard and mobile touch exploration with collision bounds', () => {
+  assert.match(page, /addEventListener\('keydown'/);
+  assert.match(page, /#controls button/);
+  assert.match(page, /const walkable=/);
+  assert.match(page, /const blocked=/);
+  assert.match(page, /window\.__coastlineStorybookPreview/);
+  assert.match(page, /maximum-scale=1/);
+});
