@@ -11,8 +11,8 @@ export const CITY_REFERENCE_LANDMARKS = Object.freeze([
 export const CITY_REFERENCE_SOLID_COLLIDERS = Object.freeze([
   Object.freeze({ id: 'lighthouse-base', x: -90, z: -680, width: 9, depth: 9 }),
   Object.freeze({ id: 'fountain-basin', x: 60, z: 60, width: 20, depth: 20 }),
-  Object.freeze({ id: 'waterfall-rock-west', x: -15, z: 340, width: 12, depth: 26 }),
-  Object.freeze({ id: 'waterfall-rock-east', x: 15, z: 340, width: 12, depth: 26 }),
+  Object.freeze({ id: 'waterfall-rock-west', x: -18, z: 340, width: 10, depth: 26 }),
+  Object.freeze({ id: 'waterfall-rock-east', x: 18, z: 340, width: 10, depth: 26 }),
 ]);
 
 export const CITY_REFERENCE_BRIDGE_CLEARANCE = Object.freeze({
