@@ -42,7 +42,7 @@ export function buildCherryReply({ text = '', profile = {}, journal = [], goals 
   return 'That’s an interesting thought! I’m still learning how to talk about everything. I can tell you about my interests, my journal, or what I hope we explore next.';
 }
 
-function paintCherry(canvas, blink = false) {
+function paintCherry(canvas, mood = 'happy', blink = false, step = 0) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, 32, 32);
@@ -59,21 +59,39 @@ function paintCherry(canvas, blink = false) {
   pixel(10, 10, 12, 2, red); pixel(8, 12, 16, 3, red);
   pixel(7, 15, 18, 5, red); pixel(9, 20, 14, 4, red);
   pixel(12, 24, 8, 2, deep); pixel(14, 26, 4, 1, deep);
-  // Gloss and cheeks.
+  // Gloss and expressive cheeks.
   pixel(9, 13, 3, 2, light); pixel(11, 12, 2, 1, cream);
   pixel(8, 18, 3, 2, light); pixel(21, 18, 3, 2, light);
-  // Expressive eyes; blink is a one-pixel-high closed-eye line.
-  if (blink) { pixel(11, 16, 3, 1, eye); pixel(19, 16, 3, 1, eye); }
-  else { pixel(11, 15, 2, 4, eye); pixel(19, 15, 2, 4, eye); pixel(11, 15, 1, 1, cream); pixel(19, 15, 1, 1, cream); }
-  // Tiny smile and feet.
-  pixel(15, 22, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye);
-  pixel(10, 28, 3, 2, outline); pixel(19, 28, 3, 2, outline);
+  if (blink || mood === 'happy') {
+    pixel(10, 16, 4, 1, eye); pixel(18, 16, 4, 1, eye);
+    pixel(11, 15, 2, 1, eye); pixel(19, 15, 2, 1, eye);
+  } else if (mood === 'surprised') {
+    pixel(10, 14, 4, 6, eye); pixel(18, 14, 4, 6, eye);
+    pixel(11, 15, 2, 2, cream); pixel(19, 15, 2, 2, cream);
+  } else if (mood === 'curious') {
+    pixel(10, 15, 3, 5, eye); pixel(19, 14, 3, 5, eye);
+    pixel(11, 15, 1, 1, cream); pixel(20, 14, 1, 1, cream);
+  } else if (mood === 'proud') {
+    pixel(10, 16, 4, 3, eye); pixel(18, 16, 4, 3, eye);
+    pixel(11, 16, 1, 1, cream); pixel(19, 16, 1, 1, cream);
+  } else {
+    pixel(11, 15, 2, 4, eye); pixel(19, 15, 2, 4, eye);
+    pixel(11, 15, 1, 1, cream); pixel(19, 15, 1, 1, cream);
+  }
+  // Mood-specific mouth: surprised O, delighted smile, or thoughtful little line.
+  if (mood === 'surprised') { pixel(14, 21, 4, 3, eye); pixel(15, 22, 2, 1, light); }
+  else if (mood === 'curious') { pixel(14, 22, 4, 1, eye); pixel(17, 21, 1, 1, eye); }
+  else if (mood === 'proud') { pixel(14, 21, 5, 2, eye); pixel(15, 22, 3, 1, light); }
+  else { pixel(15, 22, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye); }
+  // Tiny alternating feet make her feel alive while travelling.
+  if (step % 2) { pixel(9, 28, 4, 2, outline); pixel(19, 28, 2, 1, outline); }
+  else { pixel(10, 28, 3, 2, outline); pixel(18, 28, 4, 2, outline); }
   pixel(11, 28, 2, 1, light); pixel(20, 28, 2, 1, light);
-  // Sparkles.
+  // Sparkles change with mood, but remain part of the low-cost pixel sprite.
   pixel(3, 11, 1, 3, cream); pixel(2, 12, 3, 1, cream);
-  pixel(27, 22, 1, 3, cream); pixel(26, 23, 3, 1, cream);
+  if (mood === 'surprised' || mood === 'proud') { pixel(27, 8, 1, 4, cream); pixel(26, 9, 3, 1, cream); }
+  else { pixel(27, 22, 1, 3, cream); pixel(26, 23, 3, 1, cream); }
 }
-
 function element(documentRef, tag, className, text) {
   const node = documentRef.createElement(tag);
   if (className) node.className = className;
