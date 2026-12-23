@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CLG_CITY_ISLAND_PROFILE,
+  clgCityIslandRadiusAtAngle,
+  sampleCLGCityIsland,
+  isCLGCityIslandLand,
+  getCLGCityIslandShorelinePoints,
+} from '../coastline-clg.js';
+
+test('CLG shoreline is deterministic, irregular, compact, and meets the north bridge landing', () => {
+  const north = clgCityIslandRadiusAtAngle(-Math.PI / 2);
+  assert.equal(north, CLG_CITY_ISLAND_PROFILE.northBridgeLandingZ * -1);
+  const points = getCLGCityIslandShorelinePoints(512);
+  assert.equal(points.length, 512);
+  assert.ok(Math.min(...points.map(point => point.radius)) >= CLG_CITY_ISLAND_PROFILE.minRadius);
+  assert.ok(Math.max(...points.map(point => point.radius)) <= CLG_CITY_ISLAND_PROFILE.maxRadius);
+  assert.ok(Math.max(...points.map(point => point.radius)) - Math.min(...points.map(point => point.radius)) > 45);
+  assert.deepEqual(points, getCLGCityIslandShorelinePoints(512));
+});
+
+test('CLG reduces the primary island footprint while preserving the full city core', () => {
+  assert.equal(isCLGCityIslandLand(0, 0), true);
+  assert.equal(isCLGCityIslandLand(240, 240), true);
+  assert.equal(isCLGCityIslandLand(0, -500), true);
+  assert.equal(isCLGCityIslandLand(0, -520), false);
+  assert.equal(isCLGCityIslandLand(650, 0), false);
+  assert.equal(isCLGCityIslandLand(0, 0, 501), false);
+});
+
+test('CLG terrain has a flat urban core, elevated outer hills, and a sloped sandy shoreline', () => {
+  const core = sampleCLGCityIsland(0, 0);
+  const roadCore = sampleCLGCityIsland(240, 0);
+  const hill = sampleCLGCityIsland(-330, -285);
+  const beach = sampleCLGCityIsland(0, -490);
+  const sea = sampleCLGCityIsland(0, -540);
+  assert.equal(core.isLand, true);
+  assert.ok(Math.abs(core.height - roadCore.height) < 2);
+  assert.ok(hill.height > core.height + 5);
+  assert.ok(beach.isLand);
+  assert.ok(beach.height < core.height);
+  assert.equal(sea.isLand, false);
+  assert.ok(sea.height < CLG_CITY_ISLAND_PROFILE.seaLevel);
+  assert.ok(beach.color[0] > core.color[0], 'shoreline sand is warmer than inland grass');
+});
+
+test('CLG rejects invalid coordinates and invalid shoreline sample counts', () => {
+  assert.throws(() => sampleCLGCityIsland(NaN, 0), /finite numbers/);
+  assert.equal(isCLGCityIslandLand(Infinity, 0), false);
+  assert.throws(() => getCLGCityIslandShorelinePoints(12), /32 to 4096/);
+});
