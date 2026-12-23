@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -34,4 +35,12 @@ test('solid landmark colliders do not cover the bridge approach or the cave acce
   assert.ok(CITY_REFERENCE_SOLID_COLLIDERS.some(item => item.id === 'waterfall-rock-west'));
   assert.ok(CITY_REFERENCE_SOLID_COLLIDERS.some(item => item.id === 'waterfall-rock-east'));
   assert.deepEqual(validateCityReferenceLandmarks(), []);
+});
+
+test('live game loads the landmark module and applies its solid colliders', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /from '\.\/coastline-city-reference-landmarks\.js'/);
+  assert.match(game, /createCityReferenceLandmarks\(\{THREE,scene,groundY\}\)/);
+  assert.match(game, /CITY_REFERENCE_SOLID_COLLIDERS\.some/);
+  assert.match(game, /referenceCityLandmarks:\(\)=>/);
 });
