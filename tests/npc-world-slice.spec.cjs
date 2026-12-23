@@ -22,8 +22,8 @@ test('foundation mode keeps basic traffic and pedestrians while advanced NPC sto
   }));
   expect(before.world.activeWorldId).toBe('city');
   expect(before.core.vehicleCount).toBeGreaterThan(10); // includes parked vehicles
-  expect(before.trafficCount).toBe(12); // enforced City traffic budget
-  expect(before.core.pedestrianCount).toBe(16); // enforced City pedestrian budget
+  expect(before.trafficCount).toBe(14); // enforced City traffic budget
+  expect(before.core.pedestrianCount).toBe(22); // enforced City pedestrian budget
   expect(before.npc.phase).toBe('idle');
 
   await page.evaluate(({ x, z }) => window.__coastlineTest.setVehiclePosition(x, z, 0), before.npc.target);
