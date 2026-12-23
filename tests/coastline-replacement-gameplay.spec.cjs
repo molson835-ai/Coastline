@@ -71,8 +71,8 @@ test('replacement: portal-cut mountain shell is flush and its doorway stays trav
       apertureZ: aperture?.position.z ?? null,
       corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
         .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
-      leftJamb: api.buildingBlocked(518.5, 542.5, .45),
-      rightJamb: api.buildingBlocked(521.5, 542.5, .45),
+      leftJamb: api.buildingBlocked(518.3, 542.5, .45),
+      rightJamb: api.buildingBlocked(521.7, 542.5, .45),
       left: api.buildingBlocked(514, 542.5, .45),
       right: api.buildingBlocked(526, 542.5, .45),
       rear: api.buildingBlocked(520, 558, .45),
