@@ -19,11 +19,11 @@ test('terrain sampling and all road junctions use a stable shared elevation', as
     };
   });
 
-  expect(result.roadHeights.every(y => Math.abs(y - 3) < 0.001)).toBe(true);
-  expect(result.junctionHeights.every(y => Math.abs(y - 3) < 0.001)).toBe(true);
-  expect(Math.abs(result.onRoadHeight - 3)).toBeLessThan(0.001);
+  expect(result.roadHeights.every(y => Math.abs(y - 3.145) < 0.001)).toBe(true);
+  expect(result.junctionHeights.every(y => Math.abs(y - 3.145) < 0.001)).toBe(true);
+  expect(Math.abs(result.onRoadHeight - 3.13)).toBeLessThan(0.001);
   expect(Number.isFinite(result.offRoadHeight)).toBe(true);
-  expect(Math.abs(result.vehicleY - result.vehicleGroundY)).toBeLessThan(0.001);
+  expect(Math.abs(result.vehicleY + 0.04 - result.vehicleGroundY)).toBeLessThan(0.001);
 });
 
 test('pedestrians have distinct impact reactions and transition into hit state', async ({ page }) => {

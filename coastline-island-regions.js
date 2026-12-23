@@ -118,7 +118,7 @@ export function isCoastlineShallowWaterPath(x, z, regionId = 'waterfront', mode 
 }
 
 export const COASTLINE_WORLD_POPULATION_LIMITS = Object.freeze({
-  city: Object.freeze({ traffic: 12, pedestrians: 16 }),
+  city: Object.freeze({ traffic: 14, pedestrians: 22 }),
   downtown: COASTLINE_ISLAND_REGIONS[0].population,
   residential: COASTLINE_ISLAND_REGIONS[1].population,
   waterfront: COASTLINE_ISLAND_REGIONS[2].population,

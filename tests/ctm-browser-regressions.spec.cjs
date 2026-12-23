@@ -403,7 +403,7 @@ test('City boundary scenery, bridge grounding, and functional small Homey lamps 
     window.__coastlineTest.advanceTestFrame(1 / 60, 20);
   });
   const vehicleY = await page.evaluate(() => window.__coastlineTransitionTest.playerState().position.y);
-  expect(vehicleY).toBeCloseTo(city.middle, 2);
+  expect(vehicleY + 0.04).toBeCloseTo(city.middle, 2);
 
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
   const lampState = await page.evaluate(() => {

@@ -15,7 +15,7 @@ test('parked cars occupy roadside parking positions rather than road corridors',
   expect(parked.every(v => Number.isFinite(v.heading) && !v.onRoad)).toBe(true);
   expect(result.engine.trackedVehicles).toBeGreaterThanOrEqual(parked.length);
   // Foundation mode caps active City pedestrians at the canonical budget.
-  expect(result.engine.trackedPedestrians).toBe(16);
+  expect(result.engine.trackedPedestrians).toBe(22);
   expect(result.engine.trackedEntities).toBeGreaterThan(result.engine.trackedVehicles);
   // The renderer currently exposes a subset of reserved registry spots while the
   // parking reservation layer is being fully wired into every decorative parked car.
