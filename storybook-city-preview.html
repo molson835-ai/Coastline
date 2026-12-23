@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8ed8dc">
+<title>Coastline · Storybook City Preview</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8ed8dc}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;left:14px;top:12px;z-index:2;color:#173c48;text-shadow:0 1px 0 #fff9;pointer-events:none}#hud strong{display:block;font-size:clamp(13px,2vw,17px);letter-spacing:.14em}#hud span{font-size:12px;font-weight:650}#help{position:fixed;right:14px;top:12px;z-index:2;padding:9px 12px;border:1px solid #fff9;border-radius:14px;background:#fff9;color:#214954;font-size:12px;font-weight:700;max-width:220px}#controls{position:fixed;left:14px;bottom:18px;z-index:3;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;touch-action:none}#controls button{border:1px solid #fff9;border-radius:14px;background:#fff9;color:#214954;font-size:20px;font-weight:900;touch-action:none}#controls [data-key=w]{grid-column:2}#controls [data-key=a]{grid-column:1;grid-row:2}#controls [data-key=s]{grid-column:2;grid-row:2}#controls [data-key=d]{grid-column:3;grid-row:2}#reset{position:fixed;right:14px;bottom:18px;z-index:3;border:1px solid #fff9;border-radius:14px;background:#fff9;color:#214954;padding:12px 15px;font-weight:800}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#8ed8dc;color:#214954;font-weight:800;z-index:5}#loading[hidden]{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">BUILDING YOUR COASTAL TOWN…</div>
+<div id="hud"><strong>COASTLINE · STORYBOOK CITY</strong><span>Independent playable city prototype · CLG</span></div>
+<div id="help">WASD / arrow keys to explore · follow the bridge to the town square</div>
+<div id="controls" aria-label="Touch movement"><button data-key="w" aria-label="Forward">▲</button><button data-key="a" aria-label="Left">◀</button><button data-key="s" aria-label="Back">▼</button><button data-key="d" aria-label="Right">▶</button></div>
+<button id="reset" type="button">RESET WALK</button>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91dce1);scene.fog=new THREE.Fog(0x91dce1,170,390);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,650);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8fbff,0x65845a,2.15));
+const sun=new THREE.DirectionalLight(0xfff1d5,2.6);sun.position.set(-90,150,-75);sun.castShadow=false;scene.add(sun);
+const mat=(color,roughness=.9,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mats={grass:mat(0x69b96b),grass2:mat(0x8bcf75),sand:mat(0xf0d39a),water:new THREE.MeshStandardMaterial({color:0x48b9c9,roughness:.25,metalness:.12}),road:mat(0x8c8580),path:mat(0xf3e2bd),white:mat(0xfff4dc),dark:mat(0x47505a),wood:mat(0x9a6748),window:new THREE.MeshStandardMaterial({color:0xb6eced,emissive:0x28545b,roughness:.3}),flowerA:mat(0xffa9c7),flowerB:mat(0xffdf72),leaf:mat(0x358a58)};
+const add=(geo,material,parent=scene,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+const islandRadius=(a)=>83+9*Math.sin(3*a+.45)+6*Math.cos(2*a-.3)+4*Math.sin(5*a);
+const radial=(a,r)=>({x:Math.cos(a)*r,z:Math.sin(a)*r});
+const islandShape=new THREE.Shape();for(let i=0;i<=128;i++){const a=i/128*Math.PI*2,p=radial(a,islandRadius(a));if(i===0)islandShape.moveTo(p.x,p.z);else islandShape.lineTo(p.x,p.z)}
+const island=new THREE.Mesh(new THREE.ShapeGeometry(islandShape,128),mats.grass);island.rotation.x=-Math.PI/2;island.position.y=.45;scene.add(island);
+const water=add(new THREE.PlaneGeometry(700,700),mats.water,scene,0,-1.2,0);water.rotation.x=-Math.PI/2;
+const beachShape=new THREE.Shape();for(let i=0;i<=128;i++){const a=i/128*Math.PI*2,p=radial(a,islandRadius(a)+8);if(!i)beachShape.moveTo(p.x,p.z);else beachShape.lineTo(p.x,p.z)}const beach=new THREE.Mesh(new THREE.ShapeGeometry(beachShape,128),mats.sand);beach.rotation.x=-Math.PI/2;beach.position.y=.12;scene.add(beach);
+// Low sculpted green headlands, with a walkable central plateau.
+for(const [x,z,sx,sz,h] of [[-56,-43,25,22,13],[52,-42,22,27,10],[54,43,27,24,9],[-52,48,22,27,8]]){const hill=add(new THREE.SphereGeometry(1,18,12),mats.grass2,scene,x,.5,z);hill.scale.set(sx,h,sz);}
+// Sandy bridge approach and timber deck from the starting shore to the city gate.
+const bridgeDeck=add(new THREE.BoxGeometry(12,.65,58),mat(0xb98a60),scene,0,.75,-119);
+for(const side of [-1,1]){add(new THREE.BoxGeometry(.45,1.2,58),mats.white,scene,side*6,.95,-119);for(let z=-146;z<-91;z+=7)add(new THREE.BoxGeometry(.6,.6,.7),mats.wood,scene,side*5.7,1.5,z)}
+for(let z=-147;z<-89;z+=5)add(new THREE.BoxGeometry(11.5,.12,.22),mat(0x8d5e42),scene,0,1.12,z);
+const gate=add(new THREE.TorusGeometry(6.5,.45,10,32,Math.PI),mat(0xffd77a),scene,0,6.2,-87);gate.rotation.z=Math.PI;
+// A curved main street, two small lanes, and a generous central plaza.
+const roadMat=mats.road;const road=add(new THREE.PlaneGeometry(24,122),roadMat,scene,0,.62,0);road.rotation.x=-Math.PI/2;road.rotation.z=.08;
+const plaza=add(new THREE.CircleGeometry(19,48),mat(0xf4dfb8),scene,0,.72,5);plaza.rotation.x=-Math.PI/2;
+const square=add(new THREE.CircleGeometry(7.2,40),mat(0x8fc9bb),scene,0,.78,5);square.rotation.x=-Math.PI/2;
+const fountain=add(new THREE.CylinderGeometry(4.5,5.2,1.25,32),mat(0x78b9c4),scene,0,1.35,5);add(new THREE.CylinderGeometry(1.2,1.5,2.5,20),mat(0xe9d6ad),scene,0,2.85,5);add(new THREE.SphereGeometry(1.2,18,12),mat(0x62c7d2),scene,0,4.25,5);
+// Small, varied shop-houses with real roofs, awnings, doors, windows and signs.
+const palette=[0xf2a6a0,0xf4c76f,0x9ccbd0,0xc3a5d8,0xf1d9a4,0x91c69a,0xe8a7c6,0xa5b9e8];
+const roofPalette=[0x9d5c55,0x4f777a,0x88648f,0x9c744a,0x577a58];
+const buildingBounds=[];
+function shop(x,z,w,d,h,name,index,kind='shop'){
+ const g=new THREE.Group();g.position.set(x,.7,z);scene.add(g);const c=palette[index%palette.length],trim=0xfff0d7;
+ add(new THREE.BoxGeometry(w,h,d),mat(c),g,0,h/2,0);
+ add(new THREE.BoxGeometry(w+1,.65,d+1),mat(trim),g,0,h+.1,0);
+ const roof=add(new THREE.ConeGeometry(Math.max(w,d)*.72,Math.min(7,h*.34+3),4),mat(roofPalette[index%roofPalette.length]),g,0,h+2.5,0);roof.rotation.y=Math.PI/4;
+ // Front-facing entrance, display windows, sills, and a striped canopy.
+ add(new THREE.BoxGeometry(2.2,3,.18),mats.wood,g,0,1.6,d/2+.1);
+ for(const side of [-1,1]){add(new THREE.BoxGeometry(Math.min(5,w*.28),2.5,.16),mats.window,g,side*Math.min(w*.29,7),2,d/2+.12);add(new THREE.BoxGeometry(Math.min(5,w*.28)+.4,.28,.3),mat(trim),g,side*Math.min(w*.29,7),.62,d/2+.16)}
+ add(new THREE.BoxGeometry(w*.82,.38,1.2),mat([0xffdf85,0xf49bb4,0x91c9c4,0xb9a1df][index%4]),g,0,3.65,d/2+.65);
+ for(let a=-w*.38;a<w*.4;a+=1.6)add(new THREE.BoxGeometry(1.1,.32,.16),mat(index%2?0xfff4df:0xf28fa8),g,a,3.35,d/2+1.22);
+ const sign=add(new THREE.BoxGeometry(w*.72,1.15,.2),mat(0xfff5dc),g,0,h-1.5,d/2+.18);
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;const ctx=labelCanvas.getContext('2d');ctx.fillStyle='#fff5dc';ctx.fillRect(0,0,512,128);ctx.fillStyle='#395760';ctx.font='bold 38px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name.toUpperCase(),256,64,490);const texture=new THREE.CanvasTexture(labelCanvas);texture.colorSpace=THREE.SRGBColorSpace;sign.material=new THREE.MeshBasicMaterial({map:texture});
+ for(let yy=5;yy<h-2;yy+=5.5)for(let xx=-w/2+3;xx<w/2-2;xx+=6){const win=add(new THREE.BoxGeometry(1.7,1.45,.09),mats.window,g,xx,yy,d/2+.09);add(new THREE.BoxGeometry(1.9,.12,.18),mat(trim),g,xx,yy-.85,d/2+.13)}
+ if(kind==='civic'){for(const side of [-1,1]){const column=add(new THREE.CylinderGeometry(.42,.5,h*.7,10),mat(trim),g,side*(w*.34),h*.36,d/2+.4);}}
+ buildingBounds.push({x,z,w:w+3,d:d+3});
+}
+shop(-39,-37,20,18,13,'Post Office',0);shop(-9,-43,20,18,15,'Poppy Cafe',1);shop(24,-38,22,18,12,'Shell & Sail',2);shop(47,-9,19,18,17,'Seaglass Hotel',3);
+shop(-47,8,21,19,16,'Town Hall',4,'civic');shop(-27,43,21,18,12,'Flower Shop',5);shop(5,47,20,18,14,'Little Library',6);shop(42,39,22,18,13,'Boardwalk Market',7);
+shop(0,-68,24,17,18,'Bridge Bakery',2);
+// Friendly landmark lighthouse and lookout.
+const lighthouse=new THREE.Group();lighthouse.position.set(0,.6,70);scene.add(lighthouse);add(new THREE.CylinderGeometry(3.1,4.3,19,16),mat(0xf6eee0),lighthouse,0,9.5,0);add(new THREE.CylinderGeometry(3.8,3.8,1.2,16),mat(0xe77e72),lighthouse,0,18.4,0);add(new THREE.CylinderGeometry(2.2,2.2,2.6,16),mat(0x7cb7c4),lighthouse,0,20.3,0);add(new THREE.ConeGeometry(3.2,4.2,12),mat(0xc56d60),lighthouse,0,23.7,0);const light=add(new THREE.SphereGeometry(.8,12,10),mat(0xffe59b),lighthouse,0,20.4,0);
+const tower=add(new THREE.TorusGeometry(4.5,.3,8,32),mat(0xf7e7c6),lighthouse,0,15,0);tower.rotation.x=Math.PI/2;
+// Flower gardens, rounded trees, benches and coastal details.
+const treeTrunk= new THREE.CylinderGeometry(.5,.8,5,8),canopy=new THREE.SphereGeometry(1,12,9);
+for(let i=0;i<52;i++){const a=i*2.39996,r=27+(i%5)*10,p=radial(a,r);if(Math.hypot(p.x,p.z)<72){add(treeTrunk,mats.wood,scene,p.x,3.2,p.z);const crown=add(canopy,mat([0x4d9c65,0x69ad68,0x8bc77a][i%3]),scene,p.x,7,p.z);crown.scale.set(4.5,5.5,4.5);}}
+for(let i=0;i<140;i++){const a=i*2.39996,r=22+(i%13)*4,p=radial(a,r);if(Math.hypot(p.x,p.z)<79){const stem=add(new THREE.CylinderGeometry(.12,.15,.7,5),mats.leaf,scene,p.x,1.05,p.z);const bloom=add(new THREE.SphereGeometry(.55,8,6),i%2?mats.flowerA:mats.flowerB,scene,p.x,1.55,p.z);bloom.scale.set(1,.7,1);}}
+for(let z=-28;z<42;z+=16){add(new THREE.BoxGeometry(5,.65,1.3),mats.wood,scene,15,.95,z);for(const x of [13.5,16.5])add(new THREE.BoxGeometry(.4,1.4,.4),mats.wood,scene,x,.55,z);}
+for(let i=0;i<42;i++){const a=i/42*Math.PI*2,p=radial(a,islandRadius(a)+3);const rock=add(new THREE.DodecahedronGeometry(2.2,0),mat(0x9aada0),scene,p.x,1.1,p.z);rock.scale.set(1.3,.65,.8)}
+// Start marker and footpath details.
+const spawnMarker=add(new THREE.CylinderGeometry(1.4,1.4,.18,20),mat(0xffe19a),scene,0,1.15,-153);
+const player={x:0,z:-153,heading:0};const keys={};const held=new Set();const blocked=(x,z)=>buildingBounds.some(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2);
+const walkable=(x,z)=>{const r=Math.hypot(x,z);return (r<80&&!blocked(x,z))||(Math.abs(x)<5.4&&z<-82&&z>-166);};
+const move=(dx,dz)=>{const nx=player.x+dx,nz=player.z+dz;if(walkable(nx,nz)){player.x=nx;player.z=nz;player.heading=Math.atan2(dx,dz)}};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=true;e.preventDefault()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('#controls button').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();held.add(k)};const up=e=>{e.preventDefault();held.delete(k)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
+document.querySelector('#reset').addEventListener('click',()=>{player.x=0;player.z=-153;player.heading=0});
+const target=new THREE.Vector3();const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);let dx=0,dz=0;if(keys.w||keys.arrowup||held.has('w'))dz+=1;if(keys.s||keys.arrowdown||held.has('s'))dz-=1;if(keys.a||keys.arrowleft||held.has('a'))dx-=1;if(keys.d||keys.arrowright||held.has('d'))dx+=1;const len=Math.hypot(dx,dz)||1;if(dx||dz)move(dx/len*18*dt,dz/len*18*dt);target.set(player.x,2,player.z);const desired=new THREE.Vector3(player.x+Math.sin(player.heading)*4,12,player.z+Math.cos(player.heading)*4+22);camera.position.lerp(desired,1-Math.exp(-4*dt));camera.lookAt(target);renderer.render(scene,camera);}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+frame();document.querySelector('#loading').hidden=true;window.__coastlineStorybookPreview={ready:true,buildings:buildingBounds.length,playerState:()=>({...player}),walkable,sceneObjects:scene.children.length};
+</script>
+</body></html>
