@@ -36,7 +36,7 @@ export function buildCherryReply({ text = '', profile = {}, journal = [], goals 
     if (nextGoal?.text) return 'I have a little idea: ' + nextGoal.text;
     return 'I’m still looking for my next little mystery. Maybe we should wander somewhere we haven’t visited yet?';
   }
-  if (/who are you|your name|what are you/.test(question)) {
+  if (/come here|follow me|where are you/.test(question)) return 'I’m right beside you! Let’s go together!';\n  if (/who are you|your name|what are you/.test(question)) {
     return 'I’m Cherry! I’m Coastline’s little resident explorer. I keep a journal, collect curiosities, and love finding places with stories.';
   }
   return 'That’s an interesting thought! I’m still learning how to talk about everything. I can tell you about my interests, my journal, or what I hope we explore next.';
@@ -184,7 +184,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
     journal: companion.journal(),
     goals: companion.goals(),
   });
-  const send = text => {
+  const summonCherry = () => {\n    mood = 'happy';\n    moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;\n    const offset = getCherryFollowOffset(0, 1.1, 0.82);\n    sprite.position.x = offset.x;\n    sprite.position.z = offset.z;\n    subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';\n    lastPaintKey = '';\n  };\n  const send = text => {
     const clean = String(text ?? '').trim().slice(0, 240);
     if (!clean) return;
     addMessage('player', clean);
@@ -193,7 +193,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   for (const [kind, label] of prompts) {
     const button = element(documentRef, 'button', '', label);
     button.type = 'button'; button.dataset.cherryPrompt = kind;
-    button.addEventListener('click', () => send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : 'What should we explore?'));
+    button.addEventListener('click', () => { if (kind === 'summon') summonCherry(); send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : kind === 'summon' ? 'Come here!' : 'What should we explore?'); });
     quick.append(button);
   }
 
@@ -241,15 +241,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
       lastPaintKey = '';
       return mood;
     },
-    summon() {
-      mood = 'happy';
-      moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;
-      const offset = getCherryFollowOffset(0, 1.1, 0.82);
-      sprite.position.x = offset.x;
-      sprite.position.z = offset.z;
-      subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';
-      lastPaintKey = '';
-    },
+    summon() { summonCherry(); },
     mood() { return mood; },
     update(timeMs = 0, { moving = false } = {}) {
       const time = Number.isFinite(timeMs) ? timeMs : 0;
