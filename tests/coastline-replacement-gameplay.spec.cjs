@@ -47,7 +47,7 @@ test('replacement: authored Cozy hair receives the coverage correction without a
   expect(result.unrelatedCap).toBe(false);
 });
 
-test('replacement: portal-cut mountain shell is flush and its doorway stays traversable', async ({ page }) => {
+  expect(result.shellFrontZ, JSON.stringify(result)).toBeCloseTo(543.4, 2);
   await openGame(page, 'replacement-cave');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
   await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'procedural-portal-cut-mountain', null, { timeout: 30000 });
