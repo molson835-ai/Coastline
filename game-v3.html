@@ -212,7 +212,7 @@ function buildCityRoad(route){
   let geometry,mesh;
   if(route.kind==='bridge-approach'){
     const curve=new THREE.LineCurve3(new THREE.Vector3(route.coordinate,3.13,route.start),new THREE.Vector3(route.coordinate,3.13,route.end));
-    geometry=ribbonGeometry(curve,cityBridgeApproachWidth,Math.max(256,Math.ceil(length/2)),cityBridgeApproachOffset,cityBridgeApproachGround);
+    geometry=ribbonGeometry(curve,cityBridgeApproachWidth,Math.max(256,Math.ceil(length/2)),(_x,_z,t)=>cityBridgeApproachOffset(t),cityBridgeApproachGround);
     mesh=new THREE.Mesh(geometry,roadMat);
   }else{
     geometry=route.axis==='north-south'?new THREE.BoxGeometry(route.width,.16,length):new THREE.BoxGeometry(length,.16,route.width);
