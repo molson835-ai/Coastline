@@ -472,7 +472,6 @@ test('walking across the physical bridge automatically hands off through CTM wit
   await page.evaluate(() => window.__coastlineTransitionTest.flushAutoTransition());
   const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city', JSON.stringify(transitionDiagnostics));
-  await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   expect(await page.evaluate(() => window.__coastlineTransitionTest.bridgePromptVisible())).toBe(false);
 });
 
@@ -753,7 +752,7 @@ test('on-foot bridge crossings follow movement and preserve on-foot mode', async
   const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(state.mode).toBe('walk');
+  expect(state.mode, JSON.stringify({ player: state, transition: window.__coastlineTransitionTest?.status?.()?.lastTransitionState, trigger: window.__coastlineTransitionTest?.autoTriggerState?.() })).toBe('walk');
   expect(state.vehicleIndex).toBe(-1);
 });
 
@@ -802,7 +801,7 @@ test('vehicle can be exited safely at the island-side bridge mouth', async ({ pa
     x: window.__coastlinePlayer.x,
     z: window.__coastlinePlayer.z,
   }));
-  expect(state.mode).toBe('walk');
+  expect(state.mode, JSON.stringify({ player: state, transition: window.__coastlineTransitionTest?.status?.()?.lastTransitionState, trigger: window.__coastlineTransitionTest?.autoTriggerState?.() })).toBe('walk');
   expect(state.vehicleIndex).toBe(-1);
   expect(state.bridgeY).not.toBeNull();
   expect(state.playerY).toBeCloseTo(state.bridgeY, 2);
@@ -825,7 +824,7 @@ test('on-foot bridge return keeps the player on foot and never reattaches a stal
   const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(state.mode).toBe('walk');
+  expect(state.mode, JSON.stringify({ player: state, transition: window.__coastlineTransitionTest?.status?.()?.lastTransitionState, trigger: window.__coastlineTransitionTest?.autoTriggerState?.() })).toBe('walk');
   expect(state.vehicleIndex).toBe(-1);
 });
 
@@ -874,7 +873,7 @@ test('player can exit a vehicle on the city-side bridge deck outside ordinary ci
       z: player.position.z,
     };
   });
-  expect(state.mode).toBe('walk');
+  expect(state.mode, JSON.stringify({ player: state, transition: window.__coastlineTransitionTest?.status?.()?.lastTransitionState, trigger: window.__coastlineTransitionTest?.autoTriggerState?.() })).toBe('walk');
   expect(state.vehicleIndex).toBe(-1);
   expect(state.bridgeY).not.toBeNull();
   expect(Math.abs(state.x)).toBeLessThan(2);
