@@ -44,3 +44,41 @@ test('unknown questions receive a warm, non-omniscient fallback', () => {
   const reply = buildCherryReply({ text: 'what is beyond the moon?' });
   assert.match(reply, /still learning|not sure/i);
 });
+
+
+test('Cherry can describe her current emotion honestly and warmly', () => {
+  assert.match(buildCherryReply({ text: 'how do you feel', mood: 'curious' }), /curiosity|curious/i);
+  assert.match(buildCherryReply({ text: 'how are you', mood: 'surprised' }), /surprise|surprises|jolt/i);
+  assert.match(buildCherryReply({ text: 'what is your mood', mood: 'proud' }), /proud/i);
+});
+
+test('Cherry keeps her existing follow offset while gaining an independent summon entry point', () => {
+  const offset = getCherryFollowOffset(0, 1.1, 0.82);
+  assert.ok(Math.abs(offset.x - 0.82) < 1e-9);
+  assert.ok(Math.abs(offset.z + 1.1) < 1e-9);
+});
+
+test('live Coastline world observations trigger Cherry expressions and walking animation', async () => {
+  const fs = await import('node:fs/promises');
+  const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /window\.__coastlineCherryView\?\.react\(type\)/);
+  assert.match(game, /cherryView\.update\(now,\{moving:player\.mode==='walk'/);
+  assert.match(game, /summon:\(\)=>cherryView\.summon\(\)/);
+});
+
+
+test('Cherry has a small independent life while the player is idle and returns when called', async () => {
+  const fs = await import('node:fs/promises');
+  const view = await fs.readFile(new URL('../cherry-companion-view.js', import.meta.url), 'utf8');
+  assert.match(view, /nextWanderAt/);
+  assert.match(view, /activity = 'exploring'/);
+  assert.match(view, /activity = 'nearby'/);
+  assert.match(view, /wanderTarget\.x - sprite\.position\.x/);
+  assert.match(view, /summon\(\) \{ summonCherry\(\); activity = 'nearby'/);
+  assert.match(view, /What are you doing\?/);
+});
+
+test('Cherry can explain her independent exploring and reassure the player she stays close', () => {
+  assert.match(buildCherryReply({ text: 'what are you doing', activity: 'exploring' }), /wandered over|spotted something/i);
+  assert.match(buildCherryReply({ text: 'come here' }), /catch up|right beside/i);
+});

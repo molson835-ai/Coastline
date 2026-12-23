@@ -13,8 +13,12 @@ export function getCherryFollowOffset(heading, distance = 1.4, side = 0.8) {
   };
 }
 
-export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [] } = {}) {
+export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [], mood = 'happy', activity = 'nearby' } = {}) {
   const question = String(text).trim().toLowerCase();
+  if (/how do you feel|how are you|your mood|feeling right now/.test(question)) {
+    const feelings = { happy: 'I feel bright and bouncy! I’m glad we get to explore together.', curious: 'My curiosity is doing little somersaults. I wonder what is around the next corner.', surprised: 'Oh! That gave me a tiny jolt. I love when Coastline surprises us.', proud: 'I feel proud of what we found together. I’m saving this moment in my little heart.', thoughtful: 'I’m feeling thoughtful. There are so many little stories tucked around this coast.' };
+    return feelings[mood] || feelings.happy;
+  }
   if (/^(hi|hello|hey|hiya|good morning|good evening)\b/.test(question)) {
     return 'Hi! I’m Cherry. I’m so happy you’re here. Where shall we wander today?';
   }
@@ -36,13 +40,19 @@ export function buildCherryReply({ text = '', profile = {}, journal = [], goals 
     if (nextGoal?.text) return 'I have a little idea: ' + nextGoal.text;
     return 'I’m still looking for my next little mystery. Maybe we should wander somewhere we haven’t visited yet?';
   }
+  if (/what are you doing|where did you go|what are you up to/.test(question)) {
+    if (activity === 'exploring') return 'I spotted something interesting nearby, so I wandered over for a closer look. I’m still close!';
+    if (activity === 'resting') return 'I’m taking a tiny breather and enjoying the view. It’s nice just being here with you.';
+    return 'I’m keeping you company and looking around. There’s always something small worth noticing!';
+  }
+  if (/come here|follow me|where are you/.test(question)) return 'Coming! I like having little adventures on my own, but I’m always happy to catch up with you.';
   if (/who are you|your name|what are you/.test(question)) {
     return 'I’m Cherry! I’m Coastline’s little resident explorer. I keep a journal, collect curiosities, and love finding places with stories.';
   }
   return 'That’s an interesting thought! I’m still learning how to talk about everything. I can tell you about my interests, my journal, or what I hope we explore next.';
 }
 
-function paintCherry(canvas, blink = false) {
+function paintCherry(canvas, mood = 'happy', blink = false, step = 0) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, 32, 32);
@@ -59,21 +69,39 @@ function paintCherry(canvas, blink = false) {
   pixel(10, 10, 12, 2, red); pixel(8, 12, 16, 3, red);
   pixel(7, 15, 18, 5, red); pixel(9, 20, 14, 4, red);
   pixel(12, 24, 8, 2, deep); pixel(14, 26, 4, 1, deep);
-  // Gloss and cheeks.
+  // Gloss and expressive cheeks.
   pixel(9, 13, 3, 2, light); pixel(11, 12, 2, 1, cream);
   pixel(8, 18, 3, 2, light); pixel(21, 18, 3, 2, light);
-  // Expressive eyes; blink is a one-pixel-high closed-eye line.
-  if (blink) { pixel(11, 16, 3, 1, eye); pixel(19, 16, 3, 1, eye); }
-  else { pixel(11, 15, 2, 4, eye); pixel(19, 15, 2, 4, eye); pixel(11, 15, 1, 1, cream); pixel(19, 15, 1, 1, cream); }
-  // Tiny smile and feet.
-  pixel(15, 22, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye);
-  pixel(10, 28, 3, 2, outline); pixel(19, 28, 3, 2, outline);
+  if (blink || mood === 'happy') {
+    pixel(10, 16, 4, 1, eye); pixel(18, 16, 4, 1, eye);
+    pixel(11, 15, 2, 1, eye); pixel(19, 15, 2, 1, eye);
+  } else if (mood === 'surprised') {
+    pixel(10, 14, 4, 6, eye); pixel(18, 14, 4, 6, eye);
+    pixel(11, 15, 2, 2, cream); pixel(19, 15, 2, 2, cream);
+  } else if (mood === 'curious') {
+    pixel(10, 15, 3, 5, eye); pixel(19, 14, 3, 5, eye);
+    pixel(11, 15, 1, 1, cream); pixel(20, 14, 1, 1, cream);
+  } else if (mood === 'proud') {
+    pixel(10, 16, 4, 3, eye); pixel(18, 16, 4, 3, eye);
+    pixel(11, 16, 1, 1, cream); pixel(19, 16, 1, 1, cream);
+  } else {
+    pixel(11, 15, 2, 4, eye); pixel(19, 15, 2, 4, eye);
+    pixel(11, 15, 1, 1, cream); pixel(19, 15, 1, 1, cream);
+  }
+  // Mood-specific mouth: surprised O, delighted smile, or thoughtful little line.
+  if (mood === 'surprised') { pixel(14, 21, 4, 3, eye); pixel(15, 22, 2, 1, light); }
+  else if (mood === 'curious') { pixel(14, 22, 4, 1, eye); pixel(17, 21, 1, 1, eye); }
+  else if (mood === 'proud') { pixel(14, 21, 5, 2, eye); pixel(15, 22, 3, 1, light); }
+  else { pixel(15, 22, 2, 1, eye); pixel(14, 21, 1, 1, eye); pixel(17, 21, 1, 1, eye); }
+  // Tiny alternating feet make her feel alive while travelling.
+  if (step % 2) { pixel(9, 28, 4, 2, outline); pixel(19, 28, 2, 1, outline); }
+  else { pixel(10, 28, 3, 2, outline); pixel(18, 28, 4, 2, outline); }
   pixel(11, 28, 2, 1, light); pixel(20, 28, 2, 1, light);
-  // Sparkles.
+  // Sparkles change with mood, but remain part of the low-cost pixel sprite.
   pixel(3, 11, 1, 3, cream); pixel(2, 12, 3, 1, cream);
-  pixel(27, 22, 1, 3, cream); pixel(26, 23, 3, 1, cream);
+  if (mood === 'surprised' || mood === 'proud') { pixel(27, 8, 1, 4, cream); pixel(26, 9, 3, 1, cream); }
+  else { pixel(27, 22, 1, 3, cream); pixel(26, 23, 3, 1, cream); }
 }
-
 function element(documentRef, tag, className, text) {
   const node = documentRef.createElement(tag);
   if (className) node.className = className;
@@ -85,7 +113,14 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   if (!THREE || !avatar || !companion || !documentRef) throw new TypeError('Cherry view requires THREE, avatar, companion, and document');
   const canvas = documentRef.createElement('canvas');
   canvas.width = 32; canvas.height = 32;
-  paintCherry(canvas);
+  let mood = 'happy';
+  let moodUntil = 0;
+  let lastPaintKey = '';
+  let activity = 'nearby';
+  let wanderTarget = { x: 0.82, z: -1.1 };
+  let nextWanderAt = 0;
+  let playerMoving = false;
+  paintCherry(canvas, mood);
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
@@ -140,7 +175,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   const header = element(documentRef, 'header', 'cherry-chat-head');
   const heading = element(documentRef, 'div');
   const name = element(documentRef, 'strong', '', '🍒 Cherry');
-  const subtitle = element(documentRef, 'small', '', 'YOUR LITTLE COASTLINE COMPANION');
+  const subtitle = element(documentRef, 'small', '', 'HAPPY · YOUR LITTLE COASTLINE COMPANION');
   heading.append(name, subtitle);
   const close = element(documentRef, 'button', 'cherry-chat-close', '×');
   close.type = 'button'; close.setAttribute('aria-label', 'Close Cherry chat');
@@ -153,6 +188,8 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
     ['interests', 'What are you curious about?'],
     ['journal', 'What have you found?'],
     ['goals', 'What should we explore?'],
+    ['summon', 'Come here!'],
+    ['activity', 'What are you doing?'],
   ];
   const addMessage = (who, text) => {
     const message = element(documentRef, 'div', 'cherry-message' + (who === 'player' ? ' player' : ''), text);
@@ -166,6 +203,15 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
     journal: companion.journal(),
     goals: companion.goals(),
   });
+  const summonCherry = () => {
+    mood = 'happy';
+    moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;
+    const offset = getCherryFollowOffset(0, 1.1, 0.82);
+    sprite.position.x = offset.x;
+    sprite.position.z = offset.z;
+    subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';
+    lastPaintKey = '';
+  };
   const send = text => {
     const clean = String(text ?? '').trim().slice(0, 240);
     if (!clean) return;
@@ -175,7 +221,7 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   for (const [kind, label] of prompts) {
     const button = element(documentRef, 'button', '', label);
     button.type = 'button'; button.dataset.cherryPrompt = kind;
-    button.addEventListener('click', () => send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : 'What should we explore?'));
+    button.addEventListener('click', () => { if (kind === 'summon') summonCherry(); send(kind === 'interests' ? 'What are you interested in?' : kind === 'journal' ? 'What have you found?' : kind === 'summon' ? 'Come here!' : kind === 'activity' ? 'What are you doing?' : 'What should we explore?'); });
     quick.append(button);
   }
 
@@ -206,13 +252,66 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   return Object.freeze({
     sprite,
     open() { setOpen(true); },
-    update(timeMs = 0) {
+    react(eventType = 'quiet_observation') {
+      const reactions = {
+        secret_discovered: 'surprised',
+        wildlife_observed: 'curious',
+        player_helped_resident: 'proud',
+        resident_conversation: 'happy',
+        landmark_visited: 'curious',
+        environment_observed: 'thoughtful',
+        difficult_route_explored: 'proud',
+        playful_moment: 'happy',
+      };
+      mood = reactions[eventType] || 'curious';
+      moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 2600;
+      subtitle.textContent = mood.toUpperCase() + ' · YOUR LITTLE COASTLINE COMPANION';
+      lastPaintKey = '';
+      return mood;
+    },
+    summon() { summonCherry(); activity = 'nearby'; playerMoving = false; },
+    mood() { return mood; },
+    update(timeMs = 0, { moving = false } = {}) {
       const time = Number.isFinite(timeMs) ? timeMs : 0;
-      sprite.position.y = 1.24 + Math.sin(time * 0.0024) * 0.065;
-      const blink = Math.sin(time * 0.0017) > 0.997;
-      if (blink !== Boolean(sprite.userData.blink)) {
-        sprite.userData.blink = blink;
-        paintCherry(canvas, blink);
+      if (moodUntil && time > moodUntil) {
+        mood = 'happy';
+        moodUntil = 0;
+        subtitle.textContent = 'HAPPY · YOUR LITTLE COASTLINE COMPANION';
+      }
+      const phase = time % 4300;
+      const blink = phase < 125;
+      const step = (moving || activity === 'exploring') ? Math.floor(time / 145) % 2 : 0;
+      const bob = Math.sin(time * ((moving || activity === 'exploring') ? 0.012 : 0.0024)) * ((moving || activity === 'exploring') ? 0.11 : 0.055);
+      playerMoving = moving;
+      if (moving) {
+        activity = 'nearby';
+        wanderTarget = { x: 0.82, z: -1.1 };
+      } else if (!panel.hidden) {
+        activity = 'resting';
+        wanderTarget = { x: 0.82, z: -1.1 };
+      } else {
+        if (!nextWanderAt || time >= nextWanderAt) {
+          const angle = Math.sin(time * 0.00031) * 2.4;
+          const radius = 1.0 + (Math.sin(time * 0.00017) + 1) * 0.48;
+          wanderTarget = { x: Math.sin(angle) * radius, z: -Math.cos(angle) * radius };
+          nextWanderAt = time + 4200 + Math.abs(Math.sin(time * 0.00023)) * 2800;
+          activity = 'exploring';
+          if (moodUntil < time) {
+            mood = 'curious';
+            moodUntil = time + 1800;
+            subtitle.textContent = 'CURIOUS · TAKING A LITTLE LOOK AROUND';
+          }
+        }
+      }
+      const ease = moving ? 0.16 : 0.035;
+      sprite.position.x += (wanderTarget.x - sprite.position.x) * ease;
+      sprite.position.z += (wanderTarget.z - sprite.position.z) * ease;
+      sprite.position.y = 1.24 + bob;
+      sprite.scale.set(0.9 + ((moving || activity === 'exploring') ? Math.sin(time * 0.012) * 0.035 : 0), 0.9 + ((moving || activity === 'exploring') ? Math.cos(time * 0.012) * 0.045 : 0), 1);
+      const paintKey = mood + ':' + blink + ':' + step;
+      if (paintKey !== lastPaintKey) {
+        lastPaintKey = paintKey;
+        paintCherry(canvas, mood, blink, step);
         texture.needsUpdate = true;
       }
     },
