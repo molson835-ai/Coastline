@@ -22,6 +22,11 @@ test('storybook city includes the bridge, plaza, civic destinations and varied s
   assert.match(page, /buildingBounds\.push/);
 });
 
+test('packaged game hides the web-only prototype shortcut', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /if\(window\.__COASTLINE_PACKAGED_ASSETS__\)document\.getElementById\("storybookCityPreviewLink"\)\?\.remove\(\)/);
+});
+
 test('both city previews link to each other', () => {
   const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
   assert.ok(game.includes('id="storybookCityPreviewLink" href="./storybook-city-preview.html"'));
