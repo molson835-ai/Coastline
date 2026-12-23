@@ -377,7 +377,7 @@ const CITY_BUILDING_SITES=Object.freeze([
 let bi=0;for(const site of CITY_BUILDING_SITES)building(site.x,site.z,site.w,site.d,site.h,site.name,bi++,site.purpose);
 building(-60,60,79,72,55,'CITY HALL',99,'civic-services');
 building(60,-60,72,72,42,'MARINA MARKET',98,'shopping');
-// Residential infill uses four vacant blocks in the existing street grid; no road or terrain coordinates change.
+// Residential infill uses the two genuinely unused blocks; existing parking lots, roads, and terrain stay intact.
 for(const site of CITY_RESIDENTIAL_SITES)building(site.x,site.z,site.width,site.depth,site.height,site.name,site.colorIndex*2,'residential');
 // Historic display buildings, duplicate infill shops, and decorative fuel pumps were removed.
 // Their old road frontage is no longer part of the active city; the retained road grid
