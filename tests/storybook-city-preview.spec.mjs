@@ -9,6 +9,7 @@ test('storybook city is an independent real Three.js scene', () => {
   assert.match(page, /new THREE\.Scene\(\)/);
   assert.match(page, /new THREE\.ShapeGeometry/);
   assert.match(page, /new THREE\.PlaneGeometry/);
+  assert.match(page, /new THREE\.InstancedMesh/);
 });
 
 test('storybook city includes the bridge, plaza, civic destinations and varied shopfronts', () => {
