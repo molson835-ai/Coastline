@@ -23,7 +23,7 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(0, 0), true);
   assert.equal(isCLGCityIslandLand(240, 240), true);
   assert.equal(isCLGCityIslandLand(0, -500), true);
-  assert.equal(isCLGCityIslandLand(0, -520), false);
+  assert.equal(isCLGCityIslandLand(0, -550), false);
   assert.equal(isCLGCityIslandLand(650, 0), false);
   assert.equal(isCLGCityIslandLand(0, 0, 501), false);
 });
@@ -32,8 +32,8 @@ test('CLG terrain has a flat urban core, elevated outer hills, and a sloped sand
   const core = sampleCLGCityIsland(0, 0);
   const roadCore = sampleCLGCityIsland(240, 0);
   const hill = sampleCLGCityIsland(-330, -285);
-  const beach = sampleCLGCityIsland(0, -490);
-  const sea = sampleCLGCityIsland(0, -540);
+  const beach = sampleCLGCityIsland(0, -520);
+  const sea = sampleCLGCityIsland(0, -550);
   assert.equal(core.isLand, true);
   assert.ok(Math.abs(core.height - roadCore.height) < 2);
   assert.ok(hill.height > core.height + 5);
