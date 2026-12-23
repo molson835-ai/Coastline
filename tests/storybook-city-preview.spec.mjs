@@ -49,7 +49,7 @@ test('storybook camera starts behind the explorer and follows the direction of t
 });
 
 test('storybook touch controls retain pointer ownership until release or cancellation', () => {
-  assert.match(page, /setPointerCapture\?\.?\(e\.pointerId\)/);
+  assert.match(page, /setPointerCapture\?\.\(e\.pointerId\)/);
   assert.match(page, /pointercancel/);
   assert.doesNotMatch(page, /pointerleave',up/);
   assert.match(page, /addEventListener\('blur'/);
