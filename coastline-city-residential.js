@@ -2,10 +2,13 @@ import { CITY_ROAD_PURPOSES, CITY_ROAD_COORDINATES } from './coastline-city-road
 
 export const CITY_RESIDENTIAL_SITES = Object.freeze([
   { id: 'bayview-cottage', name: 'Bayview Cottage', x: -180, z: -180, width: 36, depth: 32, height: 10, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 0 },
-  { id: 'lantern-cottage', name: 'Lantern Cottage', x: -60, z: -60, width: 34, depth: 30, height: 9, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 1 },
-  { id: 'shell-garden-home', name: 'Shell Garden Home', x: 60, z: 60, width: 36, depth: 32, height: 10, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 2 },
   { id: 'seabreeze-home', name: 'Seabreeze Home', x: 180, z: -60, width: 34, depth: 30, height: 9, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 3 },
 ].map(site => Object.freeze(site)));
+
+export const CITY_PRESERVED_PARKING_LOTS = Object.freeze([
+  Object.freeze({ x: -60, z: -60, width: 30, depth: 18 }),
+  Object.freeze({ x: 60, z: 60, width: 30, depth: 18 }),
+]);
 
 const existingBuildingFootprints = Object.freeze([
   { x: -180, z: 60, width: 59, depth: 52 },
@@ -122,6 +125,9 @@ export function validateCityResidentialLayout() {
     }
     if (existingBuildingFootprints.some(building => overlaps(site, building, 1))) {
       errors.push('Residential house overlaps an existing city building: ' + site.id);
+    }
+    if (CITY_PRESERVED_PARKING_LOTS.some(lot => overlaps(site, lot, 1))) {
+      errors.push('Residential house overlaps an existing parking lot: ' + site.id);
     }
     for (const route of CITY_ROAD_PURPOSES) {
       const road = route.axis === 'north-south'
