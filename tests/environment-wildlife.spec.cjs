@@ -15,7 +15,8 @@ test('the sunset, day-night cycle and wildlife are available without a dynamic w
   expect(initial.sky.gradient).toContain('pink');
   expect(initial.environment.cycleMs).toBe(900000);
   expect(initial.environment.sunsetLength).toBeGreaterThanOrEqual(0.2);
-  expect(initial.sky.sunset).toBeGreaterThan(0.5);
+  expect(initial.sky.daylight).toBeGreaterThan(0.5);
+  expect(initial.sky.sunset).toBeLessThan(0.2);
   expect(initial.sky.daylight).toBeGreaterThan(0);
   expect(initial.wildlife.filter(a => a.kind === 'horse')).toHaveLength(3);
   expect(initial.wildlife.filter(a => a.kind === 'ostrich')).toHaveLength(3);

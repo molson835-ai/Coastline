@@ -25,7 +25,7 @@ export const CITY_BRIDGE_APPROACH = Object.freeze({
   coordinate: 0,
   start: -750,
   end: -240,
-  width: 9,
+  width: 16,
   purpose: 'only marked city exit to the Residential Island bridge',
   destinations: ['Residential Island'],
 });

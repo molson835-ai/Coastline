@@ -385,13 +385,14 @@ test('City boundary scenery, bridge grounding, and functional small Homey lamps 
       start: api.bridgeSurfaceY(0, -750),
       middle: api.bridgeSurfaceY(0, -800),
       end: api.bridgeSurfaceY(0, -850),
-      edgeBlocked: window.__coastlineTest.buildingBlocked(709.6, 300, .5),
+      edgeBlocked: window.__coastlineTest.buildingBlocked(820, 300, .5),
       bridgeCorridorClear: !window.__coastlineTest.buildingBlocked(0, -709, .5),
     };
   });
   expect(city.boundary.present).toBe(true);
   expect(city.boundary.rocks).toBe(true);
-  expect(city.boundary.scrub).toBe(true);
+  expect(city.boundary.scrub).toBe(false, 'legacy square-edge scrub is intentionally removed');
+  expect(city.boundary.clg).toBe(true, 'the CLG shoreline dressing replaces the legacy scrub course');
   expect(city.edgeBlocked).toBe(true);
   expect(city.bridgeCorridorClear).toBe(true);
   expect(city.start).not.toBeNull();
@@ -670,6 +671,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
     performance: window.__coastlineTest.worldPerformanceState(),
+    lampRendering: window.__coastlineTest.lampInstancingState(),
     renderMetrics: window.__coastlineTest.performanceSnapshot(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
@@ -717,6 +719,16 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.parkingLotCount).toBe(2);
   expect(state.performance.streetLampCount).toBe(40);
+  expect(state.lampRendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 0 });
+  const lampDamage = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    const result = api.damageLamp(0, 15);
+    return { result, rendering: api.lampInstancingState(), damaged: api.damageState().damagedWorldObjects };
+  });
+  expect(lampDamage.result).toMatchObject({ kind: 'lamp', broken: false });
+  expect(lampDamage.rendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 1 });
+  expect(lampDamage.damaged).toHaveLength(1);
+
   expect(state.performance.treeCount).toBeGreaterThan(60);
   expect(state.performance.treeCount).toBeLessThan(140);
   expect(state.performance.treeMeshCount).toBeLessThan(420);

@@ -22,7 +22,7 @@ test('city bridge approach road follows the terrain continuously into the bridge
   expect(state.startZ).toBe(-750);
   expect(state.endZ).toBe(-240);
   expect(state.landingSeamError, JSON.stringify(state)).not.toBeNull();
-  expect(state.endWidth).toBeCloseTo(9, 1);
+  expect(state.endWidth).toBeCloseTo(16, 1);
   expect(state.landingSeamError).not.toBeNull();
   expect(state.landingSeamError).toBeLessThan(0.025);
 });
