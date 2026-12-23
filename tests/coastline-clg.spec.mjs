@@ -22,9 +22,9 @@ test('CLG shoreline is deterministic, irregular, compact, and meets the north br
 test('CLG reduces the primary island footprint while preserving the full city core', () => {
   assert.equal(isCLGCityIslandLand(0, 0), true);
   assert.equal(isCLGCityIslandLand(240, 240), true);
-  assert.equal(isCLGCityIslandLand(0, -500), true);
-  assert.equal(isCLGCityIslandLand(0, -550), false);
-  assert.equal(isCLGCityIslandLand(650, 0), false);
+  assert.equal(isCLGCityIslandLand(0, -750), true);
+  assert.equal(isCLGCityIslandLand(0, -800), false);
+  assert.equal(isCLGCityIslandLand(800, 0), false);
   assert.equal(isCLGCityIslandLand(0, 0, 501), false);
 });
 
@@ -32,8 +32,8 @@ test('CLG terrain has a flat urban core, elevated outer hills, and a sloped sand
   const core = sampleCLGCityIsland(0, 0);
   const roadCore = sampleCLGCityIsland(240, 0);
   const hill = sampleCLGCityIsland(-330, -285);
-  const beach = sampleCLGCityIsland(0, -520);
-  const sea = sampleCLGCityIsland(0, -550);
+  const beach = sampleCLGCityIsland(0, -770);
+  const sea = sampleCLGCityIsland(0, -800);
   assert.equal(core.isLand, true);
   assert.ok(Math.abs(core.height - roadCore.height) < 2);
   assert.ok(hill.height > core.height + 5);
@@ -73,5 +73,5 @@ test('CLG is integrated into the live game, offline cache, and downloadable pack
   assert.match(roads, /start: -500,[\s\S]*?width: 16/);
   assert.match(bridges, /start: Object\.freeze\(\{ city: -500, island: 390 \}\)/);
   assert.match(bridges, /width: 9\.5/);
-  assert.match(transitions, /CITY_MAP_EDGE_Z=-500/);
+  assert.match(transitions, /CITY_MAP_EDGE_Z=-750/);
 });
