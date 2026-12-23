@@ -182,9 +182,9 @@ test('live runtime starts in populated City and crosses the bridge into World 2'
   const cityStart = await page.evaluate(() => window.__coastlineTransitionTest.cityBridgeContract());
   expect(cityStart.bridgeLength).toBe(100);
   expect(cityStart.cityEdge).toBeCloseTo(cityStart.cityMapEdge, 0);
-  expect(cityStart.cityMapEdge).toBe(-500);
-  expect(cityStart.bridgeEnd).toBe(-600);
-  expect(cityStart.destination.z).toBe(-600);
+  expect(cityStart.cityMapEdge).toBe(-750);
+  expect(cityStart.bridgeEnd).toBe(-850);
+  expect(cityStart.destination.z).toBe(-850);
   expect(cityStart.destination.rotationY).toBe(0);
 
   await driveAcrossBridge(page);
