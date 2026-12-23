@@ -72,11 +72,23 @@ shop(0,-68,24,17,18,'Bridge Bakery',2);
 const lighthouse=new THREE.Group();lighthouse.position.set(0,.6,70);scene.add(lighthouse);add(new THREE.CylinderGeometry(3.1,4.3,19,16),mat(0xf6eee0),lighthouse,0,9.5,0);add(new THREE.CylinderGeometry(3.8,3.8,1.2,16),mat(0xe77e72),lighthouse,0,18.4,0);add(new THREE.CylinderGeometry(2.2,2.2,2.6,16),mat(0x7cb7c4),lighthouse,0,20.3,0);add(new THREE.ConeGeometry(3.2,4.2,12),mat(0xc56d60),lighthouse,0,23.7,0);const light=add(new THREE.SphereGeometry(.8,12,10),mat(0xffe59b),lighthouse,0,20.4,0);
 const tower=add(new THREE.TorusGeometry(4.5,.3,8,32),mat(0xf7e7c6),lighthouse,0,15,0);tower.rotation.x=Math.PI/2;
 // Flower gardens, rounded trees, benches and coastal details.
-const treeTrunk= new THREE.CylinderGeometry(.5,.8,5,8),canopy=new THREE.SphereGeometry(1,12,9);
-for(let i=0;i<52;i++){const a=i*2.39996,r=27+(i%5)*10,p=radial(a,r);if(Math.hypot(p.x,p.z)<72){add(treeTrunk,mats.wood,scene,p.x,3.2,p.z);const crown=add(canopy,mat([0x4d9c65,0x69ad68,0x8bc77a][i%3]),scene,p.x,7,p.z);crown.scale.set(4.5,5.5,4.5);}}
-for(let i=0;i<140;i++){const a=i*2.39996,r=22+(i%13)*4,p=radial(a,r);if(Math.hypot(p.x,p.z)<79){const stem=add(new THREE.CylinderGeometry(.12,.15,.7,5),mats.leaf,scene,p.x,1.05,p.z);const bloom=add(new THREE.SphereGeometry(.55,8,6),i%2?mats.flowerA:mats.flowerB,scene,p.x,1.55,p.z);bloom.scale.set(1,.7,1);}}
+// Repeated environment dressing is instanced to keep the standalone preview mobile-friendly.
+const treeTrunk=new THREE.CylinderGeometry(.5,.8,5,8),canopy=new THREE.SphereGeometry(1,12,9),dummy=new THREE.Object3D();
+const treeTrunks=new THREE.InstancedMesh(treeTrunk,mats.wood,52);treeTrunks.castShadow=false;scene.add(treeTrunks);
+const canopyMaterials=[mat(0x4d9c65),mat(0x69ad68),mat(0x8bc77a)],canopyCounts=[18,17,17];
+const canopyMeshes=canopyMaterials.map((material,index)=>{const mesh=new THREE.InstancedMesh(canopy,material,canopyCounts[index]);mesh.castShadow=false;scene.add(mesh);return mesh;});
+const canopyCursors=[0,0,0];
+for(let i=0;i<52;i++){const a=i*2.39996,r=27+(i%5)*10,p=radial(a,r);dummy.position.set(p.x,3.2,p.z);dummy.scale.set(1,1,1);dummy.updateMatrix();treeTrunks.setMatrixAt(i,dummy.matrix);const group=i%3,cursor=canopyCursors[group]++;dummy.position.set(p.x,7,p.z);dummy.scale.set(4.5,5.5,4.5);dummy.updateMatrix();canopyMeshes[group].setMatrixAt(cursor,dummy.matrix);}
+treeTrunks.instanceMatrix.needsUpdate=true;canopyMeshes.forEach(mesh=>mesh.instanceMatrix.needsUpdate=true);
+const flowerStemGeometry=new THREE.CylinderGeometry(.12,.15,.7,5),flowerBloomGeometry=new THREE.SphereGeometry(.55,8,6);
+const flowerStems=new THREE.InstancedMesh(flowerStemGeometry,mats.leaf,140),flowerPink=new THREE.InstancedMesh(flowerBloomGeometry,mats.flowerA,70),flowerGold=new THREE.InstancedMesh(flowerBloomGeometry,mats.flowerB,70);
+flowerStems.castShadow=flowerPink.castShadow=flowerGold.castShadow=false;scene.add(flowerStems,flowerPink,flowerGold);let pinkIndex=0,goldIndex=0;
+for(let i=0;i<140;i++){const a=i*2.39996,r=22+(i%13)*4,p=radial(a,r);dummy.position.set(p.x,1.05,p.z);dummy.scale.set(1,1,1);dummy.updateMatrix();flowerStems.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,1.55,p.z);dummy.scale.set(1,.7,1);dummy.updateMatrix();if(i%2){flowerPink.setMatrixAt(pinkIndex++,dummy.matrix)}else{flowerGold.setMatrixAt(goldIndex++,dummy.matrix)}}
+flowerStems.instanceMatrix.needsUpdate=flowerPink.instanceMatrix.needsUpdate=flowerGold.instanceMatrix.needsUpdate=true;
 for(let z=-28;z<42;z+=16){add(new THREE.BoxGeometry(5,.65,1.3),mats.wood,scene,15,.95,z);for(const x of [13.5,16.5])add(new THREE.BoxGeometry(.4,1.4,.4),mats.wood,scene,x,.55,z);}
-for(let i=0;i<42;i++){const a=i/42*Math.PI*2,p=radial(a,islandRadius(a)+3);const rock=add(new THREE.DodecahedronGeometry(2.2,0),mat(0x9aada0),scene,p.x,1.1,p.z);rock.scale.set(1.3,.65,.8)}
+const shorelineRocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(2.2,0),mat(0x9aada0),42);shorelineRocks.castShadow=false;scene.add(shorelineRocks);
+for(let i=0;i<42;i++){const a=i/42*Math.PI*2,p=radial(a,islandRadius(a)+3);dummy.position.set(p.x,1.1,p.z);dummy.scale.set(1.3,.65,.8);dummy.rotation.set(0,a,0);dummy.updateMatrix();shorelineRocks.setMatrixAt(i,dummy.matrix)}
+shorelineRocks.instanceMatrix.needsUpdate=true;
 // Start marker and footpath details.
 const spawnMarker=add(new THREE.CylinderGeometry(1.4,1.4,.18,20),mat(0xffe19a),scene,0,1.15,-153);
 const player={x:0,z:-153,heading:0};const keys={};const held=new Set();const blocked=(x,z)=>buildingBounds.some(b=>Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2);
@@ -88,6 +100,6 @@ document.querySelector('#reset').addEventListener('click',()=>{player.x=0;player
 const target=new THREE.Vector3();const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);let dx=0,dz=0;if(keys.w||keys.arrowup||held.has('w'))dz+=1;if(keys.s||keys.arrowdown||held.has('s'))dz-=1;if(keys.a||keys.arrowleft||held.has('a'))dx-=1;if(keys.d||keys.arrowright||held.has('d'))dx+=1;const len=Math.hypot(dx,dz)||1;if(dx||dz)move(dx/len*18*dt,dz/len*18*dt);target.set(player.x,2,player.z);const desired=new THREE.Vector3(player.x+Math.sin(player.heading)*4,12,player.z+Math.cos(player.heading)*4+22);camera.position.lerp(desired,1-Math.exp(-4*dt));camera.lookAt(target);renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
-frame();document.querySelector('#loading').hidden=true;window.__coastlineStorybookPreview={ready:true,buildings:buildingBounds.length,playerState:()=>({...player}),walkable,sceneObjects:scene.children.length};
+frame();document.querySelector('#loading').hidden=true;let sceneMeshCount=0;scene.traverse(object=>{if(object.isMesh)sceneMeshCount++});window.__coastlineStorybookPreview={ready:true,buildings:buildingBounds.length,playerState:()=>({...player}),walkable,sceneObjects:sceneMeshCount};
 </script>
 </body></html>
