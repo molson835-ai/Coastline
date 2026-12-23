@@ -48,7 +48,7 @@ test('every vehicle placement path uses the shared terrain and wheel support fun
   assert.match(game, /g\.position\.set\(x,vehicleGroundY\(x,z,'car'\),z\)/);
   assert.doesNotMatch(game, /v\.g\.position\.set\(v\.x,groundY\(/);
   assert.doesNotMatch(game, /v\.g\.position\.set\(x,groundY\(/);
-  assert.match(game, /road\.withinVertical&&road\.withinHorizontal/);
+  assert.match(game, /onVerticalRoad=road\.withinVertical/);\n  assert.match(game, /onHorizontalRoad=road\.withinHorizontal/);
 });
 
 test('vehicles use the terrain-following bridge approach surface as support', async () => {
