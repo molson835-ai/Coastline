@@ -74,8 +74,8 @@ export const CITY_YARD_PATHS = Object.freeze(CITY_RESIDENTIAL_SITES.map(site => 
 export const CITY_YARD_GARDENS = Object.freeze(CITY_RESIDENTIAL_SITES.flatMap(site => {
   const offset = site.width / 2 + site.yardMargin / 2;
   return [
-    Object.freeze({ id: site.id + '-west-flowerbed', siteId: site.id, x: site.x - offset, z: site.z - 1, width: 3.6, depth: 12, style: 'flowers' }),
-    Object.freeze({ id: site.id + '-east-flowerbed', siteId: site.id, x: site.x + offset, z: site.z - 1, width: 3.6, depth: 12, style: 'flowers' }),
+    Object.freeze({ id: site.id + '-west-flowerbed', siteId: site.id, x: site.x - offset, z: site.z - 1, width: 3.6, depth: 12, height: 0.41, style: 'flowers' }),
+    Object.freeze({ id: site.id + '-east-flowerbed', siteId: site.id, x: site.x + offset, z: site.z - 1, width: 3.6, depth: 12, height: 0.41, style: 'flowers' }),
   ];
 }));
 
@@ -91,6 +91,15 @@ export function isCityFenceBlocked(x, z, radius = 0, segments = CITY_YARD_FENCE_
     return Math.abs(localX) <= segment.width / 2 + radius &&
       Math.abs(localZ) <= segment.depth / 2 + radius;
   });
+}
+
+export function isCityResidentialObstacleBlocked(x, z, radius = 0, jumpHeight = 0) {
+  if (isCityFenceBlocked(x, z, radius)) return true;
+  return CITY_YARD_GARDENS.some(bed =>
+    jumpHeight <= bed.height + 0.05 &&
+    Math.abs(x - bed.x) <= bed.width / 2 + radius &&
+    Math.abs(z - bed.z) <= bed.depth / 2 + radius
+  );
 }
 
 function overlaps(a, b, padding = 0) {
@@ -127,7 +136,7 @@ export function validateCityResidentialLayout() {
       continue;
     }
     for (let z = path.startZ; z <= path.endZ; z += 1) {
-      if (isCityFenceBlocked(path.x, z, path.width / 2 - 0.25)) {
+      if (isCityResidentialObstacleBlocked(path.x, z, path.width / 2 - 0.25)) {
         errors.push('Residential path is blocked by a fence: ' + site.id);
         break;
       }
