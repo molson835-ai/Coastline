@@ -108,7 +108,10 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   if (!THREE || !avatar || !companion || !documentRef) throw new TypeError('Cherry view requires THREE, avatar, companion, and document');
   const canvas = documentRef.createElement('canvas');
   canvas.width = 32; canvas.height = 32;
-  let mood = 'happy';\n  let moodUntil = 0;\n  let lastPaintKey = '';\n  paintCherry(canvas, mood);
+  let mood = 'happy';
+  let moodUntil = 0;
+  let lastPaintKey = '';
+  paintCherry(canvas, mood);
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
   texture.minFilter = THREE.NearestFilter;
@@ -189,7 +192,16 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
     journal: companion.journal(),
     goals: companion.goals(),
   });
-  const summonCherry = () => {\n    mood = 'happy';\n    moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;\n    const offset = getCherryFollowOffset(0, 1.1, 0.82);\n    sprite.position.x = offset.x;\n    sprite.position.z = offset.z;\n    subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';\n    lastPaintKey = '';\n  };\n  const send = text => {
+  const summonCherry = () => {
+    mood = 'happy';
+    moodUntil = (globalThis.performance?.now?.() ?? Date.now()) + 1800;
+    const offset = getCherryFollowOffset(0, 1.1, 0.82);
+    sprite.position.x = offset.x;
+    sprite.position.z = offset.z;
+    subtitle.textContent = 'HERE I AM! · YOUR LITTLE COASTLINE COMPANION';
+    lastPaintKey = '';
+  };
+  const send = text => {
     const clean = String(text ?? '').trim().slice(0, 240);
     if (!clean) return;
     addMessage('player', clean);
