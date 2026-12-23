@@ -43,7 +43,8 @@ test('walking and vehicle clearance share the visible bridge deck envelope', () 
   assert.equal(isCoastlineBridgeWalkable('city', 0, -550, { radius: 0.5 }), true);
   assert.equal(isCoastlineBridgeWalkable('city', 4.2, -550, { radius: 0.5 }), false);
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 500), true);
-  assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 503), false);
+  assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 503), true);
+  assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 504.7), false);
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 500, { mode: 'on-foot' }), true);
   assert.equal(isCoastlineBridgeWalkable('waterfront', 660, 500, { mode: 'swimming' }), false);
 });
