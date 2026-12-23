@@ -60,7 +60,7 @@ test('City bridge crossing returns to the island bridge buffer instead of spawni
 
   await page.evaluate(async () => {
     const api = window.__coastlineTest;
-    api.setVehiclePosition(0, -740, Math.PI);
+    api.setVehiclePosition(0, -840, Math.PI);
     api.keyDown('w');
     for (let i = 0; i < 35; i += 1) {
       api.advanceTestFrame(1 / 60, 10);
@@ -110,7 +110,9 @@ test('bridge handoffs are automatic and never expose a manual transition prompt'
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(500, 290, Math.PI);
+    window.__coastlineTest.setVehiclePosition(500, 293, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(500, 287, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect(page.locator('#coastlineWorldTransition')).toBeHidden();
@@ -118,7 +120,9 @@ test('bridge handoffs are automatic and never expose a manual transition prompt'
 
   await page.evaluate(() => window.__coastlineTransitionTest.transition('city-to-island'));
   await page.evaluate(() => {
-    window.__coastlineTest.setWalkPosition(500, 290, Math.PI);
+    window.__coastlineTest.setWalkPosition(500, 293, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setWalkPosition(500, 287, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect(page.locator('#coastlineWorldTransition')).toBeHidden();
@@ -129,7 +133,7 @@ test('bridge handoffs are automatic and never expose a manual transition prompt'
 async function driveAcrossBridge(page) {
   await page.evaluate(async () => {
     const api = window.__coastlineTest;
-    api.setVehiclePosition(0, -740, Math.PI);
+    api.setVehiclePosition(0, -840, Math.PI);
     api.keyDown('w');
     for (let i = 0; i < 40; i += 1) {
       api.advanceTestFrame(1 / 60, 10);
@@ -246,7 +250,9 @@ test('four-region CTM route reaches distinct Residential, Waterfront and Port wo
   expect(await page.evaluate(() => window.__coastlineTest.buildingBlocked(750, 500, 1.6))).toBe(true);
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(710, 500, Math.PI / 2);
+    window.__coastlineTest.setVehiclePosition(707, 500, Math.PI / 2);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(713, 500, Math.PI / 2);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('waterfront');
@@ -261,7 +267,9 @@ test('four-region CTM route reaches distinct Residential, Waterfront and Port wo
   expect(await page.evaluate(() => window.__coastlineTransitionTest.activeWorldColliderCount())).toBeGreaterThan(0);
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(710, 500, Math.PI / 2);
+    window.__coastlineTest.setVehiclePosition(707, 500, Math.PI / 2);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(713, 500, Math.PI / 2);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('port');
@@ -276,19 +284,26 @@ test('four-region CTM route reaches distinct Residential, Waterfront and Port wo
   expect(await page.evaluate(() => window.__coastlineTransitionTest.activeWorldColliderCount())).toBeGreaterThan(0);
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(290, 500, -Math.PI / 2);
+    window.__coastlineTest.setVehiclePosition(293, 500, -Math.PI / 2);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(287, 500, -Math.PI / 2);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('waterfront');
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(290, 500, -Math.PI / 2);
+    // Prime the previous actor position on the port side, then cross the waterfront-to-residential gate.
+    window.__coastlineTest.setVehiclePosition(293, 500, -Math.PI / 2);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(287, 500, -Math.PI / 2);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('island');
 
   await page.evaluate(() => {
-    window.__coastlineTest.setVehiclePosition(500, 290, Math.PI);
+    window.__coastlineTest.setVehiclePosition(500, 293, Math.PI);
+    window.__coastlineTransitionTest.updatePrompt();
+    window.__coastlineTest.setVehiclePosition(500, 287, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
   });
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 3000 }).toBe('city');

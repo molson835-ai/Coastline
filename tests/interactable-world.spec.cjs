@@ -28,7 +28,7 @@ test('buildings, benches, low walls and on-foot movement remain interactable', a
   });
   expect(entered).toBe(true);
   await expect.poll(async () => page.evaluate(() => window.__coastlineTest.buildingState().inside)).toBe('Harbor Hotel');
-  const stairHeight = await page.evaluate(() => window.__coastlineTest.interiorElevationAt(-497, -505.2));
+  const stairHeight = await page.evaluate(() => window.__coastlineTest.interiorElevationAt(-64, -185.2));
   expect(stairHeight).toBeGreaterThan(0);
 
   await page.evaluate(() => window.__coastlineTest.exitBuilding());

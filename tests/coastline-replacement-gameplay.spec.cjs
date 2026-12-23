@@ -47,65 +47,46 @@ test('replacement: authored Cozy hair receives the coverage correction without a
   expect(result.unrelatedCap).toBe(false);
 });
 
-test('replacement: cave doorway is clear while mountain side/rear remains blocked', async ({ page }) => {
+test('replacement: portal-cut mountain shell is flush and its doorway stays traversable', async ({ page }) => {
   await openGame(page, 'replacement-cave');
   await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); });
-  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'replacement-glb', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__coastlineRegionRoot?.userData?.coastlineCaveVisualOwner === 'procedural-portal-cut-mountain', null, { timeout: 30000 });
   const result = await page.evaluate(() => {
     const root = window.__coastlineRegionRoot;
     const mouth = root.getObjectByName('coastline-electric-lemonade-cave-mouth');
-    const cave = root.userData.coastlineReplacementCave;
-    const THREE = window.__coastlineThree;
-    const bounds = new THREE.Box3().setFromObject(cave);
-    const floorY = Number.isFinite(root.userData.coastlineGroundY) ? root.userData.coastlineGroundY : 6;
-    let visibleMeshCount = 0;
-    cave.traverse(node => { if (node.isMesh && node.visible) visibleMeshCount++; });
-    // Test the actual model aperture from the lemonade-stand (-Z) approach.
-    // This checks the visible triangles, not a fixed Euler-angle value.
-    const approachRays = [1.5, 2.5, 3.5].map(height => {
-      const ray = new THREE.Raycaster(
-        new THREE.Vector3(520, floorY + height, 537),
-        new THREE.Vector3(0, 0, 1),
-        0,
-        5
-      );
-      return ray.intersectObject(cave, true).length === 0;
-    });
+    const shell = root.getObjectByName('coastline-waterfront-cave-mountain-shell');
+    const arch = root.getObjectByName('coastline-waterfront-cave-entrance-arch');
+    const aperture = mouth.getObjectByName('coastline-electric-lemonade-cave-dark-opening');
     const api = window.__coastlineTest;
     return {
       owner: root.userData.coastlineCaveVisualOwner,
-      loaded: root.userData.coastlineReplacementCaveLoaded,
-      visible: cave.visible,
-      parentMatches: cave.parent === mouth,
-      legacyCavePresent: Boolean(mouth.getObjectByName('coastline-waterfront-cave-entrance-glb')),
-      visibleFallbackChildren: mouth.children.filter(child => child !== cave && child.visible).length,
-      visibleMeshCount,
-      approachRays,
-      bounds: {
-        centerX: (bounds.min.x + bounds.max.x) / 2,
-        centerZ: (bounds.min.z + bounds.max.z) / 2,
-        height: bounds.max.y - bounds.min.y,
-      },
+      ready: root.userData.coastlineProceduralCaveReady,
+      replacementLoaded: root.userData.coastlineReplacementCaveLoaded,
+      shellVisible: shell?.visible === true,
+      shellFrontZ: shell?.position.z ?? null,
+      portalPlaneZ: root.userData.coastlineCavePortalPlaneZ ?? null,
+      shellDepth: shell?.geometry?.parameters?.options?.depth ?? null,
+      portalHoles: shell?.geometry?.parameters?.shapes?.holes?.length ?? 0,
+      archBackZ: arch ? arch.position.z + .22 : null,
+      apertureZ: aperture?.position.z ?? null,
       corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
         .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
-      leftJamb: api.buildingBlocked(518.5, 542.5, .45),
-      rightJamb: api.buildingBlocked(521.5, 542.5, .45),
+      leftJamb: api.buildingBlocked(518.3, 542.5, .45),
+      rightJamb: api.buildingBlocked(521.7, 542.5, .45),
       left: api.buildingBlocked(514, 542.5, .45),
       right: api.buildingBlocked(526, 542.5, .45),
       rear: api.buildingBlocked(520, 558, .45),
     };
   });
-  expect(result.owner).toBe('replacement-glb');
-  expect(result.loaded).toBe(true);
-  expect(result.visible).toBe(true);
-  expect(result.parentMatches).toBe(true);
-  expect(result.legacyCavePresent).toBe(false);
-  expect(result.visibleFallbackChildren).toBe(0);
-  expect(result.visibleMeshCount).toBeGreaterThan(0);
-  expect(result.approachRays.every(clear => clear)).toBe(true);
-  expect(result.bounds.centerX).toBeCloseTo(520, 1);
-  expect(result.bounds.centerZ).toBeCloseTo(545, 1);
-  expect(result.bounds.height).toBeCloseTo(12, 1);
+  expect(result.owner).toBe('procedural-portal-cut-mountain');
+  expect(result.ready).toBe(true);
+  expect(result.replacementLoaded).toBe(false);
+  expect(result.shellVisible).toBe(true);
+  expect(result.shellFrontZ).toBeCloseTo(result.portalPlaneZ, 3);
+  expect(result.shellDepth).toBe(16);
+  expect(result.portalHoles).toBeGreaterThan(0);
+  expect(result.archBackZ).toBeCloseTo(result.shellFrontZ, 2);
+  expect(result.apertureZ).toBeGreaterThan(result.shellFrontZ);
   expect(result.corridor.every(point => !point.blocked)).toBe(true);
   expect(result.leftJamb).toBe(true);
   expect(result.rightJamb).toBe(true);
@@ -116,12 +97,15 @@ test('replacement: cave doorway is clear while mountain side/rear remains blocke
 
 test('replacement: reaching the real cave threshold invokes the existing CTM and returns coherently', async ({ page }) => {
   await openGame(page, 'replacement-ctm');
-  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(520, 542.5, Math.PI); await window.__coastlineElectricLemonade.interact(); });
+  await page.evaluate(async () => { await window.__coastlineTransitionTest.transition('city-to-island'); await window.__coastlineTransitionTest.transition('island-to-waterfront'); window.__coastlineTest.setWalkPosition(520, 541, Math.PI); });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 544, Math.PI));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('electric-lemonade-dungeon');
-  const inside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
-  expect(inside.mode).toBe('walk');
-  expect(Number.isFinite(inside.position?.x)).toBe(true);
-  await page.evaluate(() => window.__coastlineElectricLemonade.interact());
+  const inside = await page.evaluate(() => ({ player: window.__coastlineTransitionTest.playerState(), door: (() => { const root = window.__coastlineActiveWorldRoot; const frame = root?.getObjectByName('coastline-electric-dungeon-exit-doorway'); const leaf = root?.getObjectByName('coastline-electric-dungeon-exit-door-leaf'); const sign = root?.getObjectByName('coastline-electric-dungeon-exit-sign'); return { frame: Boolean(frame), leaf: Boolean(leaf), sign: Boolean(sign), open: leaf?.userData?.coastlineDoorOpen === true }; })() }));
+  expect(inside.door).toEqual({ frame: true, leaf: true, sign: true, open: true });
+  expect(inside.player.mode).toBe('walk');
+  expect(Number.isFinite(inside.player.position?.x)).toBe(true);
+  await page.evaluate(() => window.__coastlineTest.setWalkPosition(520, 541, Math.PI));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 8000 }).toBe('waterfront');
   const outside = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(outside.mode).toBe('walk');

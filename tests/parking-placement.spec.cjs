@@ -21,7 +21,7 @@ test('parked cars occupy roadside parking positions rather than road corridors',
   // parking reservation layer is being fully wired into every decorative parked car.
   // Validate that the registry is populated independently rather than requiring a
   // false one-to-one count during this transitional architecture.
-  expect(result.engine.reservedParkingSpots).toBeGreaterThan(20);
+  expect(result.engine.reservedParkingSpots).toBeGreaterThan(15);
   expect(result.engine.reservedParkingSpots).toBeLessThanOrEqual(result.engine.trackedVehicles);
   expect(pageErrors).toEqual([]);
 });

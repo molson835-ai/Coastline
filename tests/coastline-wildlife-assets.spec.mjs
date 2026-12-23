@@ -39,6 +39,8 @@ test('animal scales normalize to plausible world-unit heights', () => {
 test('cave threshold triggers only on foot inside Waterfront portal radius', () => {
   const onThreshold = { worldId: 'waterfront', mode: 'walk', ...COASTLINE_CAVE_THRESHOLD };
   assert.equal(isCoastlineCaveThreshold(onThreshold), true);
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 518.6 }), true, 'left side of the three-metre portal is usable');
+  assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 521.4 }), true, 'right side of the three-metre portal is usable');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 518.5 }), false, 'blocked left portal jamb cannot trigger CTM');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: 521.5 }), false, 'blocked right portal jamb cannot trigger CTM');
   assert.equal(isCoastlineCaveThreshold({ ...onThreshold, x: onThreshold.x + 2.5 }), false);
@@ -57,10 +59,34 @@ test('cave rock collision leaves a walkable doorway and blocks the mountain side
   }
   assert.equal(isCoastlineCavePointBlocked(518.5, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'left portal jamb blocks capsule at edge');
   assert.equal(isCoastlineCavePointBlocked(521.5, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'right portal jamb blocks capsule at edge');
+  assert.equal(isCoastlineCavePointBlocked(518.6, COASTLINE_CAVE_THRESHOLD.z, 0.45), false, 'left side of the 3m clear doorway remains traversable');
+  assert.equal(isCoastlineCavePointBlocked(521.4, COASTLINE_CAVE_THRESHOLD.z, 0.45), false, 'right side of the 3m clear doorway remains traversable');
   assert.equal(isCoastlineCavePointBlocked(514, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'left stone shoulder blocks foot movement');
   assert.equal(isCoastlineCavePointBlocked(526, COASTLINE_CAVE_THRESHOLD.z, 0.45), true, 'right stone shoulder blocks foot movement');
   assert.equal(isCoastlineCavePointBlocked(520, 558, 0.45), true, 'rear of mountain is solid behind the north-facing cave body');
   assert.equal(isCoastlineCavePointBlocked(508, 558, 0.45), true, 'side/rear mountain is solid');
+});
+
+test('cave mouth is seated on its portal and dungeon contains a visible open exit door', async () => {
+  const [regions, transitions] = await Promise.all([
+    read('coastline-island-regions.js'),
+    read('coastline-world-transitions.js'),
+  ]);
+  assert.match(regions, /const cavePortalZ = caveZ - 1\.6/);
+  assert.match(regions, /pillar\.position\.set\(caveX \+ side \* 2\.2, edgeY \+ 1\.14, cavePortalZ - \.28\)/, 'pillars sit just in front of the shared portal plane');
+  assert.match(regions, /new THREE\.ExtrudeGeometry\(archShape, \{ depth: \.22, bevelEnabled: false, curveSegments: 18 \}\)/, 'arch is a shallow solid ring');
+  assert.match(regions, /entranceArch\.position\.set\(caveX, edgeY, cavePortalZ - \.22\)/, 'arch rear face terminates at the shared portal plane');
+  assert.match(regions, /mountainShape\.holes\.push\(portalOpening\)/, 'the cave mouth is cut into the mountain shell');
+  assert.match(regions, /darkness\.position\.set\(caveX, edgeY \+ 2\.1, cavePortalZ \+ \.06\)/, 'darkness sits just inside the cut-out');
+  assert.doesNotMatch(regions, /cave\.position\.z\s*=/, 'do not translate absolute-coordinate cave geometry away from its colliders');
+  assert.match(transitions, /coastline-electric-dungeon-exit-doorway/);
+  assert.match(transitions, /coastline-electric-dungeon-exit-door-leaf/);
+  assert.match(transitions, /coastline-electric-dungeon-exit-sign/);
+  assert.match(transitions, /coastlineDoorOpen\s*=\s*true/);
+  assert.match(transitions, /coastlineCavePortalPlaneZ/);
+  assert.match(transitions, /exitDoorway\.position\.set\(520,floorY,cavePortalPlaneZ\)/, 'interior exit door must use the live cave portal plane');
+  assert.match(transitions, /exitSign\.userData\.coastlineOwnedTextures=\[exitSignTexture\]/);
+  assert.match(transitions, /for\s*\(const texture of data\.coastlineOwnedTextures\s*\|\|\s*\[\]\)\s*texture\.dispose\?\.\(\)/, 'the generated exit-sign texture must be disposed with its streamed world');
 });
 
 test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-owned root lifecycle', async () => {
@@ -86,6 +112,7 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.doesNotMatch(loader, /loadWarhorseFromArchive|Warhorse_Lite_v1\.0\.0\.zip/);
   assert.match(loader, /__COASTLINE_WARHORSE_ASSET_AVAILABLE__ === true/);
   assert.match(packageBuilder, /window\.__COASTLINE_PACKAGED_ASSETS__=true/);
+  assert.doesNotMatch(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/, 'retired cave asset must not be shipped in the mobile package');
   assert.equal(COASTLINE_WILDLIFE_ASSETS.ostrich.license, 'CC0');
   assert.match(transitions, /coastlineWildlifeAssets\?\.attachWorld/);
   assert.match(transitions, /coastlineWildlifeAssets\?\.detachWorld/);
@@ -106,16 +133,19 @@ test('wildlife loader uses GLB animation, rider socket, source paths, and CTM-ow
   assert.match(game, /data-steer-button/, 'button steering remains available outside driving mode');
   assert.match(game, /roadster|convertible|open\.?top/i, 'open-top vehicle can show a seated driver');
   assert.match(game, /coastlineOpenTopDriver&&avatar\.parent===v\.g/, 'open-top driver is restored to the world when exiting');
-  assert.match(game, /exit:\{x:520,z:542\.5,radius:3\.2\},boots:\{x:524,z:568,radius:2\.8\}/, 'exit and pickup align with the cave portal');
+  assert.match(game, /const threshold=COASTLINE_CAVE_THRESHOLD/, 'automatic cave threshold uses the shared portal contract');
+  assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'in'\}\)/, 'cave entry is triggered by crossing the threshold');
+  assert.match(game, /didCrossGarageThreshold\(previous,current,\{\.\.\.threshold,halfWidth:threshold\.radius,direction:'out'\}\)/, 'cave exit is triggered by crossing the threshold');
+  assert.doesNotMatch(game, /world==='waterfront'&&electricLemonadeNear\(electricLemonadePoints\.cave\)/, 'cave entry must not require an interaction button');
+  assert.doesNotMatch(game, /world==='electric-lemonade-dungeon'&&electricLemonadeNear\(electricLemonadePoints\.exit\)/, 'cave exit must not require an interaction button');
   assert.doesNotMatch(loader, /cave\.rotation\.set|proceduralDarkness|coastlineCaveGLB/, 'legacy cave GLB transforms and state are no longer active');
-  assert.match(replacementRuntime, /const fallbackChildren = \[\.\.\.mouth\.children\]/, 'procedural cave stays visible while replacement loads');
-  assert.match(replacementRuntime, /mouth\.add\(cave\);[\s\S]*?fallbackChildren\) child\.visible = false/, 'procedural visuals are hidden only after replacement attaches');
-  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'replacement-glb'/);
-  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'procedural-fallback'/);
+  assert.match(replacementRuntime, /coastlineCaveVisualOwner = 'procedural-portal-cut-mountain'/);
+  assert.doesNotMatch(replacementRuntime, /3_evil_rock_mountains_with_cave_stylized\\.glb|GLTFLoader/, 'the competing 24 MB cave replacement is no longer fetched');
+  assert.match(replacementRuntime, /coastlineProceduralCaveReady = true/);
   assert.match(game, /wildlifeAssetState/);
   assert.match(packageBuilder, /coastline-wildlife-assets\.js/);
   assert.doesNotMatch(packageBuilder, /assets\/cave-entrance\.glb/, 'retired cave fallback is not shipped');
-  assert.match(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/);
+  assert.doesNotMatch(packageBuilder, /assets\/3_evil_rock_mountains_with_cave_stylized\.glb/, 'unused replacement mountain is no longer shipped');
   assert.match(packageBuilder, /assets\/animals\/ostrich\.glb/);
   assert.doesNotMatch(packageBuilder, /Warhorse_Lite_v1\.0\.0\.zip|extractZipEntry/);
   assert.match(packageBuilder, /assets\/animals\/warhorse-lite\.glb/);

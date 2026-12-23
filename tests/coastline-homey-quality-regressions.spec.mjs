@@ -20,7 +20,13 @@ test('wardrobe exposes live material channels, hair presets and body/presentatio
   assert.match(interior, /coastline-wardrobe-hair-overlay/);
   assert.match(interior, /coastline-wardrobe-headwear-overlay/);
   assert.match(interior, /hairStyle=appearance\.hairStyle==='original'\?'short':appearance\.hairStyle/, 'removing headwear restores visible fallback hair');
-  assert.match(interior, /sphere\('cap',0,\.235,0,\.18,\.13,\.18\)/, 'scalp overlay covers the top of the head');
+  assert.match(interior, /new THREE\.SphereGeometry\(1,16,10,0,Math\.PI\*2,0,Math\.PI\*\.68\)/, 'hair cap is a top-and-side scalp dome, not a full spherical globe');
+  assert.match(interior, /mesh\.name='coastline-wardrobe-hair-cap';mesh\.position\.set\(0,\.245,0\);mesh\.scale\.set\(\.235,\.18,\.235\)/, 'scalp dome retains the tested head coverage dimensions');
+  assert.match(interior, /sphere\('back',0,\.12,-\.11,\.18,\.16,\.13\)/, 'short hair covers the back of the scalp');
+  assert.match(interior, /sphere\('fringe',0,\.18,\.17,\.18,\.10,\.08\)/, 'short hair covers the front hairline');
+  assert.match(interior, /accessories:Object\.freeze\(\{ hat:false, backpack:true \}\)/, 'a blue headwear globe is not enabled by default');
+  assert.match(interior, /accessories:\{hat:choice\.accessories\?\.hat===true/, 'headwear is opt-in when saved wardrobe data is absent');
+  assert.match(interior, /new THREE\.CylinderGeometry\(\.16,\.19,\.22,18,1,false\)/, 'optional headwear is a structured cap rather than a spherical globe');
   assert.match(interior, /long-back',0,\.075,-\.11,\.16,\.28,\.11/, 'long hair starts at the crown instead of only the neck');
   assert.match(interior, /window\.__coastlineHomeyHouseContract = root\.userData\.coastlineHouseContract/);
   assert.match(game, /window\.__coastlineAvatar=avatar/);
@@ -60,8 +66,10 @@ test('cave has a mountain silhouette and the dock boardwalk clears its approach'
   const source = await read('coastline-island-regions.js');
   assert.match(source, /coastline-waterfront-boardwalk',center\.x\+5,edgeY\+\.04,center\.z\+92/);
   assert.match(source, /coastline-waterfront-dock-\$\{i \+ 1\}.*center\.z \+ 92/);
-  assert.match(source, /coastline-waterfront-cave-mountain-peak-/);
-  assert.match(source, /new THREE\.ConeGeometry\(peak\.radius,peak\.height,7,2\)/);
+  assert.match(source, /coastline-waterfront-cave-mountain-shell/);
+  assert.match(source, /new THREE\.ExtrudeGeometry\(mountainShape/);
+  assert.match(source, /mountainShape\.holes\.push\(portalOpening\)/);
+  assert.doesNotMatch(source, /coastline-waterfront-cave-mountain-peak-/);
   assert.match(source, /coastline-waterfront-cave-mountain-left-slope/);
   assert.match(source, /coastline-waterfront-cave-mountain-right-slope/);
   assert.match(source, /coastline-waterfront-cave-mountain-rear-ridge/);
@@ -95,6 +103,16 @@ test('outdoor parked cars belong to the active root and hidden-world vehicles ar
   assert.match(regions, /coastline-residential-homey-parking-apron/);
 });
 
+test('CTM snapshot restore never detaches an occupied mount rider from its saddle socket', async () => {
+  const world = await read('coastline-world-transitions.js');
+  assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)&&avatar\.parent!==root\)root\.add\(avatar\)/);
+  assert.match(world, /else if\(avatar&&\!\(player\.mode==='vehicle'&&player\.vehicle\?\.isMount\)\)\{avatar\.position\.set\(x,y,z\)/, 'spawn snapshots must not detach a rider from its mount');
+  assert.match(world, /const activeActor=\(\)=>player\.mode==='vehicle'&&player\.vehicle\?\.g\?player\.vehicle\.g:avatar/);
+  assert.match(world, /const moveActiveActor=root=>/);
+  assert.doesNotMatch(world, /coastlineGarageEnter|ENTER HOMEY GARAGE/, 'garage entry must be threshold-only, not button-driven');
+  assert.match(world, /vehicle\.g\.traverse\(node=>\{node\.userData\.coastlineAlwaysVisible=true;\}\)/);
+  assert.doesNotMatch(world, /vehicle\.g\.traverse\(node=>\{node\.visible=true/);
+});
 test('Homey threshold destinations continue travel direction', async () => {
   const world = await read('coastline-world-transitions.js');
   assert.match(world, /id:'homey-garage-to-house'[\s\S]{0,190}rotationY:Math\.PI/);

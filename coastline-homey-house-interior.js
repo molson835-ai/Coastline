@@ -292,7 +292,7 @@ const HOME_WARDROBE_DEFAULTS = Object.freeze({
   color:'#263f68', topColor:'#263f68', bottomColor:'#263f68', shoesColor:'#e1e0d9',
   hairColor:'#513427', skinColor:'#c98f67', eyeColor:'#67422c', hatColor:'#263f68',
   backpackColor:'#4e7659', hairStyle:'original', bodyShape:'classic', presentation:'androgynous',
-  accessories:Object.freeze({ hat:true, backpack:true }),
+  accessories:Object.freeze({ hat:false, backpack:true }),
 });
 function paletteHas(name,value){return(HOME_WARDROBE_PALETTES[name]||[]).some(option=>option.hex===value)}
 function normalizeHomeWardrobeChoice(choice={}) {
@@ -312,7 +312,7 @@ function normalizeHomeWardrobeChoice(choice={}) {
     hairStyle:option(HOME_WARDROBE_HAIR_STYLES,choice.hairStyle,HOME_WARDROBE_DEFAULTS.hairStyle),
     bodyShape:option(HOME_WARDROBE_BODY_SHAPES,choice.bodyShape,HOME_WARDROBE_DEFAULTS.bodyShape),
     presentation:option(HOME_WARDROBE_PRESENTATIONS,choice.presentation,HOME_WARDROBE_DEFAULTS.presentation),
-    accessories:{hat:choice.accessories?.hat!==false,backpack:choice.accessories?.backpack!==false},
+    accessories:{hat:choice.accessories?.hat===true,backpack:choice.accessories?.backpack!==false},
   };
 }
 function wardrobeMaterialChannel(name) {
@@ -345,9 +345,10 @@ function applyWardrobeHair(THREE,actorRoot,appearance) {
   const group=new THREE.Group();group.name='coastline-wardrobe-hair-overlay';
   const material=new THREE.MeshStandardMaterial({color:appearance.hairColor,roughness:.87,metalness:0});
   const sphere=(name,x,y,z,sx,sy,sz)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);mesh.name='coastline-wardrobe-hair-'+name;mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
-  const cap=()=>sphere('cap',0,.235,0,.18,.13,.18);
+  const scalpCap=()=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.68),material);mesh.name='coastline-wardrobe-hair-cap';mesh.position.set(0,.245,0);mesh.scale.set(.235,.18,.235);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh};
+  const cap=()=>{scalpCap();sphere('back',0,.12,-.11,.18,.16,.13)};
   if(hairStyle==='short'){
-    cap();sphere('side-left',-.145,.125,0,.055,.145,.14);sphere('side-right',.145,.125,0,.055,.145,.14);
+    cap();sphere('side-left',-.185,.13,0,.075,.17,.17);sphere('side-right',.185,.13,0,.075,.17,.17);sphere('fringe',0,.18,.17,.18,.10,.08);
   }else if(hairStyle==='spiky'){
     cap();
     for(const [x,y,z,sx,sy,sz] of [[-.08,.32,0,.043,.12,.043],[-.025,.34,.02,.045,.14,.045],[.04,.32,0,.04,.12,.04],[.085,.30,-.015,.038,.1,.04],[0,.31,-.075,.04,.11,.04]]){
@@ -390,10 +391,12 @@ function applyWardrobeHeadwear(THREE,actorRoot,appearance) {
   const head=actorRoot.getObjectByName('head');if(!head?.add)return;
   const group=new THREE.Group();group.name='coastline-wardrobe-headwear-overlay';
   const shellMat=new THREE.MeshStandardMaterial({color:appearance.hatColor,roughness:.72,metalness:.08});
-  const shell=new THREE.Mesh(new THREE.SphereGeometry(.19,18,12,0,Math.PI*2,0,Math.PI*.62),shellMat);
-  shell.name='coastline-wardrobe-headwear-shell';shell.position.set(0,.18,0);shell.scale.set(1,1.05,1);shell.castShadow=true;group.add(shell);
-  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.035,18),shellMat);
+  const shell=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.22,18,1,false),shellMat);
+  shell.name='coastline-wardrobe-headwear-shell';shell.position.set(0,.22,-.01);shell.castShadow=true;group.add(shell);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.035,18),shellMat);
   rim.name='coastline-wardrobe-headwear-rim';rim.position.set(0,.11,0);rim.castShadow=true;group.add(rim);
+  const bill=new THREE.Mesh(new THREE.BoxGeometry(.32,.04,.2),shellMat);
+  bill.name='coastline-wardrobe-headwear-bill';bill.position.set(0,.11,.18);bill.castShadow=true;group.add(bill);
   head.add(group);
 }
 function applyHomeWardrobeAppearance(player,choice={}) {

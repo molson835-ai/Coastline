@@ -82,6 +82,27 @@ export const DISCOVERY_CATALOG = Object.freeze([
     secretStage: { secretId: 'waterfront-cave', stageId: 'hidden-watercourse', action: { type: 'discover', targetId: 'waterfront-hidden-watercourse' } },
   }),
 
+
+  // A three-part city mystery: small environmental details reward walking the side streets.
+  freezeEntry({
+    id: 'shellwater-bell', title: 'The Bell Above the Blue Door', visual: 'bell', region: 'city',
+    anchor: { x: -170, z: 80 }, maxPlacementDrift: 48,
+    note: 'A tiny brass bell hangs above a faded blue side door. When the sea breeze catches it, it rings twice, pauses, then rings once. Someone has tied a little pink ribbon around its clapper.',
+    secretStage: { secretId: 'shellwater-whispers', stageId: 'blue-door-bell', action: { type: 'observe', targetId: 'shellwater-bell' } },
+  }),
+  freezeEntry({
+    id: 'shellwater-mosaic', title: 'Three Shells in the Pavement', visual: 'mosaic', region: 'city',
+    anchor: { x: 160, z: -160 }, maxPlacementDrift: 48,
+    note: 'Three different shells are set into the pavement beside a shop wall. The middle shell points toward a narrow lane; the grout is newer than the surrounding stones.',
+    secretStage: { secretId: 'shellwater-whispers', stageId: 'three-shell-mosaic', action: { type: 'inspect', targetId: 'shellwater-mosaic' } },
+  }),
+  freezeEntry({
+    id: 'shellwater-courtyard', title: 'The Courtyard Behind the Tide Wall', visual: 'glimmer', region: 'city',
+    anchor: { x: 80, z: 160 }, maxPlacementDrift: 48,
+    note: 'A tucked-away courtyard sits behind the old tide wall. A painted shell on the bricks matches the three-shell mosaic. The quiet little place feels deliberately kept out of sight.',
+    secretStage: { secretId: 'shellwater-whispers', stageId: 'hidden-courtyard', action: { type: 'discover', targetId: 'shellwater-courtyard' } },
+  }),
+
 ]);
 
 function hashText(value) {

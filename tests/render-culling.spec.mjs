@@ -77,14 +77,21 @@ test('throttles repeated culling passes and reports per-kind counts', () => {
   assert.equal(updated.byKind.pedestrian.hidden, 1);
 });
 
-test('city LOD keeps distant landmarks and trees in proxy range with frequent updates', async () => {
+test('city LOD keeps distant building silhouettes and trees in proxy range with frequent updates', async () => {
   const fs = await import('node:fs/promises');
   const game = await fs.readFile(new URL('../game-v3.html', import.meta.url), 'utf8');
-  assert.match(game, /detailDistance:440,renderDistance:1320,shadowDistance:210/);
-  assert.match(game, /detailDistance:340,renderDistance:1180,shadowDistance:150/);
+  assert.match(game, /detailDistance:100,renderDistance:520,shadowDistance:65/);
+  assert.match(game, /detailDistance:150,renderDistance:420,shadowDistance:65/);
+  assert.match(game, /detailDistance:105,renderDistance:115,shadowDistance:55,alwaysVisible:\(\)=>player\.vehicle===v\|\|nearestParkedCityCars\.has\(v\)/);
+  assert.match(game, /detailDistance:120,renderDistance:130,shadowDistance:40/);
   assert.match(game, /intervalMs:75,hysteresis:32/);
   assert.match(game, /coastline-building-silhouette-proxy/);
   assert.match(game, /coastline-building-roof-silhouette/);
+  assert.match(game, /coastline-building-facade-detail-proxy/);
+  assert.match(game, /coastline-building-door-proxy/);
+  assert.match(game, /for\(const face of \[-1,1\]\)for\(let sx=/, 'distant window proxies cover both street-facing sides');
+  assert.match(game, /facadeDummy\.position\.set\(feature\.x,feature\.y,feature\.z\)/);
+  assert.match(game, /new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(1,1,\.08\),windowMat,facadeFeatures\.length\)/, 'distant building proxies retain simplified doors and windows');
   assert.match(game, /proxy\.add\(roofProxy\)/);
 });
 

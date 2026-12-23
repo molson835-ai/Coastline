@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('the sunset, day-night cycle, weather controls and wildlife are available', async ({ page }) => {
+test('the sunset, day-night cycle and wildlife are available without a dynamic weather system', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/game-v3.html', { waitUntil: 'domcontentloaded' });
@@ -25,8 +25,10 @@ test('the sunset, day-night cycle, weather controls and wildlife are available',
 
   const weather = await page.evaluate(() => {
     const api = window.__coastlineTest;
-    return ['clear', 'cloudy', 'rain', 'fog'].map(kind => ({ kind, accepted: api.setWeather(kind), state: api.environmentState().weather }));
+    return { state: api.environmentState().weather, interval: api.environmentState().weatherInterval, rejected: ['cloudy', 'rain', 'fog'].every(kind => api.setWeather(kind) === false) };
   });
-  expect(weather.every(w => w.accepted && w.kind === w.state)).toBe(true);
+  expect(weather.state).toBe('clear');
+  expect(weather.interval).toBe(Infinity);
+  expect(weather.rejected).toBe(true);
   expect(pageErrors).toEqual([]);
 });

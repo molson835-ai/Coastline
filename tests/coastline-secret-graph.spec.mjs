@@ -175,3 +175,30 @@ test('Waterfront cave exposes its mineral seam first and gates the hidden waterc
   }).status, 'duplicate');
   assert.deepEqual(graph.completedStageIds('waterfront-cave'), ['mineral-seam', 'hidden-watercourse']);
 });
+
+test('Shellwater whispers is a three-step city mystery with a persistent courtyard reward', () => {
+  const graph = createSecretGraph();
+  const context = { secretId: 'shellwater-whispers', region: 'city' };
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['blue-door-bell']);
+  assert.equal(graph.completeStage({
+    secretId: 'shellwater-whispers', stageId: 'three-shell-mosaic',
+    action: action('inspect', 'shellwater-mosaic'), region: 'city',
+  }).status, 'locked');
+  assert.equal(graph.completeStage({
+    secretId: 'shellwater-whispers', stageId: 'blue-door-bell',
+    action: action('observe', 'shellwater-bell'), region: 'city',
+  }).status, 'completed');
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['three-shell-mosaic']);
+  assert.equal(graph.completeStage({
+    secretId: 'shellwater-whispers', stageId: 'three-shell-mosaic',
+    action: action('inspect', 'shellwater-mosaic'), region: 'city',
+  }).status, 'completed');
+  assert.deepEqual(graph.availableStages(context).map(stage => stage.stageId), ['hidden-courtyard']);
+  assert.equal(graph.completeStage({
+    secretId: 'shellwater-whispers', stageId: 'hidden-courtyard',
+    action: action('discover', 'shellwater-courtyard'), region: 'city',
+  }).status, 'completed');
+  assert.equal(graph.getFlag('shellwater-courtyard-found'), true);
+  const restored = createSecretGraph({ initialState: graph.snapshot() });
+  assert.deepEqual(restored.completedStageIds('shellwater-whispers'), ['blue-door-bell', 'three-shell-mosaic', 'hidden-courtyard']);
+});

@@ -6,16 +6,8 @@
 export const DOUGLASSVILLE_LAYOUT = Object.freeze({
   name: 'Douglassville, Pennsylvania',
   roads: [
-    { id:'us-422', name:'US 422 / Benjamin Franklin Highway', kind:'highway', width:27, points:[[-760,210],[-560,178],[-360,132],[-150,82],[40,32],[220,-18],[385,-55],[520,-72],[690,-86]] },
-    { id:'pottstown-bypass', name:'Pottstown Bypass', kind:'bypass', width:24, points:[[430,-54],[490,-105],[535,-170],[590,-245],[665,-315],[760,-365]] },
-    { id:'pa-662', name:'PA 662 / Old Swede Road', kind:'arterial', width:15, points:[[315,720],[305,560],[300,410],[305,265],[315,120],[330,-30],[345,-185],[365,-350],[400,-520]] },
-    { id:'old-philadelphia-pike', name:'Old Philadelphia Pike', kind:'local-arterial', width:12, points:[[-760,-235],[-570,-250],[-390,-268],[-210,-285],[-30,-304],[150,-321],[340,-338],[540,-350],[760,-360]] },
-    { id:'monocacy-creek-road', name:'Monocacy Creek Road', kind:'rural', width:9, points:[[-700,490],[-570,440],[-470,365],[-400,275],[-350,180],[-270,90],[-185,35],[-100,15]] },
-    { id:'limekiln-road', name:'Limekiln Road', kind:'rural', width:9, points:[[-500,720],[-480,590],[-445,480],[-420,365],[-430,255],[-465,155],[-500,70]] },
-    { id:'geiger-road', name:'Geiger Road', kind:'rural', width:8, points:[[-300,720],[-275,610],[-255,520],[-240,435],[-215,365],[-175,300]] },
-    { id:'river-bridge-road', name:'River Bridge Road', kind:'rural', width:9, points:[[610,700],[595,565],[590,440],[600,330],[625,235],[660,155]] }
+    { id:'monocacy-creek-road', name:'Monocacy Creek Road', kind:'rural', width:9, destinations:['Creekside Overlook','Monocacy Hill woodland'], points:[[-700,490],[-570,440],[-470,365],[-400,275],[-350,180],[-270,90],[-185,35],[-120,0]] }
   ],
-  rail: { name:'Norfolk Southern rail corridor', points:[[-760,-455],[-560,-455],[-360,-456],[-160,-458],[40,-462],[240,-467],[440,-472],[640,-478],[760,-482]] },
   creek: { name:'Monocacy Creek', points:[[-700,520],[-600,445],[-520,365],[-455,275],[-405,190],[-350,115],[-290,70],[-220,48],[-150,42],[-90,20]] },
   river: { name:'Schuylkill River', points:[[-760,-720],[-580,-708],[-400,-718],[-220,-705],[-40,-720],[140,-708],[320,-725],[500,-714],[680,-730],[760,-720]] },
   // Discovery/POI markers are intentionally disabled while the world is being built.

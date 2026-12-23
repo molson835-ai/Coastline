@@ -11,9 +11,9 @@ test('terrain sampling and all road junctions use a stable shared elevation', as
     const state = api.state();
     return {
       roadHeights: state.roadHeights,
-      junctionHeights: [[-600,-600],[-200,400],[0,0],[400,-200],[600,600]].map(([x,z]) => api.groundY(x,z)),
-      offRoadHeight: api.groundY(123,237),
-      onRoadHeight: api.groundY(200,237),
+      junctionHeights: [[-240,-240],[-120,120],[0,0],[120,-120],[240,240]].map(([x,z]) => api.groundY(x,z)),
+      offRoadHeight: api.groundY(73,81),
+      onRoadHeight: api.groundY(237,200),
       vehicleY: state.vehicleY,
       vehicleGroundY: api.groundY(state.x,state.z)
     };

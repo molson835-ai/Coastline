@@ -10,8 +10,8 @@ test('mobile controls change with gameplay mode and audio toggle responds', asyn
   // Jump and crouch remain the only foot-specific touch controls; sprint was removed.
   await expect(footControls).toHaveCount(2);
   const worldLook = await page.evaluate(() => ({ residential: window.__coastlineTest.rowhomeState(), cinematic: window.__coastlineTest.cinematicState() }));
-  expect(worldLook.residential.count).toBeGreaterThanOrEqual(70);
-  expect(worldLook.residential.storefronts).toBeGreaterThanOrEqual(10);
+  expect(worldLook.residential.count).toBe(0);
+  expect(worldLook.residential.storefronts).toBe(0);
   expect(worldLook.cinematic.environmentMap).toBe(true);
   expect(worldLook.cinematic.toneMapping).toBe(true);
   expect(worldLook.cinematic.bloomStrength).toBeGreaterThan(0.25);

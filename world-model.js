@@ -36,11 +36,30 @@ const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); retu
 const hash = (x, z, seed = 0) => { const n = Math.sin((x + seed * 13.17) * 127.1 + (z - seed * 7.31) * 311.7) * 43758.5453; return n - Math.floor(n); };
 const noise = (x, z, seed) => { const x0 = Math.floor(x), z0 = Math.floor(z), fx = smooth(x - x0), fz = smooth(z - z0); const a = hash(x0,z0,seed), b = hash(x0+1,z0,seed), c = hash(x0,z0+1,seed), d = hash(x0+1,z0+1,seed); return lerp(lerp(a,b,fx),lerp(c,d,fx),fz)*2-1; };
 
-export function createWorldModel({ citySize = 1500, roadSpacing = 200, roadWidth = 15, roadSurfaceY = 3, seed = 0 } = {}) {
+export function createWorldModel({ citySize = 1500, roadSpacing = 200, roadWidth = 15, roadSurfaceY = 3, seed = 0, roadCoordinates = null, roadExtent = null } = {}) {
   const halfSize = citySize / 2, roadHalfWidth = roadWidth / 2;
-  const roadOffset = (x,z) => ({ x:Math.abs(x-Math.round(x/roadSpacing)*roadSpacing), z:Math.abs(z-Math.round(z/roadSpacing)*roadSpacing) });
-  const nearestRoad = (x,z) => { const o=roadOffset(x,z); return o.x<=o.z ? {x:Math.round(x/roadSpacing)*roadSpacing,z,axis:'vertical',distance:o.x} : {x,z:Math.round(z/roadSpacing)*roadSpacing,axis:'horizontal',distance:o.z}; };
-  const isRoadCorridor = (x,z,extraWidth=0) => { const o=roadOffset(x,z), half=roadHalfWidth+extraWidth; return o.x<=half || o.z<=half; };
+  const firstDefaultRoad = Math.ceil(-halfSize / roadSpacing) * roadSpacing;
+  const defaultRoadCoordinates = Array.from({ length: Math.floor((halfSize - firstDefaultRoad) / roadSpacing) + 1 }, (_, index) => firstDefaultRoad + index * roadSpacing);
+  const authoredRoadCoordinates = Array.isArray(roadCoordinates)
+    ? [...new Set(roadCoordinates.filter(Number.isFinite))].sort((a, b) => a - b)
+    : defaultRoadCoordinates;
+  const roadLimit = Number.isFinite(roadExtent) ? Math.max(0, roadExtent) : halfSize;
+  const nearestCoordinate = value => authoredRoadCoordinates.reduce((best, coordinate) =>
+    Math.abs(coordinate - value) < Math.abs(best - value) ? coordinate : best, authoredRoadCoordinates[0] ?? 0);
+  const roadOffset = (x,z) => {
+    const roadX = nearestCoordinate(x), roadZ = nearestCoordinate(z);
+    return { x:Math.abs(x-roadX), z:Math.abs(z-roadZ), roadX, roadZ, withinVertical:Math.abs(z)<=roadLimit, withinHorizontal:Math.abs(x)<=roadLimit };
+  };
+  const nearestRoad = (x,z) => {
+    const o=roadOffset(x,z), verticalDistance=o.withinVertical?o.x:Infinity, horizontalDistance=o.withinHorizontal?o.z:Infinity;
+    return verticalDistance<=horizontalDistance
+      ? {x:o.roadX,z,axis:'vertical',distance:o.x}
+      : {x,z:o.roadZ,axis:'horizontal',distance:o.z};
+  };
+  const isRoadCorridor = (x,z,extraWidth=0) => {
+    const o=roadOffset(x,z), half=roadHalfWidth+extraWidth;
+    return (o.withinVertical&&o.x<=half)||(o.withinHorizontal&&o.z<=half);
+  };
   const regionAt = (x,z) => { const distance=Math.hypot(x,z); if(Math.abs(x)>halfSize*.88||Math.abs(z)>halfSize*.88)return 'highway-edge'; if(distance<260)return 'city'; if(distance<470)return 'suburbs'; return 'countryside'; };
 
   // Multi-scale landscape: macro landform for readable silhouettes, meso undulation
@@ -64,7 +83,7 @@ export function createWorldModel({ citySize = 1500, roadSpacing = 200, roadWidth
     const siteDistance=Math.max(Math.abs(x-siteX),Math.abs(z-siteZ));
     const siteBlend=1-smoothstep(72,90,siteDistance);
     const blockTerrain=lerp(raw,siteHeight,siteBlend);
-    const o=roadOffset(x,z), roadBlend=smoothstep(11,40,Math.min(o.x,o.z));
+    const o=roadOffset(x,z), roadDistance=Math.min(o.withinVertical?o.x:Infinity,o.withinHorizontal?o.z:Infinity), roadBlend=smoothstep(11,40,roadDistance);
     return lerp(roadSurfaceY,blockTerrain,roadBlend);
   };
 
@@ -80,6 +99,6 @@ export function createWorldModel({ citySize = 1500, roadSpacing = 200, roadWidth
   const sidewalk = (x,z,side=1,inset=11.5) => { const r=nearestRoad(x,z); return r.axis==='vertical'?{x:r.x+side*inset,z,axis:r.axis}:{x:inset?x:x,z:r.z+side*inset,axis:r.axis}; };
   const shoulder = (x,z,side=1,inset=9.3) => { const r=nearestRoad(x,z); return r.axis==='vertical'?{x:r.x+side*inset,z,axis:r.axis}:{x,z:r.z+side*inset,axis:r.axis}; };
   const parking = (x,z,side=1,slot=0,spacing=8) => { const r=nearestRoad(x,z), along=Math.round((r.axis==='vertical'?z:x)/spacing)*spacing+slot*spacing, curbToSpot=roadHalfWidth+10.5, p=r.axis==='vertical'?{x:r.x+side*curbToSpot,z:along}:{x:along,z:r.z+side*curbToSpot}; return {...p,axis:r.axis,side,slot,roadId:roadId(x,z),rotation:r.axis==='vertical'?(side>0?Math.PI/2:-Math.PI/2):(side>0?0:Math.PI)}; };
-  const roadNodes = () => { const nodes=[]; for(let x=-halfSize;x<=halfSize;x+=roadSpacing) for(let z=-halfSize;z<=halfSize;z+=roadSpacing) nodes.push({id:`n:${Math.round(x)}:${Math.round(z)}`,x,z,type:'intersection',region:regionAt(x,z)}); return nodes; };
-  return Object.freeze({citySize,halfSize,roadSpacing,roadWidth,roadSurfaceY,seed,groundY,groundNormal,landscapeHeight,terrainProfile,isRoadCorridor,roadOffset,regionAt,regionKey,cellBounds,inBounds,bridgeBuffer,nearestRoad,roadId,roadLane,sidewalk,shoulder,parking,roadNodes,hash});
+  const roadNodes = () => { const nodes=[]; for(const x of authoredRoadCoordinates) for(const z of authoredRoadCoordinates) nodes.push({id:`n:${Math.round(x)}:${Math.round(z)}`,x,z,type:'intersection',region:regionAt(x,z)}); return nodes; };
+  return Object.freeze({citySize,halfSize,roadSpacing,roadWidth,roadSurfaceY,roadCoordinates:Object.freeze([...authoredRoadCoordinates]),roadExtent:roadLimit,seed,groundY,groundNormal,landscapeHeight,terrainProfile,isRoadCorridor,roadOffset,regionAt,regionKey,cellBounds,inBounds,bridgeBuffer,nearestRoad,roadId,roadLane,sidewalk,shoulder,parking,roadNodes,hash});
 }
