@@ -100,6 +100,10 @@ test('residential city plan adds four houses with safe yard gates, paths, and so
     assert.ok(path, site.id + ' must have a walkable path from the house to the street');
     assert.equal(layout.isCityFenceBlocked(gate.x, gate.z, 0.5), false, site.id + ' gate must remain open');
     assert.equal(layout.isCityFenceBlocked(site.x, site.z - site.depth / 2 - site.yardMargin, 0.5), true, site.id + ' rear fence must be solid');
+    const garden = layout.CITY_YARD_GARDENS.find(item => item.siteId === site.id);
+    assert.ok(garden, site.id + ' must include planted garden beds');
+    assert.equal(layout.isCityResidentialObstacleBlocked(garden.x, garden.z, 0.25), true, site.id + ' raised garden bed must have collision');
+    assert.equal(layout.isCityResidentialObstacleBlocked(garden.x, garden.z, 0.25, 0.6), false, site.id + ' low garden bed must be jumpable');
   }
 });
 
