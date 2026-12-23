@@ -173,7 +173,8 @@ test('live runtime starts in populated City and crosses the bridge into World 2'
   expect(initial.vehicleVisible).toBe(true);
   expect(initial.clg.inside).toBe(true);
   expect(initial.clg.outside).toBe(false);
-  expect(initial.clg.shorelineRockCount).toBeGreaterThan(300);
+  // Low-power devices intentionally use 256 shoreline samples; the bridge opening removes a few rocks.
+  expect(initial.clg.shorelineRockCount).toBeGreaterThan(200);
   expect(initial.clg.flowerCount).toBeGreaterThan(0);
   expect(initial.clg.northLandingHeight).toBeGreaterThan(2.5);
   expect(initial.clg.beachHeight).toBeLessThan(initial.clg.northLandingHeight);
