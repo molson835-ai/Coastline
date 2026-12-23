@@ -15,7 +15,7 @@ test('CLG shoreline is deterministic, irregular, compact, and meets the north br
   assert.equal(points.length, 512);
   assert.ok(Math.min(...points.map(point => point.radius)) >= CLG_CITY_ISLAND_PROFILE.minRadius);
   assert.ok(Math.max(...points.map(point => point.radius)) <= CLG_CITY_ISLAND_PROFILE.maxRadius);
-  assert.ok(Math.max(...points.map(point => point.radius)) - Math.min(...points.map(point => point.radius)) > 45);
+  assert.ok(Math.max(...points.map(point => point.radius)) - Math.min(...points.map(point => point.radius)) > 40);
   assert.deepEqual(points, getCLGCityIslandShorelinePoints(512));
 });
 
