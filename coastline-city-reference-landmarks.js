@@ -134,8 +134,11 @@ export function createCityReferenceLandmarks({ THREE, scene, groundY }) {
     const root = groupAt('heart-flower-garden', -60, -60);
     const soil = mat(0x8a654e), pink = mat(0xf28fb5), yellow = mat(0xffd66e), green = mat(0x5f9e67);
     add(root, new THREE.BoxGeometry(30, .28, 26), soil, 0, .14, 0, 'heart-garden-soil');
-    const path = add(root, new THREE.BoxGeometry(32, .18, 28), mat(0xe8d8ba), 0, .02, 0, 'heart-garden-border');
-    path.position.y = .02;
+    const border = mat(0xe8d8ba);
+    add(root, new THREE.BoxGeometry(32, .18, 1.1), border, 0, .2, -13.5, 'heart-garden-border-north');
+    add(root, new THREE.BoxGeometry(32, .18, 1.1), border, 0, .2, 13.5, 'heart-garden-border-south');
+    add(root, new THREE.BoxGeometry(1.1, .18, 26), border, -15.5, .2, 0, 'heart-garden-border-west');
+    add(root, new THREE.BoxGeometry(1.1, .18, 26), border, 15.5, .2, 0, 'heart-garden-border-east');
     for (let i = 0; i < 48; i++) {
       const t = i / 47 * Math.PI * 2;
       const x = 8 * Math.pow(Math.sin(t), 3);
