@@ -670,7 +670,8 @@ test('city pruning keeps a compact functional district and removes dynamic weath
     environment: window.__coastlineTest.environmentState(),
     graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
-    performance: window.__coastlineTest.worldPerformanceState(),\n    lampRendering: window.__coastlineTest.lampInstancingState(),
+    performance: window.__coastlineTest.worldPerformanceState(),
+    lampRendering: window.__coastlineTest.lampInstancingState(),
     renderMetrics: window.__coastlineTest.performanceSnapshot(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
@@ -717,7 +718,8 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.performance.regionalRoadCount).toBe(1);
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.parkingLotCount).toBe(2);
-  expect(state.performance.streetLampCount).toBe(40);\n  expect(state.lampRendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 0 });
+  expect(state.performance.streetLampCount).toBe(40);
+  expect(state.lampRendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 0 });
   const lampDamage = await page.evaluate(() => {
     const api = window.__coastlineTest;
     const result = api.damageLamp(0, 15);
