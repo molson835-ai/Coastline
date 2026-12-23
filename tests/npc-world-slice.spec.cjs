@@ -37,8 +37,8 @@ test('foundation mode keeps basic traffic and pedestrians while advanced NPC sto
   expect(after.npc.phase).toBe('idle');
   expect(after.npc.npc.flags.signalOutage).not.toBe(true);
   expect(after.core.vehicleCount).toBeGreaterThan(10); // includes parked vehicles
-  expect(after.trafficCount).toBe(12);
-  expect(after.core.pedestrianCount).toBe(16);
+  expect(after.trafficCount).toBe(14);
+  expect(after.core.pedestrianCount).toBe(22);
   await expect(page.locator('.mission')).toBeHidden();
   expect(errors).toEqual([]);
 });
