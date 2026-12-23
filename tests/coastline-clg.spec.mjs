@@ -71,7 +71,7 @@ test('CLG is integrated into the live game, offline cache, and downloadable pack
   assert.match(serviceWorker, /coastline-static-v83/);
   assert.equal((serviceWorker.match(/'\.\/coastline-clg\.js'/g) || []).length, 2);
   assert.match(roads, /start: -500,[\s\S]*?width: 16/);
-  assert.match(bridges, /start: Object\.freeze\(\{ city: -500, island: 390 \}\)/);
+  assert.match(bridges, /start: Object\.freeze\(\{ city: -750, island: 390 \}\)/);
   assert.match(bridges, /width: 9\.5/);
   assert.match(transitions, /CITY_MAP_EDGE_Z=-750/);
 });
