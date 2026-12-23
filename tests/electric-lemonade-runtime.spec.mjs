@@ -100,11 +100,12 @@ test('cave mouth meets its portal-cut mountain shell and the dungeon provides a 
       doorZ: frame?.position.z ?? null,
       leafOpen: leaf?.userData?.coastlineDoorOpen === true,
       leafWidth: leaf?.geometry?.parameters?.width ?? null,
-      leafDepth: leaf?.geometry?.parameters?.options?.depth ?? null,
+      leafDepth: leaf?.geometry?.parameters?.depth ?? null,
       hingeRotation: leaf?.parent?.rotation?.y ?? null,
     };
   });
-  expect(exit).toEqual({ frame: true, leaf: true, sign: true, doorZ: 543.4, leafOpen: true, leafWidth: 3.6, leafDepth: .16, hingeRotation: Math.PI / 2 });
+  expect(exit).toMatchObject({ frame: true, leaf: true, sign: true, leafOpen: true, leafWidth: 3.6, leafDepth: .16, hingeRotation: Math.PI / 2 });
+  expect(exit.doorZ).toBeCloseTo(mouth.portalPlaneZ, 3);
   await exitCaveAutomatically(page);
   expect(await page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId)).toBe('waterfront');
 });
