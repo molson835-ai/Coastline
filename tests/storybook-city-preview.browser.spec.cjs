@@ -9,7 +9,7 @@ test('storybook city preview boots as a walkable mobile-ready 3D island', async 
   const state = await page.waitForFunction(() => {
     const api = window.__coastlineStorybookPreview;
     return api?.ready ? { buildings: api.buildings, objects: api.sceneObjects, start: api.playerState() } : null;
-  }, { timeout: 30000 }).then(handle => handle.jsonValue());
+  }, undefined, { timeout: 30000 }).then(handle => handle.jsonValue());
   expect(state.buildings).toBeGreaterThanOrEqual(9);
   expect(state.objects).toBeGreaterThan(100);
   expect(state.start.z).toBeLessThan(-140);
