@@ -9,6 +9,7 @@ import {
   getCityRoadRouteLength,
 } from '../coastline-city-road-network.js';
 import { DOUGLASSVILLE_LAYOUT } from '../douglassville-layout.js';
+import { CITY_RESIDENTIAL_SITES } from '../coastline-city-residential.js';
 
 test('the walkable city core uses a compact 120-unit street grid', () => {
   assert.deepEqual(CITY_ROAD_COORDINATES, [-240, -120, 0, 120, 240]);
@@ -43,6 +44,7 @@ test('the retained city buildings all have a street destination', () => {
     'Auto Works', 'Westside Customs', 'Coastal Performance', 'Harbor Hotel',
     'Sunset Diner', 'Arcade', 'Coastal General Hospital', 'Fire Station',
     'Harbor Police', 'Public Library', 'CITY HALL', 'MARINA MARKET',
+    ...CITY_RESIDENTIAL_SITES.map(site => site.name),
   ]) assert.ok(served.has(name), name + ' must be served by a city street');
 });
 
@@ -85,4 +87,52 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.doesNotMatch(game, /environmentWeather|rainParticles|createRainSystem/, 'dynamic weather and rain systems are absent');
   assert.match(layout, /landmarks:\s*\[\]/);
   assert.doesNotMatch(game, /parkGround|fieldLineMat/, 'the unserved field landmark outside the compact city must stay removed');
+});
+
+
+test('residential city plan adds two homes with safe yard gates, paths, and solid fence collision', async () => {
+  const layout = await import('../coastline-city-residential.js').catch(() => null);
+  assert.ok(layout, 'the residential city layout module must exist');
+  assert.equal(layout.CITY_RESIDENTIAL_SITES.length, 2);
+  assert.equal(layout.CITY_PRESERVED_PARKING_LOTS.length, 2);
+  for (const house of layout.CITY_RESIDENTIAL_SITES) {
+    for (const lot of layout.CITY_PRESERVED_PARKING_LOTS) {
+      assert.ok(Math.abs(house.x - lot.x) >= (house.width + lot.width) / 2 || Math.abs(house.z - lot.z) >= (house.depth + lot.depth) / 2, 'residential infill must preserve active parking lots');
+    }
+  }
+  assert.deepEqual(layout.validateCityResidentialLayout(), []);
+  for (const site of layout.CITY_RESIDENTIAL_SITES) {
+    const gate = layout.CITY_YARD_GATES.find(item => item.siteId === site.id);
+    const path = layout.CITY_YARD_PATHS.find(item => item.siteId === site.id);
+    assert.ok(gate, site.id + ' must have a visible, accessible yard gate');
+    assert.ok(path, site.id + ' must have a walkable path from the house to the street');
+    assert.equal(layout.isCityFenceBlocked(gate.x, gate.z, 0.5), false, site.id + ' gate must remain open');
+    assert.equal(layout.isCityFenceBlocked(site.x, site.z - site.depth / 2 - site.yardMargin, 0.5), true, site.id + ' rear fence must be solid');
+    const garden = layout.CITY_YARD_GARDENS.find(item => item.siteId === site.id);
+    assert.ok(garden, site.id + ' must include planted garden beds');
+    assert.equal(layout.isCityResidentialObstacleBlocked(garden.x, garden.z, 0.25), true, site.id + ' raised garden bed must have collision');
+    assert.equal(layout.isCityResidentialObstacleBlocked(garden.x, garden.z, 0.25, 0.6), false, site.id + ' low garden bed must be jumpable');
+  }
+});
+
+test('residential yards are integrated into the live Three.js city without changing world controls or transitions', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.match(game, /from '\.\/coastline-city-residential\.js'/);
+  assert.match(game, /for\(const site of CITY_RESIDENTIAL_SITES\)building\(/);
+  assert.match(game, /if\(h<21&&purpose!=='residential'\)/);
+  assert.match(game, /if\(purpose==='residential'\)\{const plaque=/);
+  assert.match(game, /else if\(purpose==='residential'\)\{\s*const porchFloor=/);
+  assert.match(game, /purpose==='residential'\?\.48:\.72/);
+  assert.match(game, /if\(purpose!=='residential'&&\(style==='retail'\|\|style==='heritage'\)\)/);
+  assert.match(game, /CITY_YARD_FENCE_SEGMENTS/);
+  assert.match(game, /CITY_YARD_GARDENS/);
+  assert.match(game, /CITY_YARD_PATHS/);
+  assert.match(game, /isCityResidentialObstacleBlocked\(x,z,r,player\.mode==='walk'\?player\.jumpHeight:0\)/);
+  assert.match(game, /function pedestrianBlocked\(x,z,r=\.45\)\{if\(window\.__coastlineWorld2Active\)return false;return isCityResidentialObstacleBlocked\(x,z,r\)\|\|pedestrians\.some/);
+  assert.match(game, /addCityResidentialDetails/);
+  const builder = readFileSync(new URL('../scripts/build-itch.mjs', import.meta.url), 'utf8');
+  const serviceWorker = readFileSync(new URL('../coastline-sw.js', import.meta.url), 'utf8');
+  assert.match(builder, /coastline-city-residential\.js/);
+  assert.match(serviceWorker, /coastline-city-residential\.js/);
+  assert.match(serviceWorker, /coastline-static-v83/);
 });
