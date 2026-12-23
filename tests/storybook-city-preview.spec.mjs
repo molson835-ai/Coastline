@@ -21,6 +21,12 @@ test('storybook city includes the bridge, plaza, civic destinations and varied s
   assert.match(page, /buildingBounds\.push/);
 });
 
+test('both city previews link to each other', () => {
+  const game = readFileSync(new URL('../game-v3.html', import.meta.url), 'utf8');
+  assert.ok(game.includes('id="storybookCityPreviewLink" href="./storybook-city-preview.html"'));
+  assert.ok(page.includes('id="currentCityLink" href="./game-v3.html"'));
+});
+
 test('storybook city supports keyboard and mobile touch exploration with collision bounds', () => {
   assert.match(page, /addEventListener\('keydown'/);
   assert.match(page, /#controls button/);
