@@ -116,6 +116,10 @@ export function createCherryCompanionView({ THREE, avatar, companion, documentRe
   let mood = 'happy';
   let moodUntil = 0;
   let lastPaintKey = '';
+  let activity = 'nearby';
+  let wanderTarget = { x: 0.82, z: -1.1 };
+  let nextWanderAt = 0;
+  let playerMoving = false;
   paintCherry(canvas, mood);
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;
