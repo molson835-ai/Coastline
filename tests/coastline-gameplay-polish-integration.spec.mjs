@@ -42,3 +42,11 @@ test('new gameplay modules are included in offline and downloadable builds', asy
     assert.ok(build.includes("'" + file + "'"), file + ' must be packaged');
   }
 });
+
+test('every vehicle placement path uses the shared terrain and wheel support function', async () => {
+  const game = await read('game-v3.html');
+  assert.match(game, /g\\.position\\.set\\(x,vehicleGroundY\\(x,z,'car'\\),z\\)/);
+  assert.doesNotMatch(game, /v\\.g\\.position\\.set\\(v\\.x,groundY\\(/);
+  assert.doesNotMatch(game, /v\\.g\\.position\\.set\\(x,groundY\\(/);
+  assert.match(game, /road\\.withinVertical&&road\\.withinHorizontal/);
+});
