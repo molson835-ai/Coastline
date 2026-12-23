@@ -55,8 +55,8 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
   const angle = distance < 1e-8 ? -Math.PI / 2 : Math.atan2(dz, dx);
   const shorelineRadius = clgCityIslandRadiusAtAngle(angle);
   const edgeDistance = shorelineRadius - distance;
-  const isLand = edgeDistance >= 0;
-  const coast = smoothstep(0, CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth, edgeDistance);
+  const isLand = edgeDistance >= -CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth;
+  const coast = smoothstep(-CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth, 0, edgeDistance);
 
   // Keep the compact urban core level; hills rise in the outer green belt and
   // form distinct silhouettes without burying roads, buildings or entrances.
@@ -78,7 +78,7 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
   const sand = [0.66, 0.52, 0.32];
   const grass = [0.28, 0.49, 0.31];
   const hillGreen = [0.22, 0.40, 0.27];
-  const beachBlend = smoothstep(0, 34, edgeDistance);
+  const beachBlend = smoothstep(-CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth, 30, edgeDistance);
   const hillBlend = clamp(hills / 12, 0, 0.65) * (1 - urbanDamp);
   const inland = grass.map((channel, i) => channel + (hillGreen[i] - channel) * hillBlend);
   const color = sand.map((channel, i) => channel + (inland[i] - channel) * beachBlend);
