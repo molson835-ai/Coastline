@@ -30,11 +30,11 @@ test('the only long city road is the clearly purposeful residential-island bridg
   assert.equal(CITY_BRIDGE_APPROACH.kind, 'bridge-approach');
   assert.equal(CITY_BRIDGE_APPROACH.axis, 'north-south');
   assert.equal(CITY_BRIDGE_APPROACH.coordinate, 0);
-  assert.equal(CITY_BRIDGE_APPROACH.start, -500);
+  assert.equal(CITY_BRIDGE_APPROACH.start, -750);
   assert.equal(CITY_BRIDGE_APPROACH.end, -240);
   assert.deepEqual(CITY_BRIDGE_APPROACH.destinations, ['Residential Island']);
   assert.equal(CITY_BRIDGE_APPROACH.width, 16);
-  assert.equal(getCityRoadRouteLength(CITY_BRIDGE_APPROACH), 260);
+  assert.equal(getCityRoadRouteLength(CITY_BRIDGE_APPROACH), 510);
   assert.equal(CITY_ROAD_PURPOSES.filter(route => getCityRoadRouteLength(route) > 480).length, 0);
 });
 
