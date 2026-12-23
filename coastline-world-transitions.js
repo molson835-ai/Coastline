@@ -469,7 +469,9 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
     // against the left wall so the full walking corridor stays unobstructed.
     const exitDoorway=new THREE.Group();
     exitDoorway.name='coastline-electric-dungeon-exit-doorway';
-    exitDoorway.position.set(520,floorY,543.4);
+    const cavePortalPlaneZ=Number.isFinite(window.__coastlineRegionRoot?.userData?.coastlineCavePortalPlaneZ)?window.__coastlineRegionRoot.userData.coastlineCavePortalPlaneZ:543.58;
+    window.__coastlineElectricDungeonPortalPlaneZ=cavePortalPlaneZ;
+    exitDoorway.position.set(520,floorY,cavePortalPlaneZ);
     const exitFrameMat=new THREE.MeshStandardMaterial({color:0x6d9f8d,emissive:0x164b3e,emissiveIntensity:.48,roughness:.72});
     const exitLeafMat=new THREE.MeshStandardMaterial({color:0x79563a,roughness:.9});
     const exitTrimMat=new THREE.MeshStandardMaterial({color:0xb4d8a0,emissive:0x376c4c,emissiveIntensity:.5,roughness:.6});
