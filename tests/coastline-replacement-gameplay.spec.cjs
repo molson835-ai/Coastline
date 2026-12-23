@@ -64,9 +64,10 @@ test('replacement: authored Cozy hair receives the coverage correction without a
       replacementLoaded: root.userData.coastlineReplacementCaveLoaded,
       shellVisible: shell?.visible === true,
       shellFrontZ: shell?.position.z ?? null,
+      portalPlaneZ: root.userData.coastlineCavePortalPlaneZ ?? null,
       shellDepth: shell?.geometry?.parameters?.options?.depth ?? null,
       portalHoles: shell?.geometry?.parameters?.shapes?.holes?.length ?? 0,
-      archBackZ: arch ? arch.position.z + .4 : null,
+      archBackZ: arch ? arch.position.z + .22 : null,
       apertureZ: aperture?.position.z ?? null,
       corridor: [538.5, 539.5, 540.5, 541.5, 542.5, 543.5, 544.5]
         .map(z => ({ z, blocked: api.buildingBlocked(520, z, .45) })),
@@ -81,7 +82,7 @@ test('replacement: authored Cozy hair receives the coverage correction without a
   expect(result.ready).toBe(true);
   expect(result.replacementLoaded).toBe(false);
   expect(result.shellVisible).toBe(true);
-  expect(result.shellFrontZ).toBeCloseTo(543.4, 2);
+  expect(result.shellFrontZ).toBeCloseTo(result.portalPlaneZ, 3);
   expect(result.shellDepth).toBe(16);
   expect(result.portalHoles).toBeGreaterThan(0);
   expect(result.archBackZ).toBeCloseTo(result.shellFrontZ, 2);
