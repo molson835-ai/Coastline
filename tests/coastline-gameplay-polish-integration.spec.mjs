@@ -28,6 +28,12 @@ test('pedestrians use pre-impact evasions, varied knockback and meaningful desti
   assert.match(game, /residentDestinations=buildings/);
 });
 
+test('city population rises modestly without changing island budgets', async () => {
+  const regions = await read('coastline-island-regions.js');
+  assert.match(regions, /city: Object\.freeze\(\{ traffic: 14, pedestrians: 22 \}\)/);
+  assert.match(regions, /port: COASTLINE_ISLAND_REGIONS\[3\]\.population/);
+});
+
 test('new gameplay modules are included in offline and downloadable builds', async () => {
   const sw = await read('coastline-sw.js');
   const build = await read('scripts/build-itch.mjs');
