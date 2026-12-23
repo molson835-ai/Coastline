@@ -391,7 +391,8 @@ test('City boundary scenery, bridge grounding, and functional small Homey lamps 
   });
   expect(city.boundary.present).toBe(true);
   expect(city.boundary.rocks).toBe(true);
-  expect(city.boundary.scrub).toBe(true);
+  expect(city.boundary.scrub).toBe(false, 'legacy square-edge scrub is intentionally removed');
+  expect(city.boundary.clg).toBe(true, 'the CLG shoreline dressing replaces the legacy scrub course');
   expect(city.edgeBlocked).toBe(true);
   expect(city.bridgeCorridorClear).toBe(true);
   expect(city.start).not.toBeNull();
