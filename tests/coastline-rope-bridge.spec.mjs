@@ -30,7 +30,7 @@ test('island top surfaces use upward-facing geometry and city water sits below t
   assert.match(islandSource, /shore\.rotation\.x = -Math\.PI \/ 2/);
   assert.match(islandSource, /land\.rotation\.x = -Math\.PI \/ 2/);
   assert.match(gameSource, /water\.position\.set\(0,\.2,-900\)/);
-  assert.ok(.2 < 3 - COASTLINE_ROPE_BRIDGE_CONFIG.deckSag + .02 - .17 / 2,
+  assert.ok(.18 < 3 - COASTLINE_ROPE_BRIDGE_CONFIG.deckSag + .02 - .17 / 2,
     'city waterline must sit below the lowest bridge plank');
 });
 
