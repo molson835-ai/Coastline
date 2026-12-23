@@ -11,7 +11,7 @@ test('bridge traversal contracts describe every visible transition span', () => 
   assert.deepEqual(COASTLINE_BRIDGE_SPANS.map(span => span.id), [
     'city-island', 'island-waterfront', 'waterfront-port',
   ]);
-  assert.ok(COASTLINE_BRIDGE_SPANS.every(span => span.width === 5.2));
+  assert.ok(COASTLINE_BRIDGE_SPANS.every(span => span.width === 9.5));
 });
 
 test('bridge spans return stable longitudinal and lateral coordinates', () => {
