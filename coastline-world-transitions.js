@@ -23,7 +23,7 @@ const disposeRoot = root => root?.traverse(object => {
 });
 
 export const COASTLINE_ROPE_BRIDGE_CONFIG = Object.freeze({
-  deckWidth: 5.2,
+  deckWidth: 9.5,
   plankCountPer100Units: 40,
   plankGap: 0.16,
   postSpacing: 4.5,
@@ -214,7 +214,7 @@ function createRoundedSquareShape(THREE, halfExtent=110, cornerRadius=20) { cons
 export function createCoastlineWorldTransitions({ THREE, scene, roots, player, vehicles, avatar, groundY, gradientMap = null }) {
   const ISLAND_CENTER=Object.freeze({x:500,z:500}), ISLAND_BOUNDS=Object.freeze({minX:390,maxX:610,minZ:390,maxZ:610,width:220,depth:220}), BRIDGE_LENGTH=100;
   const ISLAND_BRIDGE_START_Z=ISLAND_BOUNDS.minZ, ISLAND_BRIDGE_END_Z=ISLAND_BRIDGE_START_Z-BRIDGE_LENGTH;
-  const CITY_MAP_EDGE_Z=-750, CITY_BRIDGE_START_Z=CITY_MAP_EDGE_Z, CITY_BRIDGE_END_Z=CITY_BRIDGE_START_Z-BRIDGE_LENGTH;
+  const CITY_MAP_EDGE_Z=-500, CITY_BRIDGE_START_Z=CITY_MAP_EDGE_Z, CITY_BRIDGE_END_Z=CITY_BRIDGE_START_Z-BRIDGE_LENGTH;
   const islandGroundY=()=>finiteOr(groundY(ISLAND_CENTER.x,ISLAND_CENTER.z))+(window.__coastlineWorld2Active?0:COASTLINE_ISLAND_ELEVATION);
   const ISLAND_START=Object.freeze({x:500,y:islandGroundY(500,420),z:420,rotationY:Math.PI}), ISLAND_APPROACH=Object.freeze({x:500,z:ISLAND_BRIDGE_END_Z+5,rotationY:Math.PI}), CITY_APPROACH=Object.freeze({x:0,z:CITY_BRIDGE_END_Z-5,rotationY:Math.PI});
   const ISLAND_BRIDGE_DESTINATION=Object.freeze({x:500,y:islandGroundY(500,ISLAND_BRIDGE_END_Z),z:ISLAND_BRIDGE_END_Z,rotationY:0}), CITY_BRIDGE_DESTINATION=Object.freeze({x:0,y:finiteOr(groundY(0,CITY_BRIDGE_END_Z)),z:CITY_BRIDGE_END_Z,rotationY:0});
@@ -229,7 +229,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
   };
   window.__coastlineBridgeGroundY=bridgeGroundY;
   // Match vehicle collision to the visible rope rails on each active bridge span.
-  // The collision radius keeps the full vehicle envelope inside the 5.2-unit deck;
+  // The collision radius keeps the full vehicle envelope inside the widened 9.5-unit deck;
   // landings are intentionally excluded so transitions remain approachable.
   window.__coastlineBridgeSideBlocked=(x,z,radius=0)=>{
     const id=window.__coastlineActiveWorldId;
@@ -277,7 +277,7 @@ export function createCoastlineWorldTransitions({ THREE, scene, roots, player, v
         {x:714,z:v,edge:'east'}
       );
     }
-    const courseFiltered=coursePoints.filter(p=>!(p.edge==='north'&&Math.abs(p.x)<4.5));
+    const courseFiltered=coursePoints.filter(p=>!(p.edge==='north'&&Math.abs(p.x)<6.5));
     const course=new THREE.InstancedMesh(rockGeo,rockMat,courseFiltered.length);
     course.name='coastline-city-map-edge-continuous-rock-course';
     courseFiltered.forEach((p,i)=>{
