@@ -385,7 +385,7 @@ test('City boundary scenery, bridge grounding, and functional small Homey lamps 
       start: api.bridgeSurfaceY(0, -750),
       middle: api.bridgeSurfaceY(0, -800),
       end: api.bridgeSurfaceY(0, -850),
-      edgeBlocked: window.__coastlineTest.buildingBlocked(709.6, 300, .5),
+      edgeBlocked: window.__coastlineTest.buildingBlocked(820, 300, .5),
       bridgeCorridorClear: !window.__coastlineTest.buildingBlocked(0, -709, .5),
     };
   });
