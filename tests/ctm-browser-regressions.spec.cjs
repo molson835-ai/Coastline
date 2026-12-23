@@ -465,6 +465,7 @@ test('walking across the physical bridge automatically hands off through CTM wit
     window.__coastlineTest.setWalkPosition(500, 300, Math.PI);
     window.__coastlineTransitionTest.updatePrompt();
   });
+  const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   expect(await page.evaluate(() => window.__coastlineTransitionTest.bridgePromptVisible())).toBe(false);
 });
@@ -743,6 +744,7 @@ test('on-foot bridge crossings follow movement and preserve on-foot mode', async
     window.__coastlineTest.setWalkPosition(500, gateZ - 3, 0);
     ctm.updatePrompt();
   });
+  const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(state.mode).toBe('walk');
@@ -814,6 +816,7 @@ test('on-foot bridge return keeps the player on foot and never reattaches a stal
     test.setWalkPosition(500, gateZ - 3, 0);
     api.updatePrompt();
   });
+  const transitionDiagnostics = await page.evaluate(() => ({ trigger: window.__coastlineTransitionTest.autoTriggerState(), status: window.__coastlineTransitionTest.status(), player: window.__coastlineTransitionTest.playerState() }));
   await expect.poll(() => page.evaluate(() => window.__coastlineTransitionTest.status().activeWorldId), { timeout: 5000 }).toBe('city');
   const state = await page.evaluate(() => window.__coastlineTransitionTest.playerState());
   expect(state.mode).toBe('walk');
