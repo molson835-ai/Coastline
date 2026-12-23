@@ -4,8 +4,8 @@ import { COASTLINE_ROPE_BRIDGE_CONFIG, coastlineRopeBridgeDeckY } from '../coast
 import { COASTLINE_ISLAND_ELEVATION, COASTLINE_ISLAND_WATER_DROP } from '../coastline-island-regions.js';
 
 test('CTM bridges are configured as narrow single-lane rope bridges', () => {
-  assert.equal(COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth, 5.2);
-  assert.ok(COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth < 6);
+  assert.equal(COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth, 9.5);
+  assert.ok(COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth > 9 && COASTLINE_ROPE_BRIDGE_CONFIG.deckWidth < 10);
   assert.equal(COASTLINE_ROPE_BRIDGE_CONFIG.plankCountPer100Units, 40);
   assert.ok(COASTLINE_ROPE_BRIDGE_CONFIG.plankGap > 0);
   assert.ok(COASTLINE_ROPE_BRIDGE_CONFIG.ropeRadius > 0);
@@ -65,7 +65,7 @@ test('City boundary scenery leaves the north bridge corridor open and vehicle gr
   assert.match(transitions, /window\.__coastlineBridgeGroundY=bridgeGroundY/);
   assert.match(game, /function vehicleGroundY\(x,z,kind=null\)/);
   assert.match(game, /vehicleGroundY\(v\.x,v\.z,kind\)/);
-  assert.ok(game.includes('Math.abs(x)+r>=710||Math.abs(z)+r>=710'));
+  assert.ok(game.includes('!isCLGCityIslandLand(x,z,r)'));
 });
 
 test('bridge edge contact clamps only the lateral coordinate and preserves forward progress', async () => {
