@@ -15,7 +15,7 @@ test('city ground queries sample the same triangulated surface used for renderin
 test('road crossings have a single raised asphalt cap above overlapping road strips', async () => {
   const game = await read('game-v3.html');
   assert.match(game, /coastline-city-intersection-pad/);
-  assert.match(game, /intersectionPad\.position\.set\(x,3\.055,z\)/);
+  assert.match(game, /intersectionPadDummy\.position\.set\(x,3\.055,z\)/);\n  assert.match(game, /new THREE\.InstancedMesh\(intersectionPadGeo,roadMat/);
   assert.match(game, /intersectionPadGeo=new THREE\.BoxGeometry\(1,\.18,1\)/);
 });
 
