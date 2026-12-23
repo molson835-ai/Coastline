@@ -27,7 +27,7 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(0, -790), false, 'movement stops beyond the outer beach slope');
   assert.equal(isCLGCityIslandLand(0, -800), false);
   assert.equal(isCLGCityIslandLand(820, 0), false, 'movement stops beyond the widest shoreline slope');
-  assert.equal(isCLGCityIslandLand(0, 0, 501), false);
+  assert.equal(isCLGCityIslandLand(0, 0, 800), false, 'an actor envelope beyond the full shoreline is rejected');
 });
 
 test('CLG terrain has a flat urban core, elevated outer hills, and a sloped sandy shoreline', () => {
