@@ -161,7 +161,7 @@ export function createCityReferenceLandmarks({ THREE, scene, groundY }) {
     add(root, new THREE.CircleGeometry(5.2, 16), cave, 0, 5.2, 20.2, 'waterfall-cave-mouth');
     add(root, new THREE.TorusGeometry(5.5, .85, 7, 18), rockLight, 0, 5.2, 20, 'waterfall-cave-rock-arch');
     for (let i = 0; i < 9; i++) {
-      const step = add(root, new THREE.BoxGeometry(5.5, .2, 10.5), mat(0xb9a58a), 0, .12 + i * .03, -92 + i * 10.5, 'waterfall-stone-path');
+      const step = add(root, new THREE.BoxGeometry(5.5, .2, 10.5), mat(0xb9a58a), 0, .12 + i * .03, -96 + i * 10.5, 'waterfall-stone-path');
       step.rotation.y = (i % 2 ? .04 : -.04);
     }
   }
