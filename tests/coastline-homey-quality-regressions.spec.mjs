@@ -79,12 +79,16 @@ test('cave has a mountain silhouette and the dock boardwalk clears its approach'
   assert.ok((500 + 92 - 5) > (500 + 45 + 15 + 11.5 + 2), 'boardwalk starts beyond the cave mountain');
 });
 
-test('City map-edge collision has a continuous visible rock course with a deck-width north bridge gap', async () => {
+test('CLG replaces the oversized square City edge with a compact sculpted island shoreline', async () => {
   const world = await read('coastline-world-transitions.js');
-  assert.match(world, /coastline-city-map-edge-continuous-rock-course/);
-  assert.match(world, /for\(let v=-714;v<=714;v\+=2\.3\)/);
-  assert.match(world, /p\.edge==='north'&&Math\.abs\(p\.x\)<4\.5/);
-  assert.match(world, /collision limit sits around \+\/-710/);
+  const game = await read('game-v3.html');
+  const clg = await read('coastline-clg.js');
+  assert.match(world, /coastlineCLGShorelineDressing/);
+  assert.match(game, /coastline-clg-city-shoreline-rocks/);
+  assert.match(game, /coastline-clg-city-island-ocean/);
+  assert.match(game, /isCLGCityIslandLand\(x,z,r\)/);
+  assert.match(clg, /nominalRadius: 500/);
+  assert.match(clg, /shorelineSlopeWidth: 38/);
 });
 
 test('outdoor parked cars belong to the active root and hidden-world vehicles are filtered', async () => {
