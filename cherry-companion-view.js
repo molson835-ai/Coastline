@@ -15,6 +15,10 @@ export function getCherryFollowOffset(heading, distance = 1.4, side = 0.8) {
 
 export function buildCherryReply({ text = '', profile = {}, journal = [], goals = [], mood = 'happy' } = {}) {
   const question = String(text).trim().toLowerCase();
+  if (/how do you feel|how are you|your mood|feeling right now/.test(question)) {
+    const feelings = { happy: 'I feel bright and bouncy! I’m glad we get to explore together.', curious: 'My curiosity is doing little somersaults. I wonder what is around the next corner.', surprised: 'Oh! That gave me a tiny jolt. I love when Coastline surprises us.', proud: 'I feel proud of what we found together. I’m saving this moment in my little heart.', thoughtful: 'I’m feeling thoughtful. There are so many little stories tucked around this coast.' };
+    return feelings[mood] || feelings.happy;
+  }
   if (/^(hi|hello|hey|hiya|good morning|good evening)\b/.test(question)) {
     return 'Hi! I’m Cherry. I’m so happy you’re here. Where shall we wander today?';
   }
@@ -36,7 +40,8 @@ export function buildCherryReply({ text = '', profile = {}, journal = [], goals 
     if (nextGoal?.text) return 'I have a little idea: ' + nextGoal.text;
     return 'I’m still looking for my next little mystery. Maybe we should wander somewhere we haven’t visited yet?';
   }
-  if (/come here|follow me|where are you/.test(question)) return 'I’m right beside you! Let’s go together!';\n  if (/who are you|your name|what are you/.test(question)) {
+  if (/come here|follow me|where are you/.test(question)) return 'I’m right beside you! Let’s go together!';
+  if (/who are you|your name|what are you/.test(question)) {
     return 'I’m Cherry! I’m Coastline’s little resident explorer. I keep a journal, collect curiosities, and love finding places with stories.';
   }
   return 'That’s an interesting thought! I’m still learning how to talk about everything. I can tell you about my interests, my journal, or what I hope we explore next.';
