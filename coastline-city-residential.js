@@ -2,7 +2,7 @@ import { CITY_ROAD_PURPOSES, CITY_ROAD_COORDINATES } from './coastline-city-road
 
 export const CITY_RESIDENTIAL_SITES = Object.freeze([
   { id: 'bayview-cottage', name: 'Bayview Cottage', x: -180, z: -180, width: 36, depth: 32, height: 10, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 0 },
-  { id: 'seabreeze-home', name: 'Seabreeze Home', x: 180, z: -60, width: 34, depth: 30, height: 9, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 3 },
+  { id: 'seabreeze-home', name: 'Seabreeze Home', x: 180, z: -60, width: 34, depth: 30, height: 9, yardMargin: 8, drivewayWidth: 8.5, colorIndex: 2 },
 ].map(site => Object.freeze(site)));
 
 export const CITY_PRESERVED_PARKING_LOTS = Object.freeze([
