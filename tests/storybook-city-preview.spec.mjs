@@ -41,3 +41,16 @@ test('storybook city supports keyboard and mobile touch exploration with collisi
   assert.match(page, /window\.__coastlineStorybookPreview/);
   assert.match(page, /maximum-scale=1/);
 });
+
+test('storybook camera starts behind the explorer and follows the direction of travel', () => {
+  assert.match(page, /camera\.position\.set\(player\.x-Math\.sin\(player\.heading\)\*22,9,player\.z-Math\.cos\(player\.heading\)\*22\)/);
+  assert.match(page, /camera\.lookAt\(target\)/);
+  assert.match(page, /camera\.position\.lerp\(desired/);
+});
+
+test('storybook touch controls retain pointer ownership until release or cancellation', () => {
+  assert.match(page, /setPointerCapture\?\.\(e\.pointerId\)/);
+  assert.match(page, /pointercancel/);
+  assert.doesNotMatch(page, /pointerleave',up/);
+  assert.match(page, /addEventListener\('blur'/);
+});
