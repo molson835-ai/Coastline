@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 // Regional layout inspired by Douglassville / Amity Township, Pennsylvania.
 // Coordinates are a playable, scaled interpretation—not a survey-grade replica.
 // Roads and landmarks reference the local pattern: US 422 / Benjamin Franklin Hwy,
