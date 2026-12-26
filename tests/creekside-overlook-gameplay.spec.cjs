@@ -95,12 +95,13 @@ test('game opens on foot in the city grid beside the parked starter car', async 
   const start = await page.evaluate(() => {
     const api = window.__coastlineTest;
     const state = api.advanceTestFrame(1 / 60, 1).state;
-    const car = api.parkedCarPositions().find(vehicle => Math.hypot(vehicle.x - state.x, vehicle.z - state.z) < 60);
+    const car = api.parkedCarPositions().find(vehicle => Math.hypot(vehicle.x - state.x, vehicle.z - state.z) < 20);
     return { state, region: api.audioState().region, car };
   });
   expect(start.state.mode).toBe('walk');
   expect(start.region).toBe('city');
   expect(start.car).toBeTruthy();
+  expect(start.car.onRoad).toBe(false);
   expect(start.state.vehicleSpeed).toBeNull();
   expect(Math.hypot(start.state.x + 132, start.state.z)).toBeLessThan(20);
 });
