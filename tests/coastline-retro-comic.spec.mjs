@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -31,6 +34,8 @@ const THREE = {
   SRGBColorSpace: 'srgb',
   NearestMipmapNearestFilter: 'nearest-mipmap-nearest',
   NearestMipmapLinearFilter: 'nearest-mipmap-linear',
+  LinearFilter: 'linear',
+  LinearMipmapLinearFilter: 'linear-mipmap-linear',
 };
 
 test('retro-comic palette is a frozen set of readable Coastline color tokens', () => {
@@ -67,15 +72,15 @@ test('toon material forwards shared ramp and surface texture without taking owne
   assert.equal(map.marker, 'caller-owned-texture');
 });
 
-test('retro-comic surface textures use deterministic four-pixel blocks and nearest sampling', () => {
+test('terrain texture blends block colors while asphalt keeps crisp comic sampling', () => {
   const texture = createRetroComicSurfaceTexture(THREE, { kind: 'terrain', size: 8, blockSize: 4 });
   const pixel = (x, y) => Array.from(texture.image.data.slice((y * 8 + x) * 4, (y * 8 + x) * 4 + 4));
   assert.equal(texture.image.width, 8);
   assert.equal(texture.image.height, 8);
   assert.deepEqual(pixel(0, 0), pixel(3, 3));
   assert.notDeepEqual(pixel(0, 0), pixel(4, 0));
-  assert.equal(texture.magFilter, THREE.NearestFilter);
-  assert.equal(texture.minFilter, THREE.NearestMipmapLinearFilter);
+  assert.equal(texture.magFilter, THREE.LinearFilter);
+  assert.equal(texture.minFilter, THREE.LinearMipmapLinearFilter);
   assert.equal(texture.generateMipmaps, true);
   assert.equal(texture.colorSpace, THREE.SRGBColorSpace);
   assert.equal(texture.wrapS, THREE.RepeatWrapping);
@@ -83,4 +88,7 @@ test('retro-comic surface textures use deterministic four-pixel blocks and neare
   assert.equal(texture.userData.coastlinePixelBlockSize, 4);
   assert.equal(texture.repeat.x, 32);
   assert.equal(texture.repeat.y, 32);
+  const asphalt = createRetroComicSurfaceTexture(THREE, { kind: 'asphalt', size: 8, blockSize: 4 });
+  assert.equal(asphalt.magFilter, THREE.NearestFilter);
+  assert.equal(asphalt.minFilter, THREE.NearestMipmapLinearFilter);
 });
