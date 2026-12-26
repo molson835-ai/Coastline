@@ -83,7 +83,7 @@ test('legacy Creekside Radio save migrates without losing its Field Note', async
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
 
-test('game starts on foot in compact coast beside the parked starter car', async ({ page }) => {
+test('game opens on foot in the city grid beside the parked starter car', async ({ page }) => {
   await page.goto('/game-v3.html?beta=creekside-start', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
   await expect(page.locator('#explorationSignal')).toBeVisible({ timeout: 10000 });
@@ -95,14 +95,15 @@ test('game starts on foot in compact coast beside the parked starter car', async
   const start = await page.evaluate(() => {
     const api = window.__coastlineTest;
     const state = api.advanceTestFrame(1 / 60, 1).state;
-    const car = api.parkedCarPositions().find(vehicle => Math.hypot(vehicle.x - state.x, vehicle.z - state.z) < 60);
+    const car = api.parkedCarPositions().find(vehicle => Math.hypot(vehicle.x - state.x, vehicle.z - state.z) < 20);
     return { state, region: api.audioState().region, car };
   });
   expect(start.state.mode).toBe('walk');
   expect(start.region).toBe('city');
   expect(start.car).toBeTruthy();
+  expect(start.car.onRoad).toBe(false);
   expect(start.state.vehicleSpeed).toBeNull();
-  expect(Math.hypot(start.state.x + 252, start.state.z)).toBeLessThan(20);
+  expect(Math.hypot(start.state.x + 132, start.state.z)).toBeLessThan(20);
 });
 
 test('Missing Mile Marker is a complete three-stage countryside mystery', async ({ page }) => {
