@@ -385,13 +385,14 @@ test('City boundary scenery, bridge grounding, and functional small Homey lamps 
       start: api.bridgeSurfaceY(0, -750),
       middle: api.bridgeSurfaceY(0, -800),
       end: api.bridgeSurfaceY(0, -850),
-      edgeBlocked: window.__coastlineTest.buildingBlocked(709.6, 300, .5),
+      edgeBlocked: window.__coastlineTest.buildingBlocked(820, 300, .5),
       bridgeCorridorClear: !window.__coastlineTest.buildingBlocked(0, -709, .5),
     };
   });
   expect(city.boundary.present).toBe(true);
   expect(city.boundary.rocks).toBe(true);
-  expect(city.boundary.scrub).toBe(true);
+  expect(city.boundary.scrub).toBe(false, 'legacy square-edge scrub is intentionally removed');
+  expect(city.boundary.clg).toBe(true, 'the CLG shoreline dressing replaces the legacy scrub course');
   expect(city.edgeBlocked).toBe(true);
   expect(city.bridgeCorridorClear).toBe(true);
   expect(city.start).not.toBeNull();
@@ -664,12 +665,13 @@ test('Homey CTM destination headings persist through walking frames and vehicle 
 test('city pruning keeps a compact functional district and removes dynamic weather', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => window.__coastlineTest.setWalkPosition(0, 0, 0));
-  await page.waitForFunction(() => window.__coastlineTest.buildingState().renderVisible === 12, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__coastlineTest.buildingState().renderVisible === 14, null, { timeout: 10000 });
   const state = await page.evaluate(() => ({
     environment: window.__coastlineTest.environmentState(),
     graphics: window.__coastlineTest.graphicsState(),
     roads: window.__coastlineTest.roadBoundaryState(),
     performance: window.__coastlineTest.worldPerformanceState(),
+    lampRendering: window.__coastlineTest.lampInstancingState(),
     renderMetrics: window.__coastlineTest.performanceSnapshot(),
     buildings: window.__coastlineTest.buildingState(),
     buildingRoster: window.__coastlineTest.buildingRoster(),
@@ -707,16 +709,26 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.rideables.every(vehicle => Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 260)).toBe(true);
   expect(state.traffic.length).toBeGreaterThan(0);
   expect(state.traffic.every(vehicle => vehicle.onRoad && Math.max(Math.abs(vehicle.x), Math.abs(vehicle.z)) <= 245)).toBe(true);
-  expect(state.buildings.count).toBe(12);
-  expect(state.buildings.renderVisible).toBe(12);
+  expect(state.buildings.count).toBe(14);
+  expect(state.buildings.renderVisible).toBe(14);
   expect(state.buildings.meshCount).toBeGreaterThan(100);
-  expect(state.performance.buildingCount).toBe(12);
+  expect(state.performance.buildingCount).toBe(14);
   expect(state.performance.rowhomeCount).toBe(0);
   expect(state.performance.roadSegmentCount).toBe(11);
   expect(state.performance.regionalRoadCount).toBe(1);
   expect(state.performance.roadNodeCount).toBe(25);
   expect(state.performance.parkingLotCount).toBe(2);
   expect(state.performance.streetLampCount).toBe(40);
+  expect(state.lampRendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 0 });
+  const lampDamage = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    const result = api.damageLamp(0, 15);
+    return { result, rendering: api.lampInstancingState(), damaged: api.damageState().damagedWorldObjects };
+  });
+  expect(lampDamage.result).toMatchObject({ kind: 'lamp', broken: false });
+  expect(lampDamage.rendering).toMatchObject({ count: 40, instanceCount: 40, renderMeshes: 2, damaged: 1 });
+  expect(lampDamage.damaged).toHaveLength(1);
+
   expect(state.performance.treeCount).toBeGreaterThan(60);
   expect(state.performance.treeCount).toBeLessThan(140);
   expect(state.performance.treeMeshCount).toBeLessThan(420);
@@ -731,6 +743,7 @@ test('city pruning keeps a compact functional district and removes dynamic weath
   expect(state.buildingNames).toContain('Coastal Performance');
   expect(state.buildingNames).toContain('CITY HALL');
   expect(state.buildingNames).toContain('MARINA MARKET');
+  expect(state.buildingRoster.filter(building => building.purpose === 'residential').map(building => building.name).sort()).toEqual(['Bayview Cottage', 'Seabreeze Home']);
   expect(state.buildingNames).not.toContain('WHITE HORSE INN');
   expect(state.buildingNames).not.toContain('MORLATTON STONE HOUSE');
   expect(state.buildingRoster.every(building => typeof building.purpose === 'string' && building.purpose.length > 0)).toBe(true);
@@ -878,4 +891,27 @@ test('player can exit a vehicle on the city-side bridge deck outside ordinary ci
   expect(state.bridgeY).not.toBeNull();
   expect(Math.abs(state.x)).toBeLessThan(2);
   expect(state.z).toBeLessThan(-700);
+});
+
+
+test('residential city homes keep driveway gates and walks open while fences and raised gardens block movement', async ({ page }) => {
+  await openGame(page);
+  const state = await page.evaluate(() => {
+    const api = window.__coastlineTest;
+    const houses = api.buildingRoster().filter(building => building.purpose === 'residential');
+    return {
+      houses: houses.map(building => building.name).sort(),
+      gates: [api.buildingBlocked(-180, -156, 0.5), api.buildingBlocked(180, -37, 0.5)],
+      rearFences: [api.buildingBlocked(-180, -204, 0.5), api.buildingBlocked(180, -83, 0.5)],
+      gardenBeds: [api.buildingBlocked(-202, -181, 0.25), api.buildingBlocked(159, -61, 0.25)],
+      frontWalks: [api.buildingBlocked(-180, -140, 0.5), api.buildingBlocked(180, -20, 0.5)],
+      parkingLotCount: api.worldPerformanceState().parkingLotCount,
+    };
+  });
+  expect(state.houses).toEqual(['Bayview Cottage', 'Seabreeze Home']);
+  expect(state.gates).toEqual([false, false]);
+  expect(state.rearFences).toEqual([true, true]);
+  expect(state.gardenBeds).toEqual([true, true]);
+  expect(state.frontWalks).toEqual([false, false]);
+  expect(state.parkingLotCount).toBe(2);
 });

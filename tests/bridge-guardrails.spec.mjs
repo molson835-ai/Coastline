@@ -10,14 +10,14 @@ test('vehicle envelopes stay inside visible rope-bridge rails without blocking l
     const cases = {};
     window.__coastlineActiveWorldId = 'city';
     cases.cityCenter = window.__coastlineBridgeSideBlocked(0, -800, radius);
-    cases.citySide = window.__coastlineBridgeSideBlocked(1.2, -800, radius);
+    cases.citySide = window.__coastlineBridgeSideBlocked(3.5, -800, radius);
     cases.cityLanding = window.__coastlineBridgeSideBlocked(1.2, -749, radius);
     window.__coastlineActiveWorldId = 'island';
     cases.islandCenter = window.__coastlineBridgeSideBlocked(500, 340, radius);
-    cases.islandSide = window.__coastlineBridgeSideBlocked(501.2, 340, radius);
+    cases.islandSide = window.__coastlineBridgeSideBlocked(504, 340, radius);
     window.__coastlineActiveWorldId = 'waterfront';
     cases.eastCenter = window.__coastlineBridgeSideBlocked(650, 500, radius);
-    cases.eastSide = window.__coastlineBridgeSideBlocked(650, 501.2, radius);
+    cases.eastSide = window.__coastlineBridgeSideBlocked(650, 504, radius);
     window.__coastlineActiveWorldId = original;
     return cases;
   });
