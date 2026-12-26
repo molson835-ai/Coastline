@@ -7,7 +7,7 @@ test('driving cannot push a vehicle through a building boundary', async ({ page 
 
   // City Hall sits at (-60, 60) inside the compact walkable island.
   // Start just north of its footprint and drive toward the wall.
-  await page.evaluate(() => window.__coastlineTest.setVehiclePosition(-60, 0, 0));
+  await page.evaluate(() => window.__coastlineTest.setVehiclePosition(-60, 25, 0));
   await page.evaluate(() => window.__coastlineTest.keyDown('w'));
   await page.waitForTimeout(2200);
   await page.evaluate(() => window.__coastlineTest.keyUp('w'));
