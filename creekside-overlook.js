@@ -2,17 +2,17 @@
 export const CREEKSIDE_ACCESS_ROUTE = Object.freeze({
   width: 2.8,
   points: Object.freeze([
-    Object.freeze({ x: -350, z: 640 }),
-    Object.freeze({ x: -338, z: 644 }),
-    Object.freeze({ x: -325, z: 648 }),
-    Object.freeze({ x: -312, z: 650 }),
-    Object.freeze({ x: -300, z: 652 }),
-    Object.freeze({ x: -288, z: 654 }),
+    Object.freeze({ x: -370, z: 100 }),
+    Object.freeze({ x: -360, z: 145 }),
+    Object.freeze({ x: -330, z: 195 }),
+    Object.freeze({ x: -280, z: 245 }),
+    Object.freeze({ x: -235, z: 295 }),
+    Object.freeze({ x: -180, z: 340 }),
   ]),
 });
 
 export const CREEKSIDE_OVERLOOK = Object.freeze({
-  position: Object.freeze({ x: -288, z: 654 }),
+  position: Object.freeze({ x: -180, z: 340 }),
   deck: Object.freeze({ width: 8, depth: 6, height: 0.34 }),
   interactionRadius: 4.2,
   rewardId: 'creekside-overlook',
