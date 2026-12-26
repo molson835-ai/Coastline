@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -19,6 +22,16 @@ test('CLG shoreline is deterministic, irregular, compact, and meets the north br
   assert.deepEqual(points, getCLGCityIslandShorelinePoints(512));
 });
 
+test('CLG keeps a narrow bridge headland while compacting the ordinary coastline', () => {
+  const north = clgCityIslandRadiusAtAngle(-Math.PI / 2);
+  const east = clgCityIslandRadiusAtAngle(0);
+  const south = clgCityIslandRadiusAtAngle(Math.PI / 2);
+  assert.equal(north, 750, 'the bridge landing remains unchanged');
+  assert.ok(east < 560, 'the east coastline no longer carries a 750-unit grass belt');
+  assert.ok(south < 540, 'the south coastline remains close to the city core');
+  assert.ok(CLG_CITY_ISLAND_PROFILE.nominalRadius < 500);
+});
+
 test('CLG reduces the primary island footprint while preserving the full city core', () => {
   assert.equal(isCLGCityIslandLand(0, 0), true);
   assert.equal(isCLGCityIslandLand(240, 240), true);
@@ -26,6 +39,8 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(0, -770), true, 'the rendered sandy beach slope remains walkable');
   assert.equal(isCLGCityIslandLand(0, -790), false, 'movement stops beyond the outer beach slope');
   assert.equal(isCLGCityIslandLand(0, -800), false);
+  assert.equal(isCLGCityIslandLand(600, 0), false, 'ordinary shoreline no longer extends to the old outer ring');
+  assert.equal(isCLGCityIslandLand(-90, -680), true, 'the lighthouse remains on the bridge headland');
   assert.equal(isCLGCityIslandLand(820, 0), false, 'movement stops beyond the widest shoreline slope');
   assert.equal(isCLGCityIslandLand(0, 0, 800), false, 'an actor envelope beyond the full shoreline is rejected');
 });
