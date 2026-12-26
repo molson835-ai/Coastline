@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 // Shared retro-comic rendering primitives for Coastline.
 // The caller creates and owns one ramp texture, shares it across materials,
 // and disposes it with the renderer-owned style resources.
