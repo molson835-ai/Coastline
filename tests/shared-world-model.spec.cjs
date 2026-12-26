@@ -12,7 +12,7 @@ test('shared world model provides deterministic terrain, road corridors, and reg
       roadCorridor: world.isRoadCorridor(237, 200),
       offRoadCorridor: world.isRoadCorridor(73, 81),
       city: world.regionAt(0, 0),
-      suburbs: world.regionAt(350, 0),
+      suburbs: world.regionAt(300, 0),
       countryside: world.regionAt(550, 0),
       chunkStable: world.regionKey(10, 20) === world.regionKey(10, 20),
       nearestRoad: world.nearestRoad(237, 203),
