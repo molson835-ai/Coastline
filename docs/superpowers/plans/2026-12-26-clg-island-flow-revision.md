@@ -9,7 +9,7 @@ Make the area beyond Coastline's compact city feel like a small, shaped place to
 - The published game capture shows a broad, visibly tiled grass surface with no nearby destination in the player's forward view.
 - The current CLG profile uses a 688–776 unit radial edge around a 480-unit street grid; most of the surface outside the city is low and visually uniform.
 - The existing creek road, creek, waterfall cave, lighthouse, and plaza are not composed as a connected route.
-- The older project's exact image is not available in this desktop mirror. Use the existing CLG design direction: irregular shoreline, sculpted headlands, warm sand, layered greenery, restrained whimsical accents, and existing gameplay continuity.
+- The user supplied the reference image during this revision: compact low-rise pastel town, rocky green cliff edge, turquoise water, central fountain, raised lighthouse, waterfall, and bridge connections. Use it as the visual target while preserving current controls and drivable bridge contracts.
 
 ## Scope
 
@@ -17,7 +17,8 @@ Make the area beyond Coastline's compact city feel like a small, shaped place to
 2. Move the Monocacy creek and its approach into the compact island footprint, with the creek trail linking the city edge to the waterfall/cave route.
 3. Add two low headlands that frame the north approach and give the lighthouse/bridge route a visible terrain silhouette.
 4. Soften the discrete terrain texture sampling that reads as a checker pattern at normal play distance.
-5. Keep every landmark footprint clear of the current roads and usable crossings; do not add a separate map, controller, or city preview.
+5. Reduce the dominating height of the city hall, market, hospital, and hotel; give the tallest roof silhouettes the pastel coastal palette from the reference image.
+6. Keep every landmark footprint clear of the current roads and usable crossings; do not add a separate map, controller, or city preview.
 
 ## Files and systems
 
@@ -36,6 +37,8 @@ Make the area beyond Coastline's compact city feel like a small, shaped place to
 - Keep the change in a draft PR until the owner reviews the visual result. Do not publish it to `main` as part of this patch.
 
 ## Acceptance
+
+- Key civic buildings read as low-rise coastal landmarks with candy-color roof silhouettes.
 
 - The island's normal edge radius is materially smaller than the current 688–776 units while the north bridge landing remains exactly supported.
 - The creek, coast, and hills read as a connected exploration loop from the compact city.
