@@ -346,7 +346,7 @@ const floorStep=style==='heritage'?4.2:style==='glass'?3.7:5.2;
 for(let yy=2.8;yy<h-1.4;yy+=floorStep){for(let xx=-w/2+3;xx<w/2-2;xx+=style==='glass'?4.5:6){if(purpose==='residential'&&yy<4.5&&Math.abs(xx)<w*.25)continue;const ww=style==='glass'?2.1:1.35,wh=style==='glass'?1.7:.95;const lit=worldModel.hash(i,Math.round(xx*10),Math.round(yy*10))<.17;const win=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,.07),lit?litWindowMat:windowMat);win.position.set(xx,yy,d/2+.10);group.add(win);const win2=win.clone();win2.position.z=-d/2-.10;group.add(win2);if(style==='heritage'&&Math.abs(xx)<w/2-5){const sill=new THREE.Mesh(new THREE.BoxGeometry(ww+.25,.12,.18),concrete);sill.position.set(xx,yy-wh/2-.08,d/2+.09);group.add(sill)}}
 if(style==='brick'||style==='retail'){const belt=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.22,d+.35),M(style==='brick'?0x6f4639:0xd1b78e,.94));belt.position.y=yy-.2;group.add(belt)}
 if(style==='glass'&&yy<h-5){const balcony=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.12,1.35),concrete);balcony.position.set(0,yy+1.25,d/2+.58);group.add(balcony);const rail=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.48,.07),metal);rail.position.set(0,yy+1.55,d/2+1.2);group.add(rail)}}
-if(purpose==='residential'||style==='heritage'||(h<16&&(style==='brick'||style==='retail'))){const eaves=new THREE.Mesh(new THREE.BoxGeometry(w+1,.22,d+1),concrete);eaves.position.y=h+.08;group.add(eaves);const pitch=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*(purpose==='residential'?.48:.72),Math.min(5,h*.25+2),4),M(0x4b3932,.94));pitch.rotation.y=Math.PI/4;pitch.position.y=h+1.5;pitch.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));group.add(pitch);if(purpose!=='residential')for(const side of [-1,1]){const column=new THREE.Mesh(new THREE.BoxGeometry(.42,2.8,.42),concrete);column.position.set(side*Math.min(w*.34,11),1.4,d/2+.82);group.add(column)}}else{const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.3,d+.8),concrete);roof.position.y=h+.15;group.add(roof)}
+if(purpose==='residential'||style==='heritage'||(h<16&&(style==='brick'||style==='retail'))){const eaves=new THREE.Mesh(new THREE.BoxGeometry(w+1,.22,d+1),concrete);eaves.position.y=h+.08;group.add(eaves);const pitch=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*(purpose==='residential'?.48:.72),Math.min(5,h*.25+2),4),M(kawaii.roof,.94));pitch.rotation.y=Math.PI/4;pitch.position.y=h+1.5;pitch.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));group.add(pitch);if(purpose!=='residential')for(const side of [-1,1]){const column=new THREE.Mesh(new THREE.BoxGeometry(.42,2.8,.42),concrete);column.position.set(side*Math.min(w*.34,11),1.4,d/2+.82);group.add(column)}}else{const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.3,d+.8),M(kawaii.roof,.88));roof.position.y=h+.15;group.add(roof)}
 if(style==='industrial'||style==='glass'){for(let k=0;k<2;k++){const unit=new THREE.Mesh(new THREE.BoxGeometry(w*.14,1.25,d*.18),metal);unit.position.set(-w*.27+k*w*.54,h+.9,-d*.2);group.add(unit)}}else if(style==='heritage'){const parapet=new THREE.Mesh(new THREE.BoxGeometry(w*.7,1.1,.4),M(0xeee0c7,.9));parapet.position.set(0,h+.65,d/2-.2);group.add(parapet)}
 const door=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,.12),wood);door.position.set(0,1.3,d/2+.08);door.userData={building:name,interactive:true};group.add(door);
 // Ground-floor glazing and mullions create a believable mixed-use street wall instead of blank boxes.
@@ -379,17 +379,17 @@ const CITY_BUILDING_SITES=Object.freeze([
   {x:-180,z:60,w:59,d:52,h:13,name:'Auto Works',purpose:'vehicle-repair'},
   {x:180,z:60,w:59,d:52,h:13,name:'Westside Customs',purpose:'vehicle-customization'},
   {x:-180,z:-60,w:59,d:52,h:13,name:'Coastal Performance',purpose:'vehicle-performance'},
-  {x:-60,z:-180,w:52,d:49,h:28,name:'Harbor Hotel',purpose:'lodging'},
+  {x:-60,z:-180,w:52,d:49,h:22,name:'Harbor Hotel',purpose:'lodging'},
   {x:60,z:-180,w:56,d:49,h:10,name:'Sunset Diner',purpose:'food'},
   {x:180,z:-180,w:55,d:50,h:12,name:'Arcade',purpose:'recreation'},
-  {x:180,z:180,w:66,d:60,h:34,name:'Coastal General Hospital',purpose:'medical'},
+  {x:180,z:180,w:66,d:60,h:26,name:'Coastal General Hospital',purpose:'medical'},
   {x:-180,z:180,w:59,d:52,h:16,name:'Fire Station',purpose:'emergency-response'},
   {x:60,z:180,w:56,d:52,h:16,name:'Harbor Police',purpose:'public-safety'},
   {x:-60,z:180,w:59,d:55,h:18,name:'Public Library',purpose:'education-culture'}
 ]);
 let bi=0;for(const site of CITY_BUILDING_SITES)building(site.x,site.z,site.w,site.d,site.h,site.name,bi++,site.purpose);
-building(-60,60,79,72,55,'CITY HALL',99,'civic-services');
-building(60,-60,72,72,42,'MARINA MARKET',98,'shopping');
+building(-60,60,72,64,30,'CITY HALL',99,'civic-services');
+building(60,-60,66,64,24,'MARINA MARKET',98,'shopping');
 // Residential infill uses the two genuinely unused blocks; existing parking lots, roads, and terrain stay intact.
 for(const site of CITY_RESIDENTIAL_SITES)building(site.x,site.z,site.width,site.depth,site.height,site.name,site.colorIndex*2,'residential');
 // Historic display buildings, duplicate infill shops, and decorative fuel pumps were removed.
