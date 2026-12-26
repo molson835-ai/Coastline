@@ -74,7 +74,7 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
     gaussian(x, z, -320, 305, 74, 7.8) +
     gaussian(x, z, -155, -395, 70, 11.5) +
     gaussian(x, z, 155, -395, 70, 11.5);
-  const urbanDamp = 1 - smoothstep(320, 410, distance);
+  const urbanDamp = 1 - smoothstep(335, 430, distance);
   const landHeight = Math.max(baseHeight, baseHeight + (rolling + hills) * (1 - urbanDamp));
   const height = isLand
     ? CLG_CITY_ISLAND_PROFILE.seaLevel + (landHeight - CLG_CITY_ISLAND_PROFILE.seaLevel) * coast
