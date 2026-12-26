@@ -527,7 +527,7 @@ const treePalmCanopyGeo=(()=>{
 let treeCount=0;const treePositions=[];
 for(let x=-675;x<=675;x+=55)for(let z=-675;z<=675;z+=55){
  if(!isCLGCityIslandLand(x,z,10))continue;
- if(worldModel.hash(x+17,z-9)>.16)continue;
+ if(worldModel.hash(x+17,z-9)>.34)continue;
  if(worldModel.isRoadCorridor(x,z,14.5))continue;
  if(buildings.some(b=>Math.abs(x-b.x)<b.w/2+7&&Math.abs(z-b.z)<b.d/2+7))continue;
  if(CITY_RESIDENTIAL_SITES.some(site=>Math.abs(x-site.x)<site.width/2+site.yardMargin&&Math.abs(z-site.z)<site.depth/2+site.yardMargin))continue;
