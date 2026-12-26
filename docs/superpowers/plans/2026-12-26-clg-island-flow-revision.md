@@ -7,6 +7,7 @@ Make the area beyond Coastline's compact city feel like a small, shaped place to
 ## Evidence and direction
 
 - The published game capture shows a broad, visibly tiled grass surface with no nearby destination in the player's forward view.
+- The user reports that phone launches from GitHub and normal Chrome fail to render while Chrome incognito succeeds; this points to a stale service-worker/browser cache and motivates cache generation v84.
 - The current CLG profile uses a 688–776 unit radial edge around a 480-unit street grid; most of the surface outside the city is low and visually uniform.
 - The existing creek road, creek, waterfall cave, lighthouse, and plaza are not composed as a connected route.
 - The user supplied the reference image during this revision: compact low-rise pastel town, rocky green cliff edge, turquoise water, central fountain, raised lighthouse, waterfall, and bridge connections. Use it as the visual target while preserving current controls and drivable bridge contracts.
