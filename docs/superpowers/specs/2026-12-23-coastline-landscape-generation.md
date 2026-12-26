@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 # CLG — Coastline Landscape Generation
 
 Date: 2026-12-23
@@ -30,10 +33,10 @@ Tracking: GitHub issue #193
 ## Current City Island profile
 
 - The city core remains centered at world origin and keeps its functional 480-unit street grid.
-- The visible green landform is a deterministic irregular island with a nominal 750-unit radius; a 38-unit sandy slope forms the beach/water transition.
-- The north bridge landing is at z=-750. The city bridge continues to z=-850.
-- The old 1,500-unit square terrain plane remains only as a sampling grid; terrain outside the CLG island is lowered below the ocean plane and is not walkable land.
-- The shoreline is dressed with instanced rock formations, and outer green areas receive sculpted hills and kawaii flower clusters.
+- The ordinary irregular shoreline is now about 425–535 units from the city center. A narrow northern headland preserves the existing bridge landing at z=-750 without carrying a full ring of empty grass around the city.
+- A 38-unit sandy slope forms the beach/water transition. The old 1,500-unit square terrain plane remains only as a sampling grid; terrain outside the CLG island is lowered below the ocean plane and is not walkable land.
+- The creek and cove trail loop stays inside the smaller island and reaches the waterfall cave; the lighthouse marks the north bridge approach.
+- The shoreline is dressed with instanced rock formations, and outer green areas receive sculpted headlands, hill color variation, and kawaii flower clusters.
 - City bridge deck width is 9.5 units and the city approach flares to 16 units.
 
 ## City Island acceptance
