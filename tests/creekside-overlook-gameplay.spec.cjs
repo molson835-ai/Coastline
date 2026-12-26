@@ -90,7 +90,7 @@ test('game starts on foot in compact coast beside the parked starter car', async
   await expect(page.locator('#explorationSignalText')).toContainText(/signal/i);
   await page.locator('#fieldNotesButton').click();
   await expect(page.locator('#fieldNotesLead')).toBeVisible();
-  await expect(page.locator('#fieldNotesLeadClue')).toContainText('A light appears where no road is marked.');
+  await expect(page.locator('#fieldNotesLeadClue')).toContainText('A tiny bell rings in a pattern above a faded blue door.');
 
   const start = await page.evaluate(() => {
     const api = window.__coastlineTest;
@@ -99,10 +99,10 @@ test('game starts on foot in compact coast beside the parked starter car', async
     return { state, region: api.audioState().region, car };
   });
   expect(start.state.mode).toBe('walk');
-  expect(start.region).toBe('countryside');
+  expect(start.region).toBe('city');
   expect(start.car).toBeTruthy();
   expect(start.state.vehicleSpeed).toBeNull();
-  expect(Math.hypot(start.state.x + 375, start.state.z - 85)).toBeLessThan(20);
+  expect(Math.hypot(start.state.x + 252, start.state.z)).toBeLessThan(20);
 });
 
 test('Missing Mile Marker is a complete three-stage countryside mystery', async ({ page }) => {
