@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 /**
  * CLG — Coastline Landscape Generation.
  *
@@ -15,9 +18,11 @@ export const CLG_CITY_ISLAND_PROFILE = Object.freeze({
   seaLevel: 0.2,
   plateauHeight: 3.05,
   shorelineSlopeWidth: 38,
-  nominalRadius: 750,
-  minRadius: 688,
-  maxRadius: 776,
+  // Keep the city inside a compact island. The long north reach is a narrow
+  // bridge headland, not a full-size ring of empty grass around every side.
+  nominalRadius: 480,
+  minRadius: 425,
+  maxRadius: 760,
 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -35,10 +40,13 @@ const seededNoise = (x, z, seed) => {
   return value;
 };
 
-/** The north-facing green-land edge is authored exactly at z=-750 for the bridge landing. */
+/** Keep the north bridge landing at z=-750 while drawing the rest of the shore inward. */
 export function clgCityIslandRadiusAtAngle(angle) {
   const north = -Math.PI / 2;
+  const northDelta = Math.atan2(Math.sin(angle - north), Math.cos(angle - north));
+  const bridgeHeadland = 270 * Math.exp(-0.5 * (northDelta / 0.32) ** 2);
   const radius = CLG_CITY_ISLAND_PROFILE.nominalRadius +
+    bridgeHeadland +
     18 * (Math.sin(3 * angle) - Math.sin(3 * north)) +
     13 * (Math.cos(2 * angle) - Math.cos(2 * north)) +
     9 * (Math.sin(5 * angle) - Math.sin(5 * north));
@@ -66,8 +74,10 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
     gaussian(x, z, -330, -285, 82, 10.5) +
     gaussian(x, z, 330, -260, 76, 9.2) +
     gaussian(x, z, 315, 315, 88, 8.4) +
-    gaussian(x, z, -320, 305, 74, 7.8);
-  const urbanDamp = 1 - smoothstep(335, 430, distance);
+    gaussian(x, z, -320, 305, 74, 7.8) +
+    gaussian(x, z, -155, -395, 70, 11.5) +
+    gaussian(x, z, 155, -395, 70, 11.5);
+  const urbanDamp = 1 - smoothstep(320, 410, distance);
   const landHeight = Math.max(baseHeight, baseHeight + (rolling + hills) * (1 - urbanDamp));
   const height = isLand
     ? CLG_CITY_ISLAND_PROFILE.seaLevel + (landHeight - CLG_CITY_ISLAND_PROFILE.seaLevel) * coast
@@ -79,8 +89,12 @@ export function sampleCLGCityIsland(x, z, { baseHeight = CLG_CITY_ISLAND_PROFILE
   const grass = [0.28, 0.49, 0.31];
   const hillGreen = [0.22, 0.40, 0.27];
   const beachBlend = smoothstep(-CLG_CITY_ISLAND_PROFILE.shorelineSlopeWidth, 30, edgeDistance);
-  const hillBlend = clamp(hills / 12, 0, 0.65) * (1 - urbanDamp);
-  const inland = grass.map((channel, i) => channel + (hillGreen[i] - channel) * hillBlend);
+  const hillBlend = clamp((hills + Math.max(0, rolling) * 2.8) / 16, 0, 0.72) * (1 - urbanDamp);
+  const meadow = [0.34, 0.53, 0.33];
+  const inland = grass.map((channel, i) => {
+    const hillChannel = channel + (hillGreen[i] - channel) * hillBlend;
+    return hillChannel + (meadow[i] - hillChannel) * clamp((rolling + 1) * 0.11, 0, 0.18) * (1 - urbanDamp);
+  });
   const color = sand.map((channel, i) => channel + (inland[i] - channel) * beachBlend);
 
   return Object.freeze({
