@@ -1,6 +1,3 @@
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
-Failed to create stream fd: Operation not permitted
 import { isCLGCityIslandLand } from './coastline-clg.js';
 
 // Playable-world landmarks inspired by the supplied coastal-town reference.
