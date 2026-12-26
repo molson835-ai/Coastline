@@ -8,6 +8,7 @@ test('mobile D-pad controls steer in the perceived direction and remain usable',
   await expect(page.locator('canvas').first()).toBeAttached({timeout:30000});
   await page.waitForFunction(()=>Boolean(window.__coastlineTest&&window.__coastlineTransitionTest),null,{timeout:30000});
   await page.waitForFunction(()=>window.__coastlineVehicleAssetSwapStatus?.ok===true,null,{timeout:45000});
+  await page.evaluate(()=>{const car=window.__coastlineTest.vehicleRoster().find(vehicle=>vehicle.starter)||window.__coastlineTest.vehicleRoster().find(vehicle=>vehicle.kind==='car');if(car)window.__coastlineTest.setWalkPosition(car.x,car.z-4,0)});
 
   const forward=page.locator('.left-controls button[data-k="w"]');
   const reverse=page.locator('.left-controls button[data-k="s"]');

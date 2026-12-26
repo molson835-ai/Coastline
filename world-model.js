@@ -60,7 +60,7 @@ export function createWorldModel({ citySize = 1500, roadSpacing = 200, roadWidth
     const o=roadOffset(x,z), half=roadHalfWidth+extraWidth;
     return (o.withinVertical&&o.x<=half)||(o.withinHorizontal&&o.z<=half);
   };
-  const regionAt = (x,z) => { const distance=Math.hypot(x,z); if(Math.abs(x)>halfSize*.88||Math.abs(z)>halfSize*.88)return 'highway-edge'; if(distance<260)return 'city'; if(distance<470)return 'suburbs'; return 'countryside'; };
+  const regionAt = (x,z) => { const distance=Math.hypot(x,z); if(Math.abs(x)>halfSize*.88||Math.abs(z)>halfSize*.88)return 'highway-edge'; if(distance<260)return 'city'; if(distance<340)return 'suburbs'; return 'countryside'; };
 
   // Multi-scale landscape: macro landform for readable silhouettes, meso undulation
   // for driving texture, and restrained micro detail. Roads and building sites remain

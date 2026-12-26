@@ -19,6 +19,16 @@ test('CLG shoreline is deterministic, irregular, compact, and meets the north br
   assert.deepEqual(points, getCLGCityIslandShorelinePoints(512));
 });
 
+test('CLG keeps a narrow bridge headland while compacting the ordinary coastline', () => {
+  const north = clgCityIslandRadiusAtAngle(-Math.PI / 2);
+  const east = clgCityIslandRadiusAtAngle(0);
+  const south = clgCityIslandRadiusAtAngle(Math.PI / 2);
+  assert.equal(north, 750, 'the bridge landing remains unchanged');
+  assert.ok(east < 560, 'the east coastline no longer carries a 750-unit grass belt');
+  assert.ok(south < 540, 'the south coastline remains close to the city core');
+  assert.ok(CLG_CITY_ISLAND_PROFILE.nominalRadius < 500);
+});
+
 test('CLG reduces the primary island footprint while preserving the full city core', () => {
   assert.equal(isCLGCityIslandLand(0, 0), true);
   assert.equal(isCLGCityIslandLand(240, 240), true);
@@ -26,6 +36,8 @@ test('CLG reduces the primary island footprint while preserving the full city co
   assert.equal(isCLGCityIslandLand(0, -770), true, 'the rendered sandy beach slope remains walkable');
   assert.equal(isCLGCityIslandLand(0, -790), false, 'movement stops beyond the outer beach slope');
   assert.equal(isCLGCityIslandLand(0, -800), false);
+  assert.equal(isCLGCityIslandLand(600, 0), false, 'ordinary shoreline no longer extends to the old outer ring');
+  assert.equal(isCLGCityIslandLand(-90, -680), true, 'the lighthouse remains on the bridge headland');
   assert.equal(isCLGCityIslandLand(820, 0), false, 'movement stops beyond the widest shoreline slope');
   assert.equal(isCLGCityIslandLand(0, 0, 800), false, 'an actor envelope beyond the full shoreline is rejected');
 });
@@ -73,7 +85,7 @@ test('CLG is integrated into the live game, offline cache, and downloadable pack
   assert.match(game, /coastline-clg-city-island-ocean/);
   assert.match(game, /!isCLGCityIslandLand\(x,z,r\)/);
   assert.match(packageBuilder, /'coastline-clg\.js'/);
-  assert.match(serviceWorker, /coastline-static-v83/);
+  assert.match(serviceWorker, /coastline-static-v84/);
   assert.equal((serviceWorker.match(/'\.\/coastline-clg\.js'/g) || []).length, 2);
   assert.match(roads, /start: -750,[\s\S]*?width: 16/);
   assert.match(bridges, /start: Object\.freeze\(\{ city: -750, island: 390 \}\)/);

@@ -1,12 +1,25 @@
+import { isCLGCityIslandLand } from './coastline-clg.js';
+
 // Playable-world landmarks inspired by the supplied coastal-town reference.
 // Geometry is deliberately lightweight and stays clear of the existing road grid,
 // building footprints, and the full bridge-approach corridor.
 export const CITY_REFERENCE_LANDMARKS = Object.freeze([
   Object.freeze({ id: 'lighthouse', x: -90, z: -680, width: 18, depth: 18, kind: 'coastal-landmark' }),
   Object.freeze({ id: 'fountain-plaza', x: 60, z: 60, width: 22, depth: 22, kind: 'town-plaza' }),
-  Object.freeze({ id: 'heart-flower-garden', x: -60, z: -60, width: 30, depth: 26, kind: 'garden' }),
+  Object.freeze({ id: 'tidal-garden', x: -60, z: -60, width: 30, depth: 26, kind: 'civic-garden' }),
   Object.freeze({ id: 'waterfall-cave', x: 0, z: 340, width: 46, depth: 42, kind: 'exploration-landmark' }),
 ]);
+
+export const CITY_EXPLORATION_LOOP = Object.freeze({
+  id: 'creek-cove-loop',
+  width: 3.2,
+  destinations: Object.freeze(['waterfall-cave', 'monocacy-creek', 'coastline-headlands', 'waterfall-cave']),
+  points: Object.freeze([
+    [0, 340], [-85, 315], [-170, 260], [-260, 180], [-340, 80],
+    [-370, -80], [-320, -260], [-150, -370], [80, -385], [290, -275],
+    [380, -80], [370, 130], [260, 300], [120, 350],
+  ].map(([x, z]) => Object.freeze({ x, z }))),
+});
 
 export const CITY_REFERENCE_SOLID_COLLIDERS = Object.freeze([
   Object.freeze({ id: 'lighthouse-base', x: -90, z: -680, width: 9, depth: 9 }),
@@ -43,6 +56,13 @@ const overlaps = (a, b, padding = 0) =>
 
 export function validateCityReferenceLandmarks() {
   const errors = [];
+  if (CITY_EXPLORATION_LOOP.points.length < 8) errors.push('exploration loop needs at least eight authored waypoints');
+  for (const point of CITY_EXPLORATION_LOOP.points) {
+    if (![point.x, point.z].every(Number.isFinite)) errors.push('exploration loop has a non-finite waypoint');
+    else if (!isCLGCityIslandLand(point.x, point.z, CITY_EXPLORATION_LOOP.width / 2)) {
+      errors.push('exploration loop leaves the walkable island at ' + point.x + ',' + point.z);
+    }
+  }
   for (const landmark of CITY_REFERENCE_LANDMARKS) {
     for (const road of ROAD_LINES) {
       const distance = road.axis === 'x'
@@ -104,6 +124,48 @@ export function createCityReferenceLandmarks({ THREE, scene, groundY }) {
     return root;
   };
 
+  // A continuous low stone path gives the creek, waterfall cave and outer
+  // headlands a readable walking loop instead of leaving them as isolated props.
+  {
+    const root = new THREE.Group();
+    root.name = 'coastline-creek-cove-loop';
+    scene.add(root);
+    roots.push(root);
+    const curve = new THREE.CatmullRomCurve3(
+      CITY_EXPLORATION_LOOP.points.map(point => new THREE.Vector3(point.x, 0, point.z)),
+      true,
+      'centripetal',
+    );
+    const samples = curve.getPoints(256);
+    const positions = [];
+    const indices = [];
+    const halfWidth = CITY_EXPLORATION_LOOP.width / 2;
+    for (let i = 0; i < samples.length; i++) {
+      const before = samples[(i - 1 + samples.length) % samples.length];
+      const after = samples[(i + 1) % samples.length];
+      const dx = after.x - before.x, dz = after.z - before.z;
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length, nz = dx / length;
+      for (const side of [-1, 1]) {
+        const x = samples[i].x + nx * halfWidth * side;
+        const z = samples[i].z + nz * halfWidth * side;
+        positions.push(x, groundY(x, z) + 0.16, z);
+      }
+      if (i < samples.length - 1) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const path = new THREE.Mesh(geometry, mat(0xd2b88c, 0.98));
+    path.name = 'coastline-creek-cove-loop-surface';
+    path.receiveShadow = true;
+    root.add(path);
+  }
+
   // Red-and-white striped lighthouse at the ocean-side bridge approach.
   {
     const root = groupAt('lighthouse', -90, -680);
@@ -129,22 +191,24 @@ export function createCityReferenceLandmarks({ THREE, scene, groundY }) {
     add(root, new THREE.TorusGeometry(3.1, .12, 6, 20), gold, 0, 2.6, 0, 'fountain-rim').rotation.x = Math.PI / 2;
   }
 
-  // Heart-shaped flower bed, built from small low-cost repeated blooms.
+  // A small tidal garden with shell-shaped beds connects the civic plaza to the
+  // existing Shellwater mystery without adding another oversized focal prop.
   {
-    const root = groupAt('heart-flower-garden', -60, -60);
-    const soil = mat(0x8a654e), pink = mat(0xf28fb5), yellow = mat(0xffd66e), green = mat(0x5f9e67);
-    add(root, new THREE.BoxGeometry(30, .28, 26), soil, 0, .14, 0, 'heart-garden-soil');
-    const border = mat(0xe8d8ba);
-    add(root, new THREE.BoxGeometry(32, .18, 1.1), border, 0, .2, -13.5, 'heart-garden-border-north');
-    add(root, new THREE.BoxGeometry(32, .18, 1.1), border, 0, .2, 13.5, 'heart-garden-border-south');
-    add(root, new THREE.BoxGeometry(1.1, .18, 26), border, -15.5, .2, 0, 'heart-garden-border-west');
-    add(root, new THREE.BoxGeometry(1.1, .18, 26), border, 15.5, .2, 0, 'heart-garden-border-east');
-    for (let i = 0; i < 48; i++) {
-      const t = i / 47 * Math.PI * 2;
-      const x = 8 * Math.pow(Math.sin(t), 3);
-      const z = -6 * Math.cos(t) + 2.5 * Math.cos(2*t) + 1.2 * Math.cos(3*t) + .5 * Math.cos(4*t);
-      add(root, new THREE.CylinderGeometry(.07, .09, .55, 5), green, x, .55, z, 'heart-garden-stem');
-      add(root, new THREE.SphereGeometry(.42, 7, 6), i % 3 ? pink : yellow, x, .94, z, 'heart-garden-bloom');
+    const root = groupAt('tidal-garden', -60, -60);
+    const soil = mat(0x8a654e), pink = mat(0xf28fb5), yellow = mat(0xffd66e), lilac = mat(0x9b8bd1), green = mat(0x5f9e67);
+    add(root, new THREE.CylinderGeometry(10.8, 11.2, .28, 24), soil, 0, .14, 0, 'tidal-garden-soil');
+    const border = add(root, new THREE.TorusGeometry(11.3, .48, 6, 24), mat(0xe8d8ba), 0, .3, 0, 'tidal-garden-border');
+    border.rotation.x = Math.PI / 2;
+    for (const [x, z, color, angle] of [[-5, 0, pink, -.28], [0, 0, yellow, 0], [5, 0, lilac, .28]]) {
+      const shell = add(root, new THREE.SphereGeometry(1, 10, 7), color, x, .46, z, 'tidal-garden-shell-bed');
+      shell.scale.set(2.3, .24, 1.25);
+      shell.rotation.y = angle;
+    }
+    for (let i = 0; i < 30; i++) {
+      const t = i / 30 * Math.PI * 2, radius = 8.4 + (i % 3) * .35;
+      const x = Math.cos(t) * radius, z = Math.sin(t) * radius;
+      add(root, new THREE.CylinderGeometry(.07, .09, .4, 5), green, x, .42, z, 'tidal-garden-stem');
+      add(root, new THREE.SphereGeometry(.34, 7, 6), i % 3 ? pink : yellow, x, .68, z, 'tidal-garden-bloom');
     }
   }
 

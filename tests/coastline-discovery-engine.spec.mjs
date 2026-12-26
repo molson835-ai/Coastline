@@ -9,7 +9,7 @@ import {
 
 const worldModel = {
   inBounds: (x, z, margin = 0) => Math.abs(x) <= 750 - margin && Math.abs(z) <= 750 - margin,
-  regionAt: (x, z) => Math.abs(x) > 660 || Math.abs(z) > 660 ? 'highway-edge' : Math.hypot(x, z) < 260 ? 'city' : Math.hypot(x, z) < 470 ? 'suburbs' : 'countryside',
+  regionAt: (x, z) => Math.abs(x) > 660 || Math.abs(z) > 660 ? 'highway-edge' : Math.hypot(x, z) < 260 ? 'city' : Math.hypot(x, z) < 340 ? 'suburbs' : 'countryside',
   isRoadCorridor: (x, z, extra = 0) => {
     const offset = value => Math.abs(value - Math.round(value / 200) * 200);
     return offset(x) <= 7.5 + extra || offset(z) <= 7.5 + extra;

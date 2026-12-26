@@ -83,7 +83,7 @@ test('legacy Creekside Radio save migrates without losing its Field Note', async
   expect(await page.evaluate(() => window.__coastlineTest.state().errors)).toEqual([]);
 });
 
-test('game starts on foot in Countryside beside the parked starter car', async ({ page }) => {
+test('game starts on foot in compact coast beside the parked starter car', async ({ page }) => {
   await page.goto('/game-v3.html?beta=creekside-start', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__coastlineTest?.discoveryState), null, { timeout: 30000 });
   await expect(page.locator('#explorationSignal')).toBeVisible({ timeout: 10000 });
@@ -102,7 +102,7 @@ test('game starts on foot in Countryside beside the parked starter car', async (
   expect(start.region).toBe('countryside');
   expect(start.car).toBeTruthy();
   expect(start.state.vehicleSpeed).toBeNull();
-  expect(Math.hypot(start.state.x + 550, start.state.z - 470)).toBeLessThan(100);
+  expect(Math.hypot(start.state.x + 375, start.state.z - 85)).toBeLessThan(20);
 });
 
 test('Missing Mile Marker is a complete three-stage countryside mystery', async ({ page }) => {

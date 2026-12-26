@@ -87,7 +87,8 @@ test('CLG replaces the oversized square City edge with a compact sculpted island
   assert.match(game, /coastline-clg-city-shoreline-rocks/);
   assert.match(game, /coastline-clg-city-island-ocean/);
   assert.match(game, /isCLGCityIslandLand\(x,z,r\)/);
-  assert.match(clg, /nominalRadius: 750/);
+  assert.match(clg, /nominalRadius: 480/);
+  assert.match(clg, /bridgeHeadland = 270/);
   assert.match(clg, /shorelineSlopeWidth: 38/);
 });
 

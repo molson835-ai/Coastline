@@ -3,16 +3,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CITY_REFERENCE_LANDMARKS,
+  CITY_EXPLORATION_LOOP,
   validateCityReferenceLandmarks,
   CITY_REFERENCE_SOLID_COLLIDERS,
   CITY_REFERENCE_BRIDGE_CLEARANCE,
 } from '../coastline-city-reference-landmarks.js';
 
-test('reference landmarks include the lighthouse, fountain plaza, heart garden, and waterfall cave', () => {
+test('reference landmarks include the lighthouse, fountain plaza, tidal garden, and waterfall cave', () => {
   const ids = CITY_REFERENCE_LANDMARKS.map(item => item.id);
-  for (const id of ['lighthouse', 'fountain-plaza', 'heart-flower-garden', 'waterfall-cave']) {
+  for (const id of ['lighthouse', 'fountain-plaza', 'tidal-garden', 'waterfall-cave']) {
     assert.ok(ids.includes(id), 'missing reference landmark: ' + id);
   }
+});
+
+test('the creek and cove walking loop stays inside the compact island and reaches the cave', () => {
+  assert.equal(CITY_EXPLORATION_LOOP.id, 'creek-cove-loop');
+  assert.ok(CITY_EXPLORATION_LOOP.points.length >= 8);
+  assert.deepEqual(CITY_EXPLORATION_LOOP.destinations, [
+    'waterfall-cave', 'monocacy-creek', 'coastline-headlands', 'waterfall-cave',
+  ]);
+  assert.deepEqual(validateCityReferenceLandmarks(), []);
 });
 
 test('reference landmark footprints stay clear of roads and functional building footprints', () => {

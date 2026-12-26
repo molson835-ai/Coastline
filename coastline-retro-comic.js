@@ -119,8 +119,9 @@ export function createRetroComicSurfaceTexture(THREE, {
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.NearestMipmapLinearFilter;
+  const softTerrainSampling = kind === 'terrain' && THREE.LinearFilter && THREE.LinearMipmapLinearFilter;
+  texture.magFilter = softTerrainSampling ? THREE.LinearFilter : THREE.NearestFilter;
+  texture.minFilter = softTerrainSampling ? THREE.LinearMipmapLinearFilter : THREE.NearestMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.anisotropy = Math.max(1, Math.floor(anisotropy || 1));
   texture.userData.coastlinePixelBlockSize = blockSize;

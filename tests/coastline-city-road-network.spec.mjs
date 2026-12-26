@@ -79,8 +79,8 @@ test('compact city keeps only functional buildings and a static clear environmen
   assert.equal(positionedSites.length, 10);
   assert.ok(positionedSites.every(([, x, z]) => Math.abs(Number(x)) <= 180 && Math.abs(Number(z)) <= 180), 'all city services must stay inside the compact four-block core');
   assert.ok(functionalSites.every(([, name, purpose]) => name && purpose && purpose !== 'exploration'));
-  assert.match(game, /building\(-60,60,79,72,55,'CITY HALL',99,'civic-services'\)/);
-  assert.match(game, /building\(60,-60,72,72,42,'MARINA MARKET',98,'shopping'\)/);
+  assert.match(game, /building\(-60,60,72,64,30,'CITY HALL',99,'civic-services'\)/);
+  assert.match(game, /building\(60,-60,66,64,24,'MARINA MARKET',98,'shopping'\)/);
   assert.match(game, /for\(const b of buildings\)b\.interior=createInterior\(b\)/);
   assert.match(game, /const rowhomePositions=\[\];\s*\/\/ Decorative rowhomes are no longer instantiated/);
   assert.match(game, /weather:'clear'/, 'the environment retains a fixed clear-weather state');
@@ -135,5 +135,5 @@ test('residential yards are integrated into the live Three.js city without chang
   const serviceWorker = readFileSync(new URL('../coastline-sw.js', import.meta.url), 'utf8');
   assert.match(builder, /coastline-city-residential\.js/);
   assert.match(serviceWorker, /coastline-city-residential\.js/);
-  assert.match(serviceWorker, /coastline-static-v83/);
+  assert.match(serviceWorker, /coastline-static-v84/);
 });
